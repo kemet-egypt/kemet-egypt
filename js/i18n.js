@@ -208,3 +208,5 @@ Object.assign(I18N.en,{pd_status_changes_requested:"The Kemet team asked for cha
 Object.assign(I18N.ar,{pd_status_changes_requested:"طلب فريق كيميت بعض التعديلات. حدّث طلبك وأرسله مرة أخرى.",ad_st_changes_requested:"تعديلات مطلوبة"});
 Object.assign(I18N.en,{pd_verify_h:"Complete your partner profile",pd_verify_p:"Answer a few short questions, one at a time. Your progress is saved automatically, so you can leave and come back."});
 Object.assign(I18N.ar,{pd_verify_h:"أكمل ملفك كشريك",pd_verify_p:"أجب عن بضعة أسئلة قصيرة واحدًا تلو الآخر. يُحفظ تقدمك تلقائيًا، يمكنك المغادرة والعودة."});
+Object.assign(I18N.en,{pd_t_ov:"Overview",pd_t_ms:"Messages",pd_t_ms_p:"Chats with your guests and with Kemet Support, translated automatically."});
+Object.assign(I18N.ar,{pd_t_ov:"نظرة عامة",pd_t_ms:"الرسائل",pd_t_ms_p:"محادثاتك مع الضيوف ومع دعم كيميت، مترجمة تلقائيًا."});

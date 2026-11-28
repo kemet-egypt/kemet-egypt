@@ -129,15 +129,16 @@ async function addListing(e){
 }
 async function renderListings(){
   const w=$("listings");if(!w||!P)return;
-  const {data,error}=await sb.from("listings").select("id,kind,title,city,price_usd,price_unit,active,photos,attributes").eq("partner_id",P.id).order("created_at",{ascending:false});
+  const {data,error}=await sb.from("listings").select("id,kind,title,city,price_usd,price_unit,active,photos,attributes,price_locked").eq("partner_id",P.id).order("created_at",{ascending:false});
   if(error){w.innerHTML='<p class="msg err">'+esc(error.message)+'</p>';return}
   if(!data||!data.length){w.innerHTML='<p class="hint">'+esc(t("ad_none"))+'</p>';return}
   w.innerHTML='<table class="adm-t"><thead><tr style="background:#f1ece2;text-align:left"><th style="padding:10px 12px">'+esc(t("pd_ltitle"))+'</th><th style="padding:10px 12px">'+esc(t("pd_kind"))+'</th><th style="padding:10px 12px">'+esc(t("pf_city"))+'</th><th style="padding:10px 12px">'+esc(t("pd_price"))+'</th><th style="padding:10px 12px">'+esc(t("ad_col_status"))+'</th><th style="padding:10px 12px">'+esc(t("ad_col_actions"))+'</th></tr></thead><tbody>'+
     data.map(l=>'<tr><td><b>'+esc(l.title)+'</b></td><td>'+esc(t("kn_"+l.kind)||l.kind)+'</td><td>'+esc(l.city||"")+'</td><td>'+(l.price_usd!=null?'$'+esc(l.price_usd)+' '+esc(l.price_unit||""):"—")+'</td>'+
       '<td><span class="spill '+(l.active?"approved":"declined")+'">'+esc(l.active?t("pd_live"):t("pd_off"))+'</span></td>'+
-      '<td class="acts"><button class="btn sm alt" onclick="toggleListing(\''+l.id+'\','+(!l.active)+')">'+esc(l.active?t("pd_unpublish"):t("pd_publish"))+'</button>'+
+      '<td class="acts">'+(l.price_locked?'<span class="spill approved" title="'+esc(T2("Price fixed by Kemet","السعر محدد من كيميت"))+'">'+esc(T2("Price fixed","السعر ثابت"))+'</span> ':'<button class="btn sm alt" onclick="editPrice(\''+l.id+'\','+(l.price_usd==null?'null':l.price_usd)+')">'+esc(T2("Change price","غيّر السعر"))+'</button>')+'<button class="btn sm alt" onclick="toggleListing(\''+l.id+'\','+(!l.active)+')">'+esc(l.active?t("pd_unpublish"):t("pd_publish"))+'</button>'+
       '<button class="btn sm alt" onclick="openAvail(\''+l.id+'\')">'+esc(T2("Availability","التوافر"))+'</button><button class="btn sm alt" onclick="deleteListing(\''+l.id+'\')">'+esc(t("pd_delete"))+'</button></td></tr>').join("")+'</tbody></table>';
 }
+async function editPrice(id,cur){const v=prompt(T2("New price in USD","السعر الجديد بالدولار"),cur==null?"":cur);if(v===null)return;const n=+v;if(!(n>0))return pmsg("err",T2("Enter a valid price","أدخل سعرًا صحيحًا"));const {error}=await sb.from("listings").update({price_usd:n}).eq("id",id);if(error)return pmsg("err",error.message);pmsg("ok",T2("Price updated","تم تحديث السعر"));await renderListings()}
 async function toggleListing(id,active){
   const {error}=await sb.from("listings").update({active:active}).eq("id",id);
   if(error)return pmsg("err",error.message);await renderListings();
