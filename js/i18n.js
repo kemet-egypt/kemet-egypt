@@ -165,14 +165,14 @@ Object.assign(I18N.en,{
  mk_sort_new:"Newest",mk_sort_low:"Price: low to high",mk_sort_high:"Price: high to low",mk_sort_rating:"Best rated",
  mk_map:"Map",mk_open:"Open",
  l_missing:"This listing is not available.",l_norating:"No ratings yet",l_nomap:"Location not set for this listing.",
- l_reviews:"Reviews",l_noreviews:"No reviews yet.",l_write:"Leave a review",l_body_ph:"How was it?",l_post:"Post review",l_mapfail:"Map could not load."
+ l_reviews:"Reviews",l_reply:"Reply from the provider",l_after:"You can leave a review after your service is completed.",rv_pick:"Tap a star",rv_save:"Send review",rv_title:"Rate this service",rv_rate:"Rate",rv_yours:"Your review",rv_thanks:"Thank you for your review",l_noreviews:"No reviews yet.",l_write:"Leave a review",l_body_ph:"How was it?",l_post:"Post review",l_mapfail:"Map could not load."
 });
 Object.assign(I18N.ar,{
  nav_market:"السوق",mk_min_ph:"أقل سعر",mk_guests_ph:"عدد الضيوف",mk_any_rating:"أي تقييم",mk_any_amenity:"أي خدمة",mk_sort_pop:"الأكثر تقييماً",mk_clear:"مسح الفلاتر",mk_count:"نتيجة",
  mk_sort_new:"الأحدث",mk_sort_low:"السعر: من الأقل",mk_sort_high:"السعر: من الأعلى",mk_sort_rating:"الأعلى تقييماً",
  mk_map:"الخريطة",mk_open:"افتح",
  l_missing:"هذه القائمة غير متاحة.",l_norating:"لا تقييمات بعد",l_nomap:"الموقع غير محدد لهذه القائمة.",
- l_reviews:"التقييمات",l_noreviews:"لا توجد تقييمات بعد.",l_write:"اكتب تقييماً",l_body_ph:"كيف كانت التجربة؟",l_post:"أرسل التقييم",l_mapfail:"تعذر تحميل الخريطة."
+ l_reviews:"التقييمات",l_reply:"رد مقدم الخدمة",l_after:"يمكنك كتابة تقييم بعد اكتمال خدمتك.",rv_pick:"اختر عدد النجوم",rv_save:"أرسل التقييم",rv_title:"قيّم هذه الخدمة",rv_rate:"قيّم",rv_yours:"تقييمك",rv_thanks:"شكرا على تقييمك",l_noreviews:"لا توجد تقييمات بعد.",l_write:"اكتب تقييماً",l_body_ph:"كيف كانت التجربة؟",l_post:"أرسل التقييم",l_mapfail:"تعذر تحميل الخريطة."
 });
 Object.assign(I18N.en,{f_first:"First name",f_last:"Last name",f_pass2:"Confirm password",f_err_match:"The two passwords do not match.",f_submit:"Create account"});
 Object.assign(I18N.ar,{f_first:"الاسم الأول",f_last:"اسم العائلة",f_pass2:"تأكيد كلمة المرور",f_err_match:"كلمتا المرور غير متطابقتين.",f_submit:"إنشاء الحساب"});

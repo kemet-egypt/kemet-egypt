@@ -173,3 +173,25 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 
 function kcVerifiedBadge(px){px=px||20;return '<svg class="vbadge" width="'+px+'" height="'+px+'" viewBox="0 0 24 24" role="img" aria-label="'+(document.documentElement.lang==='ar'?'موثّق':'Verified')+'"><title>'+(document.documentElement.lang==='ar'?'موثّق من كيميت':'Verified by Kemet')+'</title><path fill="#1d9bf0" d="M12 1.2l2.4 1.6 2.9-.2 1.2 2.6 2.6 1.2-.2 2.9L22.500 12l-1.600 2.400.2 2.900-2.600 1.200-1.200 2.600-2.900-.2L12 22.800l-2.400-1.600-2.900.2-1.200-2.600-2.600-1.200.2-2.900L1.500 12l1.600-2.400-.2-2.900 2.600-1.200 1.200-2.600 2.900.2z"/><path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M7.600 12.300l3 3 5.800-6"/></svg>'}
+
+// ---- rating modal, shared by the listing page and My bookings
+window.kcRate=async function(o){
+  const {data:{user}}=await sb.auth.getUser();if(!user)return;
+  const {data:ex}=await sb.from("reviews").select("id,rating,body").eq("booking_id",o.booking).maybeSingle();
+  let val=ex?ex.rating:0;
+  const ov=document.createElement("div");ov.className="rvov";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
+  ov.innerHTML='<style>.rvov{position:fixed;inset:0;background:rgba(10,16,28,.6);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}.rvb{background:#fffaf0;border-radius:20px;padding:22px;max-width:440px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35)}.rvs{display:flex;gap:6px;justify-content:center;margin:12px 0;direction:ltr}.rvs button{background:none;border:0;font-size:2.4rem;line-height:1;cursor:pointer;color:#cfc6b0;padding:2px 4px}.rvs button.on{color:#c9a24b}.rvb textarea{width:100%;border:1px solid #d9d0bb;border-radius:12px;padding:10px;font:inherit;margin:8px 0;min-height:96px}.rvb .row{display:flex;gap:8px;justify-content:flex-end}</style><div class="rvb"><h3>'+esc(t("rv_title"))+'</h3><p class="hint">'+esc(o.title||"")+'</p><div class="rvs" id="rvs">'+[1,2,3,4,5].map(function(n){return '<button type="button" data-n="'+n+'" aria-label="'+n+'">&#9733;</button>'}).join("")+'</div><textarea id="rvt" maxlength="1500" placeholder="'+esc(t("l_body_ph"))+'"></textarea><div id="rvm" class="msg" role="alert"></div><div class="row"><button type="button" class="btn alt dark" id="rvc">&times;</button><button type="button" class="btn" id="rvg">'+esc(t("rv_save"))+'</button></div></div>';
+  document.body.appendChild(ov);const q=function(i){return ov.querySelector(i)};
+  q("#rvt").value=ex&&ex.body||"";
+  function paint(){ov.querySelectorAll("#rvs button").forEach(function(b){b.classList.toggle("on",+b.dataset.n<=val)})}paint();
+  q("#rvs").onclick=function(e){const b=e.target.closest("button");if(b){val=+b.dataset.n;paint()}};
+  q("#rvc").onclick=function(){ov.remove()};ov.addEventListener("click",function(e){if(e.target===ov)ov.remove()});
+  q("#rvg").onclick=async function(){
+    const m=q("#rvm");if(!val){m.className="msg err";m.textContent=t("rv_pick");return}
+    const body=q("#rvt").value.trim()||null;let r;
+    if(ex)r=await sb.from("reviews").update({rating:val,body:body}).eq("id",ex.id);
+    else r=await sb.from("reviews").insert({listing_id:o.listing,booking_id:o.booking,tourist_id:user.id,rating:val,body:body});
+    if(r.error){m.className="msg err";m.textContent=r.error.message;return}
+    m.className="msg ok";m.textContent=t("rv_thanks");setTimeout(function(){ov.remove();if(o.done)o.done()},700);
+  };
+};

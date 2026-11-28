@@ -18,11 +18,11 @@ async function init(){
   CUR=data;
   const {data:pp}=await sb.from("public_partners").select("id,business_name,city,photo_path,verified").eq("id",CUR.partner_id).maybeSingle();
   PARTNER=pp||null;
-  const {data:rv}=await sb.from("reviews").select("rating,body,created_at").eq("listing_id",CUR.id).order("created_at",{ascending:false}).limit(20);
+  const {data:rv}=await sb.rpc("listing_reviews",{p_listing:CUR.id});
   let mine=null;
   const {data:{user}}=await sb.auth.getUser();
   if(user){
-    const {data:b}=await sb.from("bookings").select("id,status,starts_at").eq("listing_id",CUR.id).eq("tourist_id",user.id).in("status",["confirmed","done"]).limit(1);
+    const {data:b}=await sb.from("bookings").select("id,status,starts_at").eq("listing_id",CUR.id).eq("tourist_id",user.id).eq("status","done").order("starts_at",{ascending:false}).limit(1);
     if(b&&b.length){
       const {data:have}=await sb.from("reviews").select("id").eq("booking_id",b[0].id).maybeSingle();
       if(!have)MYBOOK=b[0];
@@ -37,7 +37,7 @@ function render(reviews,logged){
   const avg=CUR.rating_count?stars(CUR.rating_avg)+' <small>('+CUR.rating_count+')</small>':'<small>'+esc(t("l_norating"))+'</small>';
   d.innerHTML='<p class="crumb"><a href="listings.html">'+esc(t("nav_market"))+'</a> / '+esc(kindName(CUR.kind))+'</p>'+
    '<h1>'+esc(CUR.title)+'</h1>'+
-   (PARTNER&&PARTNER.photo_path?'<div style="display:flex;align-items:center;gap:12px;margin:6px 0"><img alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover" src="'+esc(APP_CONFIG.SUPABASE_URL+'/storage/v1/object/public/listing-photos/'+PARTNER.photo_path)+'"><b>'+esc(PARTNER.business_name||'')+'</b>'+(PARTNER.verified?kcVerifiedBadge(20):'')+'</div>':'')+'<p class="hint">'+esc(kindName(CUR.kind))+(PARTNER&&PARTNER.business_name?' · '+esc(PARTNER.business_name):'')+(PARTNER&&PARTNER.verified?' <span style="background:#e3f6ec;color:#146c43;border-radius:99px;padding:2px 10px;font-weight:600;font-size:.8rem;white-space:nowrap">&#10003; '+esc(t("verified"))+'</span>':'')+(CUR.city?' · '+esc(CUR.city):'')+'</p>'+
+   (PARTNER&&PARTNER.photo_path?'<div style="display:flex;align-items:center;gap:12px;margin:6px 0"><img alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover" src="'+esc(APP_CONFIG.SUPABASE_URL+'/storage/v1/object/public/listing-photos/'+PARTNER.photo_path)+'"><a href="provider.html?id='+esc(PARTNER.id)+'"><b>'+esc(PARTNER.business_name||'')+'</b></a>'+(PARTNER.verified?kcVerifiedBadge(20):'')+'</div>':'')+'<p class="hint">'+esc(kindName(CUR.kind))+(PARTNER&&PARTNER.business_name?' · '+esc(PARTNER.business_name):'')+(PARTNER&&PARTNER.verified?' <span style="background:#e3f6ec;color:#146c43;border-radius:99px;padding:2px 10px;font-weight:600;font-size:.8rem;white-space:nowrap">&#10003; '+esc(t("verified"))+'</span>':'')+(CUR.city?' · '+esc(CUR.city):'')+'</p>'+
    '<p class="lrate">'+avg+'</p>'+
    (photos?'<div class="shots big">'+photos+'</div>':'')+
    '<div class="lcols"><div>'+
@@ -54,8 +54,8 @@ function render(reviews,logged){
      '</form><div id="bmsg" class="msg"></div><p style="margin-top:10px"><button type="button" class="linkbtn" onclick="kcReport(\'listing\',CUR.id)">'+esc(t("rp_link"))+'</button></p>'+
    '</aside></div>'+
    '<section class="lrev"><h2>'+esc(t("l_reviews"))+'</h2>'+
-     (reviews.length?reviews.map(function(r){return '<article><b>'+stars(r.rating)+'</b><p>'+esc(r.body||"")+'</p><small>'+esc((r.created_at||"").slice(0,10))+'</small></article>'}).join(""):'<p class="hint">'+esc(t("l_noreviews"))+'</p>')+
-     (MYBOOK?'<form id="rf" onsubmit="postReview(event,'+MYBOOK.id+')" class="rform"><h3>'+esc(t("l_write"))+'</h3><select name="rating">'+[5,4,3,2,1].map(function(n){return '<option value="'+n+'">'+stars(n)+'</option>'}).join("")+'</select><textarea name="body" rows="3" placeholder="'+esc(t("l_body_ph"))+'"></textarea><button class="btn">'+esc(t("l_post"))+'</button></form>':'')+
+     (reviews.length?reviews.map(function(r){return '<article><b>'+stars(r.rating)+'</b> <small>'+esc(r.reviewer||"")+' · '+esc((r.created_at||"").slice(0,10))+'</small><p>'+esc(r.body||"")+'</p>'+(r.partner_reply?'<p class="hint" style="background:#f7f1e5;border-radius:10px;padding:8px 12px"><b>'+esc(t("l_reply"))+':</b> '+esc(r.partner_reply)+'</p>':'')+'</article>'}).join(""):'<p class="hint">'+esc(t("l_noreviews"))+'</p>')+
+     (MYBOOK?'<p><button type="button" class="btn" onclick="kcRate({booking:\''+MYBOOK.id+'\',listing:CUR.id,title:CUR.title,done:init})">'+esc(t("l_write"))+'</button></p>':'<p class="hint">'+esc(t("l_after"))+'</p>')+
    '</section>';
   const f=document.querySelector('#bf [name=from]');if(f)f.min=new Date().toISOString().slice(0,10);
   if(CUR.lat!=null&&CUR.lng!=null&&window.L){
@@ -80,13 +80,5 @@ async function requestBooking(e,go){
   try{await addToTrip(CUR.id,f.from.value,nights,+f.guests.value||1)}catch(err){bm.className="msg err";bm.textContent=err.message;return}
   if(go){location.href="trip.html";return}
   bm.className="msg ok";bm.innerHTML=esc(t("tr_added"))+' <a href="trip.html">'+esc(t("tr_view"))+'</a>';
-}
-async function postReview(e,bookingId){
-  e.preventDefault();if(!guard())return;
-  const f=e.target,{data:{user}}=await sb.auth.getUser();
-  if(!user)return;
-  const {error}=await sb.from("reviews").insert({listing_id:CUR.id,booking_id:bookingId,tourist_id:user.id,rating:+f.rating.value,body:f.body.value.trim()||null});
-  if(error){alert(error.message);return}
-  init();
 }
 document.addEventListener("DOMContentLoaded",function(){if(document.getElementById("detail"))setTimeout(init,80)});
