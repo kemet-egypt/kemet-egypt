@@ -405,7 +405,7 @@ body.has-shell main select{max-width:320px}.ap-top select{max-width:none}
 <label><span class="en">Your name</span><span class="ar">اسمك</span></label><input id="cn" required maxlength="120">
 <label><span class="en">Email</span><span class="ar">البريد الإلكتروني</span></label><input id="ce" type="email" required maxlength="200">
 <label><span class="en">Message</span><span class="ar">الرسالة</span></label><textarea id="cm" required maxlength="3000"></textarea>
-<input id="cw" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+<input id="cw" tabindex="-1" autocomplete="off" style="position:absolute;opacity:0;width:0;height:0;pointer-events:none;padding:0;border:0" aria-hidden="true">
 <p style="margin-top:18px"><button class="btn" type="submit"><span class="en">Send</span><span class="ar">إرسال</span></button></p><p class="msg" id="cmsg" style="display:none"></p></form>
 <script>document.getElementById("cf").addEventListener("submit",async function(ev){ev.preventDefault();var m=document.getElementById("cmsg"),ar=document.documentElement.lang==="ar";if(document.getElementById("cw").value){return}
 var C=window.APP_CONFIG;try{var r=await fetch(C.SUPABASE_URL+"/rest/v1/contact_messages",{method:"POST",headers:{apikey:C.SUPABASE_ANON_KEY,Authorization:"Bearer "+C.SUPABASE_ANON_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({name:document.getElementById("cn").value,email:document.getElementById("ce").value,message:document.getElementById("cm").value})});
