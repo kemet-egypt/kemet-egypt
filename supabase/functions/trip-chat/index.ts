@@ -1,5 +1,5 @@
 // Kemet trip planner chat. Reads live listings and prices from the database on every request,
-// so an admin price change is answered correctly at once. GEMINI_API_KEY is a function secret.
+// so an admin price change is answered correctly at once. GROQ_API_KEY is a function secret.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const CORS = {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Content-Type":"application/json"};
 Deno.serve(async (req) => {
@@ -18,12 +18,12 @@ Deno.serve(async (req) => {
       `Use ONLY the live catalog below for prices and availability; never invent a price. Prices are in USD. ` +
       `When suggesting a service, give its title, city and price, and link it as listing.html?id=<id>. Keep answers short. ` +
       `Booking is done by the user in the site (Add to trip, then checkout).\nLIVE CATALOG:\n${catalog}`;
-    const body = { systemInstruction: { parts: [{ text: sys }] },
-      contents: messages.slice(-10).map((m: any) => ({ role: m.role === "bot" ? "model" : "user", parts: [{ text: String(m.text).slice(0, 800) }] })) };
-    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",
-      { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": Deno.env.get("GEMINI_API_KEY")! }, body: JSON.stringify(body) });
+    const msgs = [{ role: "system", content: sys }].concat(messages.slice(-10).map((m: any) => ({ role: m.role === "bot" ? "assistant" : "user", content: String(m.text).slice(0, 800) })));
+    const r = await fetch("https://api.groq.com/openai/v1/chat/completions",
+      { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + Deno.env.get("GROQ_API_KEY")! },
+        body: JSON.stringify({ model: "openai/gpt-oss-120b", messages: msgs, temperature: 0.3, max_tokens: 1200, reasoning_effort: "low" }) });
     const j = await r.json();
-    const text = j?.candidates?.[0]?.content?.parts?.[0]?.text || "Sorry, I could not answer that right now.";
+    const text = j?.choices?.[0]?.message?.content || "Sorry, I could not answer that right now.";
     return new Response(JSON.stringify({ text, q: last.length }), { headers: CORS });
   } catch (e) {
     return new Response(JSON.stringify({ text: "The assistant is unavailable right now." }), { status: 200, headers: CORS });

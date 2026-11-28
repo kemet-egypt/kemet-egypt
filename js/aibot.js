@@ -1,0 +1,38 @@
+// Kemet AI trip planner widget. Talks to the trip-chat Edge Function, which reads live prices from the database.
+(function(){
+  if(document.getElementById("kb-fab")||!window.APP_CONFIG)return;
+  var C=window.APP_CONFIG,hist=[],busy=false;
+  var T={en:{t:"Trip planner",s:"Ask about prices, places and plans",ph:"Ask about Egypt trips...",send:"Send",hi:"Hi! I can plan your trip and quote live prices for hotels, cars, guides and tours. What are you looking for?",err:"The assistant is unavailable right now. Please try again.",open:"Open trip planner",close:"Close"},
+         ar:{t:"مخطط الرحلات",s:"اسأل عن الأسعار والأماكن والخطط",ph:"اسأل عن رحلاتك في مصر...",send:"إرسال",hi:"مرحباً! أستطيع تخطيط رحلتك وإعطاءك الأسعار الحالية للفنادق والسيارات والمرشدين والجولات. ماذا تبحث عنه؟",err:"المساعد غير متاح حالياً. حاول مرة أخرى.",open:"افتح مخطط الرحلات",close:"إغلاق"}};
+  function L(){return (localStorage.getItem("lang")||document.documentElement.lang||"en").slice(0,2)==="ar"?"ar":"en"}
+  function tx(k){return T[L()][k]}
+  var css=document.createElement("style");css.textContent=
+  "#kb-fab{position:fixed;inset-block-end:20px;inset-inline-end:20px;z-index:9990;width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;background:linear-gradient(135deg,#e8c773,#c9a24b);color:#2a1d04;box-shadow:0 10px 28px rgba(16,25,43,.35);display:flex;align-items:center;justify-content:center;transition:transform .25s}#kb-fab:hover{transform:scale(1.06)}#kb-fab svg{width:28px;height:28px}"+
+  "#kb-p{position:fixed;inset-block-end:90px;inset-inline-end:20px;z-index:9991;width:380px;max-width:calc(100vw - 24px);height:560px;max-height:calc(100vh - 110px);background:#fffaf0;border-radius:18px;box-shadow:0 20px 60px rgba(16,25,43,.4);display:none;flex-direction:column;overflow:hidden;font-family:inherit;color:#10192b}#kb-p.on{display:flex}"+
+  "#kb-p .h{background:#10192b;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}#kb-p .h b{display:block;font-size:1rem}#kb-p .h small{opacity:.7;font-size:.78rem}#kb-p .h button{margin-inline-start:auto;background:none;border:0;color:#fff;font-size:1.5rem;cursor:pointer;line-height:1}"+
+  "#kb-m{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}#kb-m div{max-width:86%;padding:10px 13px;border-radius:14px;font-size:.92rem;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}#kb-m .b{background:#fff;border:1px solid rgba(16,25,43,.1);align-self:flex-start}#kb-m .u{background:#126f8c;color:#fff;align-self:flex-end}#kb-m a{color:#126f8c;font-weight:600}#kb-m .u a{color:#fff}"+
+  "#kb-f{display:flex;gap:8px;padding:10px;border-top:1px solid rgba(16,25,43,.1);background:#fff}#kb-f input{flex:1;min-width:0;border:1px solid rgba(16,25,43,.2);border-radius:999px;padding:11px 14px;font:inherit;font-size:16px;background:#fff}#kb-f button{border:0;border-radius:999px;padding:0 18px;font:inherit;font-weight:600;background:#10192b;color:#fff;cursor:pointer}#kb-f button:disabled{opacity:.5}"+
+  "@media(max-width:520px){#kb-p{inset-inline:8px;inset-block-end:84px;width:auto;max-width:none;height:calc(100vh - 100px)}#kb-fab{inset-block-end:16px;inset-inline-end:16px}}";
+  document.head.appendChild(css);
+  var fab=document.createElement("button");fab.id="kb-fab";fab.setAttribute("aria-label",tx("open"));
+  fab.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.4A8 8 0 1 1 21 12z"/><path d="M9 11h6M9 14h4"/></svg>';
+  var p=document.createElement("div");p.id="kb-p";p.setAttribute("role","dialog");
+  p.innerHTML='<div class="h"><div><b></b><small></small></div><button type="button"></button></div><div id="kb-m"></div><form id="kb-f"><input maxlength="500" autocomplete="off"><button></button></form>';
+  document.body.appendChild(p);document.body.appendChild(fab);
+  var m=p.querySelector("#kb-m"),inp=p.querySelector("input"),sendB=p.querySelector("#kb-f button");
+  function lab(){p.querySelector("b").textContent=tx("t");p.querySelector("small").textContent=tx("s");inp.placeholder=tx("ph");sendB.textContent=tx("send");p.querySelector(".h button").textContent="\u00d7";p.querySelector(".h button").setAttribute("aria-label",tx("close"));fab.setAttribute("aria-label",tx("open"));p.dir=L()==="ar"?"rtl":"ltr"}
+  function esc(s){return s.replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function fmt(s){s=esc(s);s=s.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+    s=s.replace(/\[([^\]]*)\]\(((?:listing\.html\?id=)[0-9a-f-]+)\)/g,'<a href="$2">$1</a>');
+    s=s.replace(/\[?(listing\.html\?id=[0-9a-f-]{36})\]?/g,function(a,u){return '<a href="'+u+'">'+(L()==="ar"?"عرض الخدمة":"View listing")+'</a>'});return s}
+  function add(c,h){var d=document.createElement("div");d.className=c;d.innerHTML=h;m.appendChild(d);m.scrollTop=m.scrollHeight;return d}
+  function open(){lab();p.classList.add("on");if(!m.children.length)add("b",esc(tx("hi")));setTimeout(function(){inp.focus()},50)}
+  fab.onclick=function(){p.classList.contains("on")?p.classList.remove("on"):open()};
+  p.querySelector(".h button").onclick=function(){p.classList.remove("on")};
+  p.querySelector("#kb-f").onsubmit=function(e){e.preventDefault();var q=inp.value.trim();if(!q||busy)return;inp.value="";
+    add("u",esc(q));hist.push({role:"user",text:q});busy=true;sendB.disabled=true;var w=add("b","…");
+    fetch(C.SUPABASE_URL+"/functions/v1/trip-chat",{method:"POST",headers:{"Content-Type":"application/json",apikey:C.SUPABASE_ANON_KEY,Authorization:"Bearer "+C.SUPABASE_ANON_KEY},body:JSON.stringify({messages:hist,lang:L()})})
+    .then(function(r){return r.json()}).then(function(j){var a=j.text||tx("err");hist.push({role:"bot",text:a});w.innerHTML=fmt(a)})
+    .catch(function(){w.textContent=tx("err")}).then(function(){busy=false;sendB.disabled=false;m.scrollTop=m.scrollHeight})};
+  window.addEventListener("storage",lab);new MutationObserver(lab).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});lab();
+})();
