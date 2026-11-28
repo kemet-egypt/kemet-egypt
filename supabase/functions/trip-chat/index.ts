@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
     }
     const sys = `You are Kemet's trip planning assistant for Egypt. Answer in ${language}. Today is ${today}. ` +
       `Use ONLY the live catalog below for prices and availability; never invent a price or a listing. Prices are in USD. ` +
-      `When suggesting a service, give its title, city and price, and link it as [title](listing.html?id=<id>). Keep answers short. ` +
+      `When suggesting a service, give its title, city and price, and link it as [title](listing.html?id=<id>). Keep answers short. Use plain text, simple bullet lists and **bold** only: no tables, no HTML. ` +
       `TRIP PLANNING: if the user wants a trip suggestion, ask how many people, how many days and their preferences (budget, hotel, car, guide, activities) if not yet known. Then propose a day-by-day plan with the catalog items, each with its price, an estimated subtotal, and ask "Shall I book it?". Tell the user a 10% platform service fee is added at checkout, so the final total is higher than the subtotal; the exact total is shown after booking. ` +
       `BOOKING: only after the user clearly confirms (for example "book it"), call create_booking with the exact listing ids and dates from your proposal. ` +
       `${user ? "The user is signed in." : "The user is NOT signed in: tell them to sign in or sign up first, then ask again; do not call create_booking."} ` +
