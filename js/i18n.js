@@ -168,6 +168,8 @@ Object.assign(I18N.ar,{
  l_missing:"هذه القائمة غير متاحة.",l_norating:"لا تقييمات بعد",l_nomap:"الموقع غير محدد لهذه القائمة.",
  l_reviews:"التقييمات",l_noreviews:"لا توجد تقييمات بعد.",l_write:"اكتب تقييماً",l_body_ph:"كيف كانت التجربة؟",l_post:"أرسل التقييم",l_mapfail:"تعذر تحميل الخريطة."
 });
+Object.assign(I18N.en,{f_first:"First name",f_last:"Last name",f_pass2:"Confirm password",f_err_match:"The two passwords do not match.",f_submit:"Create account"});
+Object.assign(I18N.ar,{f_first:"الاسم الأول",f_last:"اسم العائلة",f_pass2:"تأكيد كلمة المرور",f_err_match:"كلمتا المرور غير متطابقتين.",f_submit:"إنشاء الحساب"});
 let LANG=localStorage.getItem("lang")||((navigator.language||"en").startsWith("ar")?"ar":"en");
 function t(k){return (I18N[LANG]&&I18N[LANG][k])||I18N.en[k]||k}
 function applyI18n(){

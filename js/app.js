@@ -23,14 +23,15 @@ async function upload(bucket,path,file){
 async function touristSignup(e){
   e.preventDefault();if(!guard())return;
   const f=e.target,email=f.email.value.trim();
+  if(f.password.value!==f.password2.value)return msg("err",t("f_err_match"));
   try{
     const [dial,iso]=(f.cc.value||"20|EG").split("|");
     const local=f.phone.value.replace(/[^0-9]/g,"").replace(/^0+/,"");
     const phone="+"+dial+local;
-    const {data,error}=await sb.auth.signUp({email,password:f.password.value,options:{data:{phone:phone,country:iso,role:"tourist"}}});
+    const {data,error}=await sb.auth.signUp({email,password:f.password.value,options:{data:{full_name:(f.first.value.trim()+" "+f.last.value.trim()).trim(),first_name:f.first.value.trim(),last_name:f.last.value.trim(),phone:phone,country:iso,role:"tourist"}}});
     if(error)throw error;
     sessionStorage.setItem("pending_email",email);
-    if(data.session){await sb.from("profiles").update({phone:phone,country:iso}).eq("id",data.user.id);location.href="account.html";return}
+    if(data.session){await sb.from("profiles").update({full_name:(f.first.value.trim()+" "+f.last.value.trim()).trim()}).eq("id",data.user.id);location.href="account.html";return}
     $("step1").classList.add("hidden");$("step2").classList.remove("hidden");
   }catch(err){msg("err",err.message||t("e_gen"))}
 }
