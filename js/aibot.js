@@ -91,7 +91,7 @@
   p.querySelector("#kb-hist").innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';p.querySelector("#kb-new").innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';p.querySelector("#kb-cam").innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
   var room=null,audioEls=[];
   function vt(k){return VT[L()][k]}
-  function vlab(){vb.title=vb.getAttribute("aria-label")=vt("v");vb.setAttribute("aria-label",vt("v"))}
+  function vlab(){vb.title=vt("v");vb.setAttribute("aria-label",vt("v"))}
   function stopV(){if(room){try{room.disconnect()}catch(e){}room=null}audioEls.forEach(function(a){a.remove()});audioEls=[];vb.classList.remove("on","wait");vlab()}
   function loadLK(){return new Promise(function(ok,no){if(window.LivekitClient)return ok();var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
   vb.onclick=function(){
