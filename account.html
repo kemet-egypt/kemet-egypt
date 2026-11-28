@@ -1,8 +1,8 @@
 <!doctype html><html lang="en" data-title="My account"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="favicon.svg"><script src="js/supabase.js" defer></script>
-<script src="config.js"></script><script>document.documentElement.classList.add("js")</script><script src="js/i18n.js"></script><script src="js/app.js" defer></script><script src="js/fx.js" defer></script><style id="critical">@font-face{font-family:"Playfair Display";font-weight:700;font-style:normal;font-display:swap;src:url(../fonts/playfair-display-latin-700-normal.woff2) format("woff2")}
-@font-face{font-family:"Inter";font-weight:100 900;font-style:normal;font-display:swap;src:url(../fonts/inter-latin-wght-normal.woff2) format("woff2")}
-@font-face{font-family:"Cairo";font-weight:200 1000;font-style:normal;font-display:swap;src:url(../fonts/cairo-arabic-wght-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+<script src="config.js"></script><script>document.documentElement.classList.add("js")</script><script src="js/i18n.js"></script><script src="js/app.js" defer></script><script src="js/fx.js" defer></script><style id="critical">@font-face{font-family:"Playfair Display";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/playfair-display-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:100 900;font-style:normal;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2) format("woff2")}
+@font-face{font-family:"Cairo";font-weight:200 1000;font-style:normal;font-display:swap;src:url(fonts/cairo-arabic-wght-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
 :root{--ink:#10192b;--ink2:#1c2a44;--sand:#f7f1e5;--cream:#fffaf0;--gold:#c9a24b;--gold2:#e8c773;--nile:#126f8c;--muted:#5d6676;--r:20px;--serif:"Playfair Display",Georgia,"Times New Roman",serif;--sans:"Inter","Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;--ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;overflow-x:hidden}
@@ -115,7 +115,7 @@ footer.f .logo{color:#fff}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}}
 /* forms */
 .form-page{min-height:100vh;display:grid;place-items:center;padding:110px 16px 50px;background:linear-gradient(160deg,#f7f1e5,#ead9b3);position:relative}
-.form-page:before{content:"";position:absolute;inset:0;background:url(../img/hero.webp) center/cover;opacity:.12}
+.form-page:before{content:"";position:absolute;inset:0;background:url(img/hero.webp) center/cover;opacity:.12}
 .form{position:relative;background:rgba(255,255,255,.96);border-radius:26px;padding:38px;width:100%;max-width:560px;box-shadow:0 30px 70px rgba(16,25,43,.2)}
 .form h1{font-family:var(--serif);font-size:1.9rem;margin-bottom:6px}
 [dir=rtl] .form h1{font-family:"Cairo",sans-serif}
@@ -237,6 +237,12 @@ select.lang{width:auto;flex:0 0 auto}
   .mkt{padding:96px 16px 56px}
   .lgrid{grid-template-columns:1fr}
 }
+
+/* phone field with country-code selector */
+.phone{display:flex;gap:8px}
+.phone select{flex:0 0 118px;padding:13px 10px;border:1px solid rgba(16,25,43,.18);border-radius:12px;background:#fff;font:inherit;color:inherit}
+.phone input{flex:1;min-width:0}
+@media(max-width:420px){.phone select{flex:0 0 104px}}
 </style></head><body><header id="hd"><div class="wrap nav"><a class="logo" href="index.html"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M16 3 30 28H2Z" stroke="#e8c773" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 3 22 28" stroke="#e8c773" stroke-width="1.6"/></svg><span class="brand"></span></a>
 <nav class="links"><a class="hide-m" href="index.html#how" data-i="nav_how"></a><a class="hide-m" href="index.html#services" data-i="nav_services"></a><a class="hide-m" href="destinations.html" data-i="nav_dest"></a><a class="hide-m" href="partners.html" data-i="nav_partners"></a>
 <a class="hide-m" href="listings.html" data-i="nav_market"></a><select id="lang" class="lang"></select><a href="login.html" data-i="nav_login"></a><a class="btn sm" href="signup.html" data-i="nav_signup"></a></nav></div></header><div class="form-page"><div class="form" id="acc"><h1 data-i="a_title"></h1><p class="sub" id="em"></p><div id="pstat" class="msg ok hidden" style="display:block"></div>

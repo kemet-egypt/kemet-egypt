@@ -5,7 +5,7 @@ css/style.css stays the single source of truth; run this after editing it."""
 import glob, io, os, re
 
 CSS = io.open("css/style.css", encoding="utf-8").read()
-BLOCK = '<style id="critical">' + CSS + '</style>'
+BLOCK = '<style id="critical">' + CSS.replace("url(../", "url(") + '</style>'
 LINK = '<link rel="stylesheet" href="css/style.css">'
 
 for path in sorted(glob.glob("*.html")):

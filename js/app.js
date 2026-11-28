@@ -1,3 +1,13 @@
+// dial codes with flags; the country is taken from the code, never asked separately
+const CC=[["EG","20","🇪🇬","Egypt"],["SA","966","🇸🇦","Saudi Arabia"],["AE","971","🇦🇪","UAE"],["KW","965","🇰🇼","Kuwait"],["QA","974","🇶🇦","Qatar"],["BH","973","🇧🇭","Bahrain"],["OM","968","🇴🇲","Oman"],["JO","962","🇯🇴","Jordan"],["LB","961","🇱🇧","Lebanon"],["MA","212","🇲🇦","Morocco"],["TN","216","🇹🇳","Tunisia"],["DZ","213","🇩🇿","Algeria"],["LY","218","🇱🇾","Libya"],["SD","249","🇸🇩","Sudan"],["IQ","964","🇮🇶","Iraq"],["TR","90","🇹🇷","Turkey"],["GB","44","🇬🇧","United Kingdom"],["US","1","🇺🇸","United States"],["CA","1","🇨🇦","Canada"],["FR","33","🇫🇷","France"],["DE","49","🇩🇪","Germany"],["IT","39","🇮🇹","Italy"],["ES","34","🇪🇸","Spain"],["NL","31","🇳🇱","Netherlands"],["BE","32","🇧🇪","Belgium"],["CH","41","🇨🇭","Switzerland"],["AT","43","🇦🇹","Austria"],["SE","46","🇸🇪","Sweden"],["NO","47","🇳🇴","Norway"],["DK","45","🇩🇰","Denmark"],["FI","358","🇫🇮","Finland"],["IE","353","🇮🇪","Ireland"],["PT","351","🇵🇹","Portugal"],["GR","30","🇬🇷","Greece"],["PL","48","🇵🇱","Poland"],["RU","7","🇷🇺","Russia"],["UA","380","🇺🇦","Ukraine"],["IN","91","🇮🇳","India"],["PK","92","🇵🇰","Pakistan"],["BD","880","🇧🇩","Bangladesh"],["CN","86","🇨🇳","China"],["JP","81","🇯🇵","Japan"],["KR","82","🇰🇷","South Korea"],["SG","65","🇸🇬","Singapore"],["MY","60","🇲🇾","Malaysia"],["ID","62","🇮🇩","Indonesia"],["TH","66","🇹🇭","Thailand"],["AU","61","🇦🇺","Australia"],["NZ","64","🇳🇿","New Zealand"],["ZA","27","🇿🇦","South Africa"],["NG","234","🇳🇬","Nigeria"],["KE","254","🇰🇪","Kenya"],["BR","55","🇧🇷","Brazil"],["AR","54","🇦🇷","Argentina"],["MX","52","🇲🇽","Mexico"]];
+function fillCC(){
+  const sel=document.getElementById("cc");if(!sel||sel.dataset.done)return;
+  sel.innerHTML=CC.map(c=>`<option value="${c[1]}|${c[0]}">${c[2]} +${c[1]}</option>`).join("");
+  const region=(navigator.language.split("-")[1]||"").toUpperCase();
+  const hit=CC.find(c=>c[0]===region)||CC[0];
+  sel.value=hit[1]+"|"+hit[0];sel.dataset.done="1";
+}
+document.addEventListener("DOMContentLoaded",fillCC);
 const cfgOk=()=>APP_CONFIG.SUPABASE_URL&&!APP_CONFIG.SUPABASE_URL.startsWith("__");
 const sb=cfgOk()?supabase.createClient(APP_CONFIG.SUPABASE_URL,APP_CONFIG.SUPABASE_ANON_KEY):null;
 const $=id=>document.getElementById(id);
@@ -12,12 +22,13 @@ async function touristSignup(e){
   e.preventDefault();if(!guard())return;
   const f=e.target,email=f.email.value.trim();
   try{
-    const {data,error}=await sb.auth.signUp({email,password:f.password.value,options:{data:{full_name:f.full_name.value,phone:f.phone.value,nationality:f.nationality.value,passport:f.passport.value,role:"tourist"}}});
+    const [dial,iso]=(f.cc.value||"20|EG").split("|");
+    const local=f.phone.value.replace(/[^0-9]/g,"").replace(/^0+/,"");
+    const phone="+"+dial+local;
+    const {data,error}=await sb.auth.signUp({email,password:f.password.value,options:{data:{phone:phone,country:iso,role:"tourist"}}});
     if(error)throw error;
     sessionStorage.setItem("pending_email",email);
-    const file=f.photo.files[0];
-    if(file&&data.session){const p=await upload("avatars",data.user.id+"/avatar",file);await sb.from("profiles").update({avatar_path:p}).eq("id",data.user.id)}
-    if(data.session){location.href="account.html";return}
+    if(data.session){await sb.from("profiles").update({phone:phone,country:iso}).eq("id",data.user.id);location.href="account.html";return}
     $("step1").classList.add("hidden");$("step2").classList.remove("hidden");
   }catch(err){msg("err",err.message||t("e_gen"))}
 }
