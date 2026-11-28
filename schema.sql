@@ -682,7 +682,7 @@ create policy "admin delete listings" on public.listings for delete using (publi
 create or replace function public.guard_booking_update() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  if public.is_admin() or current_setting('kemet.rpc', true) = '1' then return new; end if;
+  if auth.uid() is null or public.is_admin() or current_setting('kemet.rpc', true) = '1' then return new; end if;
   if auth.uid() = old.tourist_id then
     if new.status <> 'cancelled' or old.status not in ('requested','confirmed') then
       raise exception 'You can only cancel an open booking';
