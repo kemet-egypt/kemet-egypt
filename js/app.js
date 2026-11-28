@@ -3,7 +3,9 @@ const CC=[["EG","20","🇪🇬","Egypt"],["SA","966","🇸🇦","Saudi Arabia"],
 function fillCC(){
   const sel=document.getElementById("cc");if(!sel||sel.dataset.done)return;
   sel.innerHTML=CC.map(c=>`<option value="${c[1]}|${c[0]}">${c[2]} +${c[1]}</option>`).join("");
-  const region=(navigator.language.split("-")[1]||"").toUpperCase();
+  const TZ={"Africa/Cairo":"EG","Africa/Alexandria":"EG","Asia/Riyadh":"SA","Asia/Dubai":"AE","Asia/Kuwait":"KW","Asia/Qatar":"QA","Asia/Bahrain":"BH","Asia/Muscat":"OM","Asia/Amman":"JO","Asia/Beirut":"LB","Africa/Casablanca":"MA","Africa/Tunis":"TN","Africa/Algiers":"DZ","Africa/Tripoli":"LY","Africa/Khartoum":"SD","Asia/Baghdad":"IQ","Europe/Istanbul":"TR","Europe/London":"GB","Europe/Paris":"FR","Europe/Berlin":"DE","Europe/Rome":"IT","Europe/Madrid":"ES","Europe/Amsterdam":"NL","America/New_York":"US","America/Chicago":"US","America/Denver":"US","America/Los_Angeles":"US","America/Toronto":"CA","Asia/Kolkata":"IN","Asia/Karachi":"PK","Asia/Dhaka":"BD","Asia/Shanghai":"CN","Asia/Tokyo":"JP","Asia/Seoul":"KR","Asia/Singapore":"SG","Asia/Kuala_Lumpur":"MY","Asia/Jakarta":"ID","Asia/Bangkok":"TH","Australia/Sydney":"AU","Australia/Melbourne":"AU","Pacific/Auckland":"NZ","Africa/Johannesburg":"ZA","Africa/Lagos":"NG","Africa/Nairobi":"KE","America/Sao_Paulo":"BR","America/Mexico_City":"MX","Europe/Moscow":"RU","Europe/Kyiv":"UA"};
+  const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";
+  const region=TZ[tz]||(navigator.language.split("-")[1]||"").toUpperCase();
   const hit=CC.find(c=>c[0]===region)||CC[0];
   sel.value=hit[1]+"|"+hit[0];sel.dataset.done="1";
 }
