@@ -417,5 +417,6 @@ body.has-shell main select{max-width:320px}.ap-top select{max-width:none}
 <section id="v-alerts" class="ap-view hidden"><div class="ap-row"><h1 data-i="ac_notifs"></h1><button class="btn sm alt" onclick="kcMarkAllRead('nlist','nbadge')" data-i="nt_readall"></button></div><div id="nlist"></div><b id="nbadge" class="hidden"></b></section>
 <section id="v-profile" class="ap-view hidden"><h1 data-i="ac_profile"></h1><p class="hint" id="pe"></p>
   <div class="ap-card-box" id="acc"><img id="av" class="avatar" alt=""><form id="profile" onsubmit="saveProfile(event)"><label data-i="f_name"></label><input name="full_name" type="text" required><label data-i="f_phone"></label><input name="phone" type="tel" required><label data-i="f_photo"></label><input name="photo" type="file" accept="image/*"><button class="btn" data-i="a_save"></button></form></div>
+  <div class="ap-card-box" style="margin-top:16px"><button type="button" class="btn alt" id="logoutbtn" onclick="logout()" data-i="a_logout"></button></div>
   <div id="pstat" class="msg ok hidden" style="display:block"></div><div id="msg" class="msg"></div></section>
 </main></body></html>
