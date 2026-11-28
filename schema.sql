@@ -30,7 +30,7 @@ create table if not exists public.partners(
 create table if not exists public.listings(
   id uuid primary key default gen_random_uuid(),
   partner_id uuid not null references public.partners on delete cascade,
-  kind text not null check (kind in ('car','room','property','guide_service','restaurant')),
+  kind text not null check (kind in ('car','room','property','guide_service','restaurant','activity')),
   title text not null,
   description text,
   city text,
@@ -757,3 +757,7 @@ begin
 end $$;
 revoke all on function public.admin_set_order(uuid, text, text) from public, anon;
 grant execute on function public.admin_set_order(uuid, text, text) to authenticated;
+
+-- activities, tours and attraction tickets
+alter table public.listings drop constraint if exists listings_kind_check;
+alter table public.listings add constraint listings_kind_check check (kind in ('car','room','property','guide_service','restaurant','activity'));
