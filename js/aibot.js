@@ -27,7 +27,18 @@
     s=s.replace(/\[?(listing\.html\?id=[0-9a-f-]{36})\]?/g,function(a,u){return '<a href="'+u+'">'+(L()==="ar"?"عرض الخدمة":"View listing")+'</a>'});return s}
   function add(c,h){var d=document.createElement("div");d.className=c;d.innerHTML=h;m.appendChild(d);m.scrollTop=m.scrollHeight;return d}
   function open(){lab();p.classList.add("on");if(!m.children.length)add("b",esc(tx("hi")));setTimeout(function(){inp.focus()},50)}
-  fab.onclick=function(){p.classList.contains("on")?p.classList.remove("on"):open()};
+  // draggable bubble: pointer events (touch + mouse), position remembered, kept inside the screen
+  var PK="kb-pos",drag=null,moved=false;
+  function clamp(x,y){var w=fab.offsetWidth,h=fab.offsetHeight;return [Math.max(4,Math.min(innerWidth-w-4,x)),Math.max(4,Math.min(innerHeight-h-4,y))]}
+  function place(x,y){var c=clamp(x,y);fab.style.insetInlineEnd="auto";fab.style.insetBlockEnd="auto";fab.style.left=c[0]+"px";fab.style.top=c[1]+"px";return c}
+  function restore(){try{var v=JSON.parse(localStorage.getItem(PK)||"null");if(v&&typeof v.x==="number")place(v.x*innerWidth,v.y*innerHeight)}catch(e){}}
+  fab.style.touchAction="none";fab.style.userSelect="none";fab.style.webkitUserSelect="none";
+  fab.addEventListener("pointerdown",function(e){var r=fab.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top,sx:e.clientX,sy:e.clientY};moved=false;try{fab.setPointerCapture(e.pointerId)}catch(x){}});
+  fab.addEventListener("pointermove",function(e){if(!drag)return;if(!moved&&Math.abs(e.clientX-drag.sx)+Math.abs(e.clientY-drag.sy)<6)return;moved=true;e.preventDefault();place(e.clientX-drag.dx,e.clientY-drag.dy)});
+  function end(){if(!drag)return;drag=null;if(moved){var r=fab.getBoundingClientRect();localStorage.setItem(PK,JSON.stringify({x:r.left/innerWidth,y:r.top/innerHeight}))}}
+  fab.addEventListener("pointerup",end);fab.addEventListener("pointercancel",end);
+  window.addEventListener("resize",restore);restore();
+  fab.onclick=function(){if(moved){moved=false;return}p.classList.contains("on")?p.classList.remove("on"):open()};
   p.querySelector(".h button").onclick=function(){p.classList.remove("on")};
   p.querySelector("#kb-f").onsubmit=function(e){e.preventDefault();var q=inp.value.trim();if(!q||busy)return;inp.value="";
     add("u",esc(q));hist.push({role:"user",text:q});busy=true;sendB.disabled=true;var w=add("b","…");
