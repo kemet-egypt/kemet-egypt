@@ -54,7 +54,7 @@ async function lfSubmit(e){
   let price=null;if(!locked){price=+f.price_usd.value;if(!(price>0))return lfErr(T2("Enter your price","أدخل سعرك"))}
   const btn=document.getElementById("lf-go");btn.disabled=true;btn.textContent=T2("Uploading photos...","جارٍ رفع الصور...");
   try{
-    const photos=[];for(const fl of files){const r=await wShrink(fl,1600);const b=r.blob||fl;const path=UID+"/listing-"+Date.now()+"-"+Math.random().toString(36).slice(2,7)+".jpg";const {error}=await sb.storage.from("listing-photos").upload(path,b,{contentType:"image/jpeg"});if(error)throw error;photos.push(path)}
+    const photos=[];for(const fl of files){const r=await wShrink(fl,1600);const b=r.blob||fl;const path=UID+"/listing-"+Date.now()+"-"+Math.random().toString(36).slice(2,7)+".jpg";const {error}=await sb.storage.from("listing-photos").upload(path,b,{contentType:"image/jpeg"});if(error)throw error;photos.push(sb.storage.from("listing-photos").getPublicUrl(path).data.publicUrl)}
     const A=LF.edit?Object.assign({},LF.edit.attributes||{}):{};if(LF.edit){T.f.forEach(x=>delete A[lfKey(x)]);T.am.forEach(a=>delete A[a]);["Extras","guests","Seats"].forEach(k=>delete A[k])}
     T.f.forEach(x=>{const v=f.elements["x_"+x[0]].value.trim();if(v!=="")A[lfKey(x)]=x[1]==="n"?+v:v});
     if(A["Maximum guests"]!=null)A.guests=A["Maximum guests"];if(A["Passenger seats"]!=null){A.guests=A["Passenger seats"];A.Seats=A["Passenger seats"]}if(A["Maximum group size"]!=null)A.guests=A["Maximum group size"];if(A["Bedrooms"]!=null&&A["Maximum guests"]==null){}
