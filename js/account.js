@@ -1,7 +1,7 @@
 // ---- tourist account: tabs, my bookings, cancel
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]})}
 function showTab(n){
-  ["b","o","p"].forEach(function(k){
+  ["b","o","n","p"].forEach(function(k){
     document.getElementById("tab-"+k).classList.toggle("hidden",k!==n);
     document.getElementById("tb-"+k).classList.toggle("on",k===n);
   });
@@ -24,7 +24,7 @@ async function loadBookings(){
     return '<article class="bk"><div><b>'+esc(x.title)+'</b><p class="hint">'+esc(x.sub)+'</p>'+(x.total!=null?'<p class="hint">$'+esc(x.total)+'</p>':'')+'</div>'+
       '<div class="bkr"><span class="pill s-'+esc(x.status)+'">'+esc(stLabel(x.status))+'</span>'+
       (x.link?'<a class="small" href="'+esc(x.link)+'">'+esc(t("mk_open"))+'</a>':'')+
-      (can?'<button class="btn sm alt" onclick="cancelBooking(\''+x.t+'\',\''+esc(x.id)+'\')">'+esc(t("ac_cancel"))+'</button>':'')+'</div></article>';
+      (x.t==="b"?'<button class="btn sm alt" onclick="kcOpenChat(\''+esc(x.id)+'\',\''+esc(x.title).replace(/'/g,'')+'\')">'+esc(t('ch_title'))+'</button>':'')+(can?'<button class="btn sm alt" onclick="cancelBooking(\''+x.t+'\',\''+esc(x.id)+'\')">'+esc(t("ac_cancel"))+'</button>':'')+'</div></article>';
   }).join("");
 }
 async function cancelBooking(kind,id){
@@ -39,6 +39,14 @@ async function loadOrders(){
   const box=document.getElementById("olist");if(!box||!sb)return;
   const {data}=await sb.from("orders").select("id,invoice_no,status,total_usd,currency,fx_rate,created_at").order("created_at",{ascending:false});
   if(!data||!data.length){box.innerHTML='<p class="hint">'+esc(t("ac_noorders"))+'</p>';return}
-  box.innerHTML=data.map(function(o){return '<article class="bk"><div><b>'+esc(o.invoice_no)+'</b><p class="hint">'+esc(o.created_at.slice(0,10))+' · '+(o.total_usd*o.fx_rate).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+' '+esc(o.currency)+'</p></div><div class="bkr"><span class="pill s-'+(o.status==="paid"?"confirmed":o.status==="cancelled"?"cancelled":"requested")+'">'+esc(t("os_"+o.status))+'</span><a class="btn sm" href="invoice.html?id='+esc(o.id)+'">'+esc(t("inv_title"))+'</a></div></article>'}).join("");
+  box.innerHTML=data.map(function(o){return '<article class="bk"><div><b>'+esc(o.invoice_no)+'</b><p class="hint">'+esc(o.created_at.slice(0,10))+' · '+(o.total_usd*o.fx_rate).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+' '+esc(o.currency)+'</p></div><div class="bkr"><span class="pill s-'+(o.status==="paid"?"confirmed":o.status==="cancelled"?"cancelled":"requested")+'">'+esc(t("os_"+o.status))+'</span><a class="btn sm" href="invoice.html?id='+esc(o.id)+'">'+esc(t("inv_title"))+'</a>'+(o.status==="awaiting_payment"?'<button class="btn sm alt" onclick="cancelOrder(\''+esc(o.id)+'\')">'+esc(t("ac_cancel"))+'</button>':'')+'</div></article>'}).join("");
 }
 document.addEventListener("DOMContentLoaded",function(){setTimeout(loadOrders,150)});
+
+async function cancelOrder(id){
+  if(!confirm(t("ac_confirm_cancel")))return;
+  const {error}=await sb.rpc("cancel_order",{p_order:id});
+  if(error){alert(error.message);return}
+  loadOrders();loadBookings();
+}
+document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){if(window.kcLoadNotifs)kcLoadNotifs("nlist","nbadge")},400)});

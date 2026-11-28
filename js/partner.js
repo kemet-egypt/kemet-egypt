@@ -131,3 +131,26 @@ async function deleteListing(id){
 document.addEventListener("DOMContentLoaded",()=>{
   if(document.getElementById("vform")||document.getElementById("listings"))setTimeout(pdInit,60);
 });
+
+async function renderPartnerBookings(){
+  const w=$("pbook");if(!w||!P)return;
+  const {data,error}=await sb.from("bookings").select("id,status,starts_at,ends_at,total_usd,platform_fee_usd,guests,created_at,listings(title,kind)").order("created_at",{ascending:false}).limit(200);
+  if(error){w.innerHTML='<p class="msg err">'+esc(error.message)+'</p>';return}
+  if(!data.length){w.innerHTML='<p class="hint">'+esc(t("pb_none"))+'</p>';return}
+  w.innerHTML=data.map(function(b){
+    const st=b.status,btn=[];
+    if(st==="requested")btn.push('<button class="btn sm" onclick="pRespond(\''+b.id+'\',\'confirm\')">'+esc(t("pb_confirm"))+'</button>');
+    if(st==="requested"||st==="confirmed")btn.push('<button class="btn sm alt" onclick="pRespond(\''+b.id+'\',\'decline\')">'+esc(t("pb_decline"))+'</button>');
+    if(st==="confirmed"&&b.starts_at&&b.starts_at.slice(0,10)<=new Date().toISOString().slice(0,10))btn.push('<button class="btn sm alt" onclick="pRespond(\''+b.id+'\',\'complete\')">'+esc(t("pb_complete"))+'</button>');
+    btn.push('<button class="btn sm alt" onclick="kcOpenChat(\''+b.id+'\',\''+esc(((b.listings&&b.listings.title)||"").replace(/'/g,""))+'\')">'+esc(t("ch_title"))+'</button>');
+    const net=(b.total_usd||0)-(b.platform_fee_usd||0);
+    return '<article class="bk"><div><b>'+esc(b.listings&&b.listings.title||"")+'</b><p class="hint">'+esc((b.starts_at||"").slice(0,10))+(b.ends_at&&b.ends_at!==b.starts_at?' → '+esc(b.ends_at.slice(0,10)):'')+' · '+esc(b.guests||1)+' '+esc(t("d_guests"))+'</p><p class="hint">$'+esc(b.total_usd)+' · '+esc(t("pb_net"))+' $'+net.toFixed(2)+'</p></div><div class="bkr"><span class="pill s-'+esc(st)+'">'+esc(t("st_"+st)||st)+'</span>'+btn.join("")+'</div></article>';
+  }).join("");
+}
+async function pRespond(id,action){
+  if(action==="decline"&&!confirm(t("pb_confirm_decline")))return;
+  const {error}=await sb.rpc("partner_respond",{p_booking:id,p_action:action});
+  if(error)return pmsg("err",error.message);
+  pmsg("ok",t("pb_done"));renderPartnerBookings();
+}
+document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){if(document.getElementById("pbook")&&typeof P!=="undefined"&&P&&P.status==="approved"){renderPartnerBookings();if(window.kcLoadNotifs)kcLoadNotifs("pnotif")}},900)});

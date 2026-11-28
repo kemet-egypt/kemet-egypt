@@ -668,3 +668,92 @@ create policy reports_admin on public.reports for update using (public.is_admin(
 
 -- bookings are created only by the booking engine (checkout_trip), so prices cannot be forged from the browser
 drop policy if exists "tourist create booking" on public.bookings;
+
+-- ============ PARTNER OPERATIONS, ORDER ACTIONS, MODERATION ============
+drop policy if exists "partner read own bookings" on public.bookings;
+create policy "partner read own bookings" on public.bookings for select using (
+  exists (select 1 from public.listings l join public.partners p on p.id = l.partner_id
+          where l.id = listing_id and p.user_id = auth.uid()));
+drop policy if exists "admin update listings" on public.listings;
+create policy "admin update listings" on public.listings for update using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "admin delete listings" on public.listings;
+create policy "admin delete listings" on public.listings for delete using (public.is_admin());
+
+create or replace function public.guard_booking_update() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if public.is_admin() or current_setting('kemet.rpc', true) = '1' then return new; end if;
+  if auth.uid() = old.tourist_id then
+    if new.status <> 'cancelled' or old.status not in ('requested','confirmed') then
+      raise exception 'You can only cancel an open booking';
+    end if;
+    new.tourist_id := old.tourist_id; new.listing_id := old.listing_id;
+    new.starts_at := old.starts_at; new.ends_at := old.ends_at;
+    new.total_usd := old.total_usd; new.platform_fee_usd := old.platform_fee_usd;
+    new.payment_ref := old.payment_ref; new.order_id := old.order_id; new.guests := old.guests;
+    return new;
+  end if;
+  raise exception 'Not allowed';
+end $$;
+
+create or replace function public.partner_respond(p_booking uuid, p_action text) returns text
+language plpgsql security definer set search_path = public as $$
+declare b public.bookings%rowtype; l public.listings%rowtype; ok boolean; newst text;
+begin
+  select * into b from public.bookings where id = p_booking;
+  if not found then raise exception 'Booking not found'; end if;
+  select * into l from public.listings where id = b.listing_id;
+  select exists(select 1 from public.partners p where p.id = l.partner_id and p.user_id = auth.uid()) into ok;
+  if not ok then raise exception 'Not your booking'; end if;
+  if p_action = 'confirm' then
+    if b.status <> 'requested' then raise exception 'Only a new request can be confirmed'; end if;
+    if l.kind in ('room','property','car') and exists (
+      select 1 from public.bookings x where x.listing_id = b.listing_id and x.id <> b.id and x.status = 'confirmed'
+        and x.starts_at::date <= coalesce(b.ends_at, b.starts_at)::date and coalesce(x.ends_at, x.starts_at)::date >= b.starts_at::date)
+    then raise exception 'Another confirmed booking overlaps these dates'; end if;
+    newst := 'confirmed';
+  elsif p_action = 'decline' then
+    if b.status not in ('requested','confirmed') then raise exception 'This booking is closed'; end if;
+    newst := 'declined';
+  elsif p_action = 'complete' then
+    if b.status <> 'confirmed' then raise exception 'Only a confirmed booking can be completed'; end if;
+    if b.starts_at::date > current_date then raise exception 'The service date has not arrived yet'; end if;
+    newst := 'done';
+  else raise exception 'Unknown action'; end if;
+  perform set_config('kemet.rpc', '1', true);
+  update public.bookings set status = newst where id = p_booking;
+  return newst;
+end $$;
+revoke all on function public.partner_respond(uuid, text) from public, anon;
+grant execute on function public.partner_respond(uuid, text) to authenticated;
+
+create or replace function public.cancel_order(p_order uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare o public.orders%rowtype;
+begin
+  select * into o from public.orders where id = p_order and tourist_id = auth.uid();
+  if not found then raise exception 'Order not found'; end if;
+  if o.status <> 'awaiting_payment' then raise exception 'Only an unpaid order can be cancelled here'; end if;
+  perform set_config('kemet.rpc', '1', true);
+  update public.bookings set status = 'cancelled' where order_id = p_order and status in ('requested','confirmed');
+  update public.orders set status = 'cancelled' where id = p_order;
+end $$;
+revoke all on function public.cancel_order(uuid) from public, anon;
+grant execute on function public.cancel_order(uuid) to authenticated;
+
+-- payment adapter (offline for now): the admin records a payment received outside the site
+create or replace function public.admin_set_order(p_order uuid, p_status text, p_ref text default null) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Admins only'; end if;
+  if p_status not in ('awaiting_payment','paid','cancelled','refunded') then raise exception 'Bad status'; end if;
+  update public.orders set status = p_status, payment_ref = coalesce(p_ref, payment_ref) where id = p_order;
+  if p_status in ('cancelled','refunded') then
+    perform set_config('kemet.rpc', '1', true);
+    update public.bookings set status = 'cancelled' where order_id = p_order and status in ('requested','confirmed');
+  end if;
+  insert into public.notifications(user_id, title, body, link)
+    select tourist_id, 'Order ' || invoice_no || ' ' || p_status, null, 'account.html' from public.orders where id = p_order;
+end $$;
+revoke all on function public.admin_set_order(uuid, text, text) from public, anon;
+grant execute on function public.admin_set_order(uuid, text, text) to authenticated;

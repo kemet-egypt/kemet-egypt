@@ -138,8 +138,8 @@ document.addEventListener("DOMContentLoaded",()=>{
     tabs.forEach(x=>x.classList.add("alt"));
     b.classList.remove("alt");
     const t2=b.dataset.tab;
-    $("bookings").classList.toggle("hidden",t2!=="bookings");
-    $("partners").classList.toggle("hidden",t2!=="partners");
+    ["bookings","partners","orders","reports","settings"].forEach(function(k){var e=$(k);if(e)e.classList.toggle("hidden",t2!==k)});
+    if(t2==="orders")adminLoadOrders();if(t2==="reports")adminLoadReports();if(t2==="settings")adminLoadSettings();
   });
   setTimeout(adminInit,60);
 });

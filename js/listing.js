@@ -51,7 +51,7 @@ function render(reviews,logged){
        '<div><label>'+esc(t("mk_to"))+'</label><input name="to" type="date"></div></div>'+
        '<label>'+esc(t("d_guests"))+'</label><input name="guests" type="number" min="1" value="1">'+
        '<button class="btn">'+esc(t("tr_book_now"))+'</button><button type="button" class="btn alt" onclick="requestBooking(null,false)">'+esc(t("tr_add"))+'</button>'+
-     '</form><div id="bmsg" class="msg"></div>'+
+     '</form><div id="bmsg" class="msg"></div><p style="margin-top:10px"><button type="button" class="linkbtn" onclick="kcReport(\'listing\',CUR.id)">'+esc(t("rp_link"))+'</button></p>'+
    '</aside></div>'+
    '<section class="lrev"><h2>'+esc(t("l_reviews"))+'</h2>'+
      (reviews.length?reviews.map(function(r){return '<article><b>'+stars(r.rating)+'</b><p>'+esc(r.body||"")+'</p><small>'+esc((r.created_at||"").slice(0,10))+'</small></article>'}).join(""):'<p class="hint">'+esc(t("l_noreviews"))+'</p>')+
