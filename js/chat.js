@@ -10,7 +10,7 @@ function kcOverlay(html,cls){
 }
 var KC_CH=null,KC_LANGS={ar:"العربية",en:"English",fr:"Français",de:"Deutsch",es:"Español",it:"Italiano",ru:"Русский",zh:"中文",ja:"日本語",ko:"한국어",tr:"Türkçe",pt:"Português",nl:"Nederlands",pl:"Polski",hi:"हिन्दी",uk:"Українська",sv:"Svenska",el:"Ελληνικά",he:"עברית",fa:"فارسی",id:"Indonesia",cs:"Čeština",ro:"Română"};
 function kcLang(){var l=localStorage.getItem("chat_lang")||(typeof LANG!=="undefined"?LANG:"en");l=String(l).toLowerCase().split("-")[0];return KC_LANGS[l]?l:"en"}
-function kcStop(){if(KC_CH&&window.sb){try{sb.removeChannel(KC_CH)}catch(e){}}KC_CH=null}
+function kcStop(){if(KC_CH&&typeof sb!=="undefined"&&sb){try{sb.removeChannel(KC_CH)}catch(e){}}KC_CH=null}
 async function kcOpenChat(bookingId,title){
   return kcThread({tbl:"messages",col:"booking_id",val:bookingId,trTbl:"message_translations",kind:"",title:title,sub:t("ch_sub"),ph:t("ch_ph"),
     mine:function(m,u){return m.sender_id===u.id},
@@ -99,7 +99,7 @@ async function kcThread(cfg){
 }
 // support unread badge: any element with data-kcsup gets a count
 async function kcSupportBadge(){
-  if(!window.sb)return;
+  if(typeof sb==="undefined"||!sb)return;
   var r=await sb.rpc("support_unread");var n=Number(r.data||0);
   document.querySelectorAll("[data-kcsup]").forEach(function(b){
     var s=b.querySelector(".kc-badge");
@@ -112,7 +112,7 @@ setInterval(function(){if(document.querySelector("[data-kcsup]"))kcSupportBadge(
 setTimeout(function(){if(document.querySelector("[data-kcsup]"))kcSupportBadge()},1500);
 // unread badges on every chat button: <button data-kcb="BOOKING_ID">
 async function kcBadges(){
-  if(!window.sb)return;
+  if(typeof sb==="undefined"||!sb)return;
   const {data}=await sb.rpc("chat_unread");if(!data)return;
   var m={};data.forEach(function(r){m[r.booking_id]=Number(r.n)});
   document.querySelectorAll("[data-kcb]").forEach(function(b){
@@ -236,7 +236,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")kcClose()});
 var KC_SP_CATS=["general","booking","payment","complaint","report","dispute","other"];
 function kcStatusPill(s){return '<span class="kc-pill-s s-'+kcEsc(s)+'">'+kcEsc(t("sp_s_"+s))+'</span>'}
 async function kcOpenSupport(){
-  if(!window.sb)return;
+  if(typeof sb==="undefined"||!sb)return;
   const {data:{user}}=await sb.auth.getUser();if(!user)return;
   kcOverlay('<div class="kc-h"><div><b>'+kcEsc(t("sp_title"))+'</b><small>'+kcEsc(t("sp_sub"))+'</small></div><button class="kc-x" onclick="kcClose()" aria-label="Close">×</button></div><div class="kc-body"><button class="btn" id="sp-new">'+kcEsc(t("sp_new"))+'</button><div id="sp-list"></div></div>',"kc-chat");
   document.getElementById("sp-new").onclick=function(){kcNewTicket()};
