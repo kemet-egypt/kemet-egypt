@@ -4,7 +4,7 @@ function stars(n){n=Math.round(+n||0);return "★★★★★".slice(0,n)+"☆�
 function pvPrice(l){if(l.price_usd==null)return t("mk_ask");const u={per_booking:"mk_u_booking",per_night:"mk_u_night",per_hour:"mk_u_hour",per_trip:"mk_u_trip"}[l.price_unit||"per_booking"]||"mk_u_booking";return "$"+l.price_usd+" "+t(u)}
 async function pvInit(){
   const d=document.getElementById("pv");const id=new URLSearchParams(location.search).get("id");
-  if(!id||!window.sb){d.innerHTML='<p class="hint">'+esc(t("l_missing"))+'</p>';return}
+  if(!id||typeof sb==="undefined"||!sb){d.innerHTML='<p class="hint">'+esc(t("l_missing"))+'</p>';return}
   const {data:p}=await sb.from("public_partners").select("id,business_name,city,photo_path,verified").eq("id",id).maybeSingle();
   if(!p){d.innerHTML='<p class="msg err">'+esc(t("l_missing"))+'</p>';return}
   const [a,rv,ls]=await Promise.all([sb.rpc("partner_rating",{p_partner:id}),sb.rpc("partner_reviews",{p_partner:id}),sb.from("listings").select("id,title,kind,city,price_usd,price_unit,photos,rating_avg,rating_count").eq("partner_id",id).eq("active",true).order("created_at",{ascending:false})]);
