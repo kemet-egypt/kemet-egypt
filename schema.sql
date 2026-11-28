@@ -263,3 +263,106 @@ create policy "docs admin read" on storage.objects
 
 -- TO MAKE YOURSELF THE ADMIN, run this once with your own login email:
 --   update public.profiles set role = 'admin' where email = 'you@example.com';
+
+-- ============ PARTNER FLOW (light signup, verification inside the dashboard) ============
+-- A partner signs up with basic data only. The dashboard collects the business type,
+-- the description of the service and the documents, which moves the record to
+-- 'under_review'. Only an admin can move it to 'approved' or 'rejected'. Only an
+-- approved partner can create or publish listings.
+
+alter table public.partners add column if not exists country text;
+alter table public.partners add column if not exists phone text;
+alter table public.partners add column if not exists description text;
+alter table public.partners add column if not exists services jsonb default '[]';
+alter table public.partners add column if not exists submitted_at timestamptz;
+alter table public.partners add column if not exists reviewed_at timestamptz;
+alter table public.partners add column if not exists review_note text;
+
+-- widen the status list: draft -> under_review -> approved / rejected
+alter table public.partners drop constraint if exists partners_status_check;
+update public.partners set status = 'under_review' where status = 'pending';
+alter table public.partners add constraint partners_status_check
+  check (status in ('draft','under_review','approved','rejected'));
+
+-- partners may edit their own application while it is a draft, under review or rejected
+drop policy if exists "own partner update" on public.partners;
+create policy "own partner update" on public.partners
+  for update using (
+    auth.uid() = user_id and status in ('draft','under_review','rejected')
+  ) with check (auth.uid() = user_id);
+
+-- a partner can never approve themselves: only an admin may set 'approved'
+create or replace function public.guard_partner_status()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if public.is_admin() then
+    if new.status is distinct from old.status then
+      new.reviewed_at := now();
+    end if;
+    return new;
+  end if;
+  -- not an admin: the owner may only move their own record to draft or under review
+  if new.user_id is distinct from old.user_id then
+    raise exception 'user_id cannot be changed';
+  end if;
+  if new.status not in ('draft','under_review') then
+    new.status := 'under_review';
+  end if;
+  if new.status = 'under_review' then
+    new.submitted_at := coalesce(new.submitted_at, now());
+  end if;
+  new.reviewed_at := null;
+  new.review_note := null;
+  return new;
+end $$;
+
+drop trigger if exists partners_guard_status on public.partners;
+create trigger partners_guard_status
+  before update on public.partners
+  for each row execute function public.guard_partner_status();
+
+-- partner signup with basic data only: allow the insert that the signup form makes
+drop policy if exists "own partner insert" on public.partners;
+create policy "own partner insert" on public.partners
+  for insert with check (auth.uid() = user_id and status in ('draft','under_review'));
+
+-- an approved partner manages their own listings (insert/update/delete)
+drop policy if exists "approved partner insert listings" on public.listings;
+create policy "approved partner insert listings" on public.listings
+  for insert with check (
+    partner_id in (select id from public.partners where user_id = auth.uid() and status = 'approved')
+  );
+
+-- verification documents: an admin can also remove a rejected file if needed
+drop policy if exists "docs admin write" on storage.objects;
+create policy "docs admin write" on storage.objects
+  for delete using (bucket_id = 'verification-docs' and public.is_admin());
+
+-- business type is chosen inside the dashboard, and restaurants are a partner type too
+alter table public.partners alter column category drop not null;
+alter table public.partners drop constraint if exists partners_category_check;
+alter table public.partners add constraint partners_category_check
+  check (category is null or category in ('driver','hotel','guide','property','restaurant'));
+
+-- public photos for published listings
+insert into storage.buckets(id, name, public)
+values ('listing-photos', 'listing-photos', true)
+on conflict do nothing;
+
+drop policy if exists "listing photos own write" on storage.objects;
+create policy "listing photos own write" on storage.objects
+  for insert with check (
+    bucket_id = 'listing-photos' and (storage.foldername(name))[1] = auth.uid()::text
+  );
+drop policy if exists "listing photos own delete" on storage.objects;
+create policy "listing photos own delete" on storage.objects
+  for delete using (
+    bucket_id = 'listing-photos' and (storage.foldername(name))[1] = auth.uid()::text
+  );
+drop policy if exists "listing photos public read" on storage.objects;
+create policy "listing photos public read" on storage.objects
+  for select using (bucket_id = 'listing-photos');

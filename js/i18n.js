@@ -102,6 +102,44 @@ Object.assign(I18N.ar,{
  ad_st_requested:"مطلوب",ad_st_confirmed:"مؤكد",ad_st_declined:"مرفوض",ad_st_done:"تم",
  ad_st_pending:"قيد المراجعة",ad_st_approved:"مقبول",ad_st_rejected:"مرفوض"
 });
+Object.assign(I18N.en,{
+ pf2_title:"Become a partner",pf2_sub:"Create your account with the basics. You add your business and documents inside your dashboard.",pf2_country:"Country",
+ pf2_note:"No documents needed now. You stay unpublished until we verify your business.",
+ c_restaurant:"Restaurant",
+ pd_title:"Partner dashboard",pd_verify_h:"Verify your business",pd_verify_p:"Tell us what you offer and upload your documents. We review them, then you can publish.",
+ pd_btype:"Business type",pd_choose:"Choose one",pd_desc:"Describe your service or experience",pd_desc_ph:"What you offer, your experience, opening hours, what makes you different",
+ pd_services:"Services (one per line)",pd_services_ph:"Airport pickup\nDay trips to the Pyramids",
+ pd_licence:"Licence or permit (optional)",pd_proof:"Ownership or management proof (optional)",pd_photos:"Photos of your place, car or work",
+ pd_submit:"Send for review",pd_uploading:"Uploading...",pd_submitted:"Sent. We will review your documents.",
+ pd_status:"Status",pd_status_draft:"Fill in your business details and documents, then send them for review.",
+ pd_status_under_review:"Your documents are under review. You can publish listings as soon as we approve them.",
+ pd_status_approved:"You are approved. Publish your listings below.",pd_status_rejected:"Your application needs changes. Update it and send it again.",
+ pd_pub_h:"Your listings",pd_pub_p:"Add what you offer. Published listings appear on the site.",
+ pd_kind:"Type",pd_ltitle:"Title",pd_ldesc:"Description",pd_price:"Price (USD)",pd_unit:"Price unit",
+ pd_u_booking:"Per booking",pd_u_night:"Per night",pd_u_hour:"Per hour",pd_u_trip:"Per trip",
+ pd_attrs:"Details (one per line, key: value)",pd_attrs_ph:"Seats: 4\nAir conditioning: yes\nModel: 2020",
+ pd_lphotos:"Photos",pd_add:"Add listing",pd_added:"Listing added.",pd_mylistings:"Your listings",
+ pd_live:"Live",pd_off:"Hidden",pd_publish:"Publish",pd_unpublish:"Hide",pd_delete:"Delete"
+});
+Object.assign(I18N.ar,{
+ pf2_title:"انضم كشريك",pf2_sub:"أنشئ حسابك بالبيانات الأساسية، وتضيف نشاطك ومستنداتك من لوحة التحكم.",pf2_country:"الدولة",
+ pf2_note:"لا تحتاج مستندات الآن. لن يظهر نشاطك قبل أن نتحقق منه.",
+ c_restaurant:"مطعم",
+ pd_title:"لوحة الشريك",pd_verify_h:"وثّق نشاطك",pd_verify_p:"أخبرنا بما تقدمه وارفع مستنداتك. نراجعها، وبعدها تنشر قوائمك.",
+ pd_btype:"نوع النشاط",pd_choose:"اختر",pd_desc:"اوصف خدمتك أو خبرتك",pd_desc_ph:"ما تقدمه، خبرتك، مواعيد العمل، ما يميزك",
+ pd_services:"الخدمات (كل خدمة في سطر)",pd_services_ph:"توصيل من المطار\nرحلات يومية للأهرامات",
+ pd_licence:"رخصة أو تصريح (اختياري)",pd_proof:"إثبات ملكية أو إدارة (اختياري)",pd_photos:"صور لمكانك أو سيارتك أو عملك",
+ pd_submit:"إرسال للمراجعة",pd_uploading:"جاري الرفع...",pd_submitted:"تم الإرسال. سنراجع مستنداتك.",
+ pd_status:"الحالة",pd_status_draft:"أكمل بيانات نشاطك ومستنداتك ثم أرسلها للمراجعة.",
+ pd_status_under_review:"مستنداتك قيد المراجعة. تستطيع النشر بعد الموافقة.",
+ pd_status_approved:"تم اعتمادك. انشر قوائمك بالأسفل.",pd_status_rejected:"طلبك يحتاج تعديل. حدّثه وأرسله مرة أخرى.",
+ pd_pub_h:"قوائمك",pd_pub_p:"أضف ما تقدمه. القوائم المنشورة تظهر على الموقع.",
+ pd_kind:"النوع",pd_ltitle:"العنوان",pd_ldesc:"الوصف",pd_price:"السعر (دولار)",pd_unit:"وحدة السعر",
+ pd_u_booking:"لكل حجز",pd_u_night:"لكل ليلة",pd_u_hour:"لكل ساعة",pd_u_trip:"لكل رحلة",
+ pd_attrs:"تفاصيل (كل تفصيلة في سطر، مفتاح: قيمة)",pd_attrs_ph:"المقاعد: 4\nتكييف: نعم\nالموديل: 2020",
+ pd_lphotos:"الصور",pd_add:"إضافة قائمة",pd_added:"تمت إضافة القائمة.",pd_mylistings:"قوائمك",
+ pd_live:"منشور",pd_off:"مخفي",pd_publish:"نشر",pd_unpublish:"إخفاء",pd_delete:"حذف"
+});
 let LANG=localStorage.getItem("lang")||((navigator.language||"en").startsWith("ar")?"ar":"en");
 function t(k){return (I18N[LANG]&&I18N[LANG][k])||I18N.en[k]||k}
 function applyI18n(){

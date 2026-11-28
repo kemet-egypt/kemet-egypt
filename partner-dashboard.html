@@ -1,0 +1,59 @@
+<!doctype html><html lang="en" data-title="Partner dashboard"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="css/style.css"><script src="js/supabase.js" defer></script>
+<script src="config.js"></script><script>document.documentElement.classList.add("js")</script><script src="js/i18n.js"></script><script src="js/app.js" defer></script><script src="js/partner.js" defer></script><script src="js/fx.js" defer></script></head><body><header id="hd"><div class="wrap nav"><a class="logo" href="index.html"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3 30 28H2Z" stroke="#e8c773" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 3 22 28" stroke="#e8c773" stroke-width="1.6"/></svg><span class="brand"></span></a>
+<nav class="links"><a class="hide-m" href="account.html" data-i="a_title"></a><select id="lang" class="lang"></select><button class="btn sm alt" onclick="logout()" data-i="a_logout"></button></nav></div></header>
+<div class="wrap pdash">
+  <h1 data-i="pd_title"></h1><p class="hint" id="who"></p>
+  <div id="msg" class="msg"></div>
+  <div id="statuscard" class="card-note hidden"><h3 id="stitle"></h3><p id="stext"></p><p class="hint" id="snote"></p></div>
+
+  <section id="verify" class="hidden">
+    <h2 data-i="pd_verify_h"></h2><p class="sub" data-i="pd_verify_p"></p>
+    <form id="vform" onsubmit="submitVerification(event)">
+      <label data-i="pd_btype"></label>
+      <select name="category" required>
+        <option value="" data-i="pd_choose"></option>
+        <option value="restaurant" data-i="c_restaurant"></option>
+        <option value="guide" data-i="c_guide"></option>
+        <option value="hotel" data-i="c_hotel"></option>
+        <option value="property" data-i="c_property"></option>
+        <option value="driver" data-i="c_driver"></option>
+      </select>
+      <label data-i="pf_biz"></label><input name="business_name" type="text" required>
+      <label data-i="pf_city"></label><input name="city" type="text" required>
+      <label data-i="pd_desc"></label><textarea name="description" rows="4" required data-ph="pd_desc_ph"></textarea>
+      <label data-i="pd_services"></label><textarea name="services" rows="3" data-ph="pd_services_ph"></textarea>
+      <label data-i="pf_id_f"></label><input name="id_front" type="file" accept="image/*,application/pdf" required>
+      <label data-i="pf_id_b"></label><input name="id_back" type="file" accept="image/*,application/pdf" required>
+      <label data-i="pd_licence"></label><input name="license" type="file" accept="image/*,application/pdf">
+      <label data-i="pd_proof"></label><input name="ownership" type="file" accept="image/*,application/pdf">
+      <label data-i="pd_photos"></label><input name="photos" type="file" accept="image/*" multiple>
+      <button class="btn" data-i="pd_submit"></button>
+    </form>
+  </section>
+
+  <section id="publish" class="hidden">
+    <h2 data-i="pd_pub_h"></h2><p class="sub" data-i="pd_pub_p"></p>
+    <form id="lform" onsubmit="addListing(event)">
+      <label data-i="pd_kind"></label>
+      <select name="kind" required>
+        <option value="restaurant" data-i="c_restaurant"></option>
+        <option value="guide_service" data-i="c_guide"></option>
+        <option value="room" data-i="c_hotel"></option>
+        <option value="property" data-i="c_property"></option>
+        <option value="car" data-i="c_driver"></option>
+      </select>
+      <label data-i="pd_ltitle"></label><input name="title" type="text" required>
+      <label data-i="pd_ldesc"></label><textarea name="description" rows="3"></textarea>
+      <div class="row"><div><label data-i="pf_city"></label><input name="city" type="text"></div>
+      <div><label data-i="pd_price"></label><input name="price_usd" type="number" min="0" step="0.01"></div></div>
+      <label data-i="pd_unit"></label>
+      <select name="price_unit"><option value="per_booking" data-i="pd_u_booking"></option><option value="per_night" data-i="pd_u_night"></option><option value="per_hour" data-i="pd_u_hour"></option><option value="per_trip" data-i="pd_u_trip"></option></select>
+      <label data-i="pd_attrs"></label><textarea name="attributes" rows="3" data-ph="pd_attrs_ph"></textarea>
+      <label data-i="pd_lphotos"></label><input name="photos" type="file" accept="image/*" multiple>
+      <button class="btn" data-i="pd_add"></button>
+    </form>
+    <h3 data-i="pd_mylistings"></h3><div id="listings"></div>
+  </section>
+</div>
+<footer class="f"><div class="wrap"><div class="logo"><span class="brand"></span></div><div data-i="foot"></div></div></footer></body></html>

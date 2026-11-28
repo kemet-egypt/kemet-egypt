@@ -1,15 +1,26 @@
-<!doctype html><html lang="en" data-title="Partner application"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en" data-title="Become a partner"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="favicon.svg"><link rel="stylesheet" href="css/style.css"><script src="js/supabase.js" defer></script>
-<script src="config.js"></script><script>document.documentElement.classList.add("js")</script><script src="js/i18n.js"></script><script src="js/app.js" defer></script><script src="js/fx.js" defer></script></head><body><header id="hd"><div class="wrap nav"><a class="logo" href="index.html"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3 30 28H2Z" stroke="#e8c773" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 3 22 28" stroke="#e8c773" stroke-width="1.6"/></svg><span class="brand"></span></a>
-<nav class="links"><a class="hide-m" href="index.html#how" data-i="nav_how"></a><a class="hide-m" href="index.html#services" data-i="nav_services"></a><a class="hide-m" href="destinations.html" data-i="nav_dest"></a><a class="hide-m" href="partners.html" data-i="nav_partners"></a>
-<select id="lang" class="lang"></select><a href="login.html" data-i="nav_login"></a><a class="btn sm" href="signup.html" data-i="nav_signup"></a></nav></div></header><div class="form-page"><div class="form" style="max-width:640px"><div id="step1"><h1 data-i="pf_title"></h1><p class="sub" data-i="pf_sub"></p>
-<form id="pform" onsubmit="partnerSignup(event)"><label data-i="pf_cat"></label><select id="category" name="category" onchange="partnerCat()"><option value="driver" data-i="c_driver"></option><option value="hotel" data-i="c_hotel"></option><option value="guide" data-i="c_guide"></option><option value="property" data-i="c_property"></option></select>
-<label data-i="f_name"></label><input name="full_name" type="text" required ><div class="row"><div><label data-i="f_email"></label><input name="email" type="email" required ></div><div><label data-i="f_phone"></label><input name="phone" type="tel" required ></div></div><label data-i="f_pass"></label><input name="password" type="password" required minlength=8>
-<label data-i="pf_biz"></label><input name="business_name" type="text" required ><label data-i="pf_city"></label><input name="city" type="text" required >
-<div data-cat="driver"><label data-i="pf_car"></label><input name="car" type="text"  ></div>
-<div data-cat="guide"><label data-i="pf_langs"></label><input name="languages" type="text"  ><label data-i="pf_skills"></label><input name="skills" type="text"  ></div>
-<div class="docs"><div data-cat="driver hotel guide property"><label data-i="pf_id_f"></label><input name="id_front" type="file"  accept="image/*,application/pdf" ></div><div data-cat="driver hotel guide property"><label data-i="pf_id_b"></label><input name="id_back" type="file"  accept="image/*,application/pdf" ></div>
-<div data-cat="driver"><label data-i="pf_lic_f"></label><input name="license_front" type="file"  accept="image/*,application/pdf" ></div><div data-cat="driver"><label data-i="pf_lic_b"></label><input name="license_back" type="file"  accept="image/*,application/pdf" ></div><div data-cat="driver property"><label data-i="pf_photos"></label><input name="photos" type="file"  accept="image/*" multiple></div>
-<div data-cat="hotel property"><label data-i="pf_own"></label><input name="ownership" type="file"  accept="image/*,application/pdf" ></div><div data-cat="guide"><label data-i="pf_cred"></label><input name="credentials" type="file"  accept="image/*,application/pdf" ></div></div>
-<button class="btn" data-i="f_submit"></button></form></div><div id="step2" class="hidden"><h1 data-i="f_code_h"></h1><p class="sub" data-i="f_code_p"></p><form onsubmit="partnerVerify(event)"><label data-i="f_code"></label><input name="code" required inputmode="numeric" autocomplete="one-time-code"><button class="btn" data-i="f_verify"></button></form><p class="small"><a href="#" onclick="resend();return false" data-i="f_resend"></a></p></div><div id="msg" class="msg"></div></div></div>
-<script>document.addEventListener("DOMContentLoaded",()=>partnerCat())</script><footer class="f"><div class="wrap"><div class="logo"><span class="brand"></span></div><div data-i="foot"></div><div><a href="partners.html" data-i="nav_partners"></a> &nbsp;&middot;&nbsp; <a href="credits.html" data-i="cr_link"></a></div></div></footer></body></html>
+<script src="config.js"></script><script>document.documentElement.classList.add("js")</script><script src="js/i18n.js"></script><script src="js/app.js" defer></script><script src="js/partner.js" defer></script><script src="js/fx.js" defer></script></head><body><header id="hd"><div class="wrap nav"><a class="logo" href="index.html"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3 30 28H2Z" stroke="#e8c773" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 3 22 28" stroke="#e8c773" stroke-width="1.6"/></svg><span class="brand"></span></a>
+<nav class="links"><a class="hide-m" href="index.html#how" data-i="nav_how"></a><a class="hide-m" href="destinations.html" data-i="nav_dest"></a><a class="hide-m" href="partners.html" data-i="nav_partners"></a>
+<select id="lang" class="lang"></select><a href="login.html" data-i="nav_login"></a></nav></div></header>
+<div class="form-page"><div class="form" id="pform-wrap">
+<h1 data-i="pf2_title"></h1><p class="sub" data-i="pf2_sub"></p>
+<form id="signup" onsubmit="partnerSignupLight(event)">
+  <label data-i="f_name"></label><input name="full_name" type="text" required>
+  <label data-i="f_email"></label><input name="email" type="email" required>
+  <label data-i="f_phone"></label><input name="phone" type="tel" required placeholder="+20 100 000 0000">
+  <label data-i="pf2_country"></label><input name="country" type="text" required>
+  <label data-i="f_pass"></label><input name="password" type="password" minlength="8" required>
+  <button class="btn" data-i="f_submit"></button>
+  <p class="hint" data-i="pf2_note"></p>
+</form>
+<form id="step2" class="hidden" onsubmit="partnerVerifyCode(event)">
+  <h3 data-i="f_code_h"></h3><p class="hint" data-i="f_code_p"></p>
+  <label data-i="f_code"></label><input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" required>
+  <button class="btn" data-i="f_verify"></button>
+  <button type="button" class="btn alt" onclick="resend()" data-i="f_resend"></button>
+</form>
+<div id="msg" class="msg"></div>
+<p class="hint"><a href="login.html" data-i="f_have"></a></p>
+</div></div>
+<footer class="f"><div class="wrap"><div class="logo"><span class="brand"></span></div><div data-i="foot"></div></div></footer></body></html>
