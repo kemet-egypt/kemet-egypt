@@ -39,6 +39,26 @@ tr:hover td{background:#141d30}
 h2{font-size:16px;margin:26px 0 10px}
 .toast{position:fixed;inset-block-end:18px;inset-inline-end:18px;background:#1f2c46;border:1px solid #324466;padding:11px 16px;border-radius:10px;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 @media(max-width:860px){#app{flex-direction:column}aside{width:auto;height:auto;position:static;flex-direction:row;align-items:center;padding:8px;overflow:auto;border-inline-end:0;border-bottom:1px solid #1c2740}aside .br{padding:4px 8px}aside nav{flex-direction:row;overflow:auto;flex:1}aside nav button{white-space:nowrap}aside .me{display:none}main{padding:18px 14px 50px}}
+
+.nb{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-inline-start:auto;border-radius:9px;background:#e5484d;color:#fff;font-size:11px;font-weight:700}
+.spback{display:none}.spw{display:grid;grid-template-columns:320px 1fr;gap:14px;align-items:start}
+.spside{background:#111826;border:1px solid #243049;border-radius:12px;padding:10px;max-height:calc(100vh - 150px);overflow:auto}
+.spr{display:flex;flex-direction:column;gap:4px;width:100%;text-align:start;background:#0f1624;border:1px solid #1d2840;border-radius:10px;padding:10px;margin-top:8px;color:#e6ebf5;cursor:pointer;font:inherit}
+.spr:hover,.spr.on{background:#1b2a4a;border-color:#3b82f6}.spr .spt{display:flex;align-items:center;gap:8px}.spr .spt b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spr .sps{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.spr small{color:#8c9ab5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spmain{background:#111826;border:1px solid #243049;border-radius:12px;min-height:420px;display:flex;flex-direction:column;overflow:hidden}
+.sph{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 14px;background:#0f1624;border-bottom:1px solid #243049}
+.sph .sps{margin-top:3px;color:#cdd8ee}.sph small{color:#8c9ab5}
+.dsp{padding:10px 14px;background:#2a2412;border-bottom:1px solid #4a3f1c;font-size:13px}
+.spm2{flex:1;min-height:260px;max-height:52vh;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:9px}
+.bub{max-width:80%;padding:9px 12px;border-radius:13px;display:flex;flex-direction:column;word-break:break-word;font-size:14px;line-height:1.45;white-space:pre-wrap}
+.bub small{opacity:.65;font-size:11px;margin-top:3px}.bub.th{align-self:flex-start;background:#1c2740}.bub.me{align-self:flex-end;background:#126f8c;color:#fff}
+.bub.note{align-self:center;background:#2a2412;border:1px dashed #8a7430;max-width:90%}.bub.note i{font-size:11px;color:#f6c453;margin-bottom:3px}
+.bub a{color:#7cc4ff;font-size:12px;margin-top:4px;text-decoration:underline}.bub .o{font-size:12px;opacity:.75;border-top:1px dashed #ffffff44;margin-top:4px;padding-top:4px}
+.sysm{align-self:center;font-size:12px;color:#8c9ab5;background:#0f1624;padding:4px 12px;border-radius:99px}
+.spf{padding:12px 14px;border-top:1px solid #243049}.spf textarea{width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #2b3a58;background:#0e1524;color:#e6ebf5;font:inherit}
+.pill.sp-open{background:#1e3a8a;color:#bfdbfe}.pill.sp-in_progress{background:#5a4210;color:#fde68a}.pill.sp-waiting_user{background:#5a2c10;color:#fed7aa}.pill.sp-resolved{background:#12432d;color:#7ff0b4}.pill.sp-closed{background:#2b3446;color:#aab7d0}.pill.sp-disp{background:#5a1f2a;color:#fecdd3}
+@media(max-width:860px){.spback{display:inline-block}.spw{grid-template-columns:1fr}.spside{max-height:none}body.sp-chat .spside{display:none}.spm2{max-height:48vh}.bub{max-width:92%}}
 </style></head><body>
 <div id="lg"><form id="lf" autocomplete="on"><span class="bd">Restricted</span><h1>Kemet Admin Console</h1><p>Administrators only. Tourist and partner accounts cannot sign in here.</p>
 <label for="em">Admin email</label><input id="em" type="email" autocomplete="username" required>
@@ -56,7 +76,7 @@ const m2=n=>Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maxim
 const pill=s=>'<span class="pill '+esc(s)+'">'+esc(String(s||"").replace(/_/g," "))+'</span>';
 const dt=s=>s?String(s).slice(0,10):"";
 function toast(t,bad){const e=$("tt");e.textContent=t;e.style.borderColor=bad?"#b4313f":"#324466";e.classList.remove("hide");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.add("hide"),3500)}
-const TABS=[["ov","Overview"],["bk","Bookings"],["pt","Partners"],["od","Orders"],["fn","Finance"],["ls","Listings"],["us","Users"],["rp","Reports"],["au","Audit and errors"],["st","Settings"]];
+const TABS=[["ov","Overview"],["sp","Support"],["bk","Bookings"],["pt","Partners"],["od","Orders"],["fn","Finance"],["ls","Listings"],["us","Users"],["rp","Reports"],["au","Audit and errors"],["st","Settings"]];
 let ME=null,CUR="ov";
 async function enter(user){
   const {data:p}=await sb.from("profiles").select("role,full_name").eq("id",user.id).maybeSingle();
@@ -64,7 +84,7 @@ async function enter(user){
   ME=user;$("lg").classList.add("hide");$("app").classList.remove("hide");$("me").textContent=user.email;
   $("nv").innerHTML=TABS.map(t=>'<button data-t="'+t[0]+'">'+t[1]+'</button>').join("")+'<button id="so">Sign out</button>';
   $("nv").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="so"){sb.auth.signOut().then(()=>location.reload());return}show(b.dataset.t)};
-  show(location.hash.slice(1)||"ov");
+  show(location.hash.slice(1)||"ov");spBadge();setInterval(spBadge,30000);
 }
 $("lf").onsubmit=async e=>{e.preventDefault();$("le").textContent="";$("lb").disabled=true;
   try{const captchaToken=await tsToken($("lf"));const {data,error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value,options:{captchaToken}});if(error)throw new Error(error.message);await enter(data.user)}
@@ -84,7 +104,99 @@ async function procRefund(id,ok){
   const {error}=await sb.rpc("admin_process_refund",{p_req:id,p_approve:ok,p_note:note||null});
   if(error){toast(error.message,1);return}toast(ok?"Marked refunded":"Rejected");VIEWS.od[2]().catch(e=>toast(e.message,1));
 }
+/* ---- Support console */
+const SPS=["open","in_progress","waiting_user","resolved","closed"],SPL={open:"Open",in_progress:"In progress",waiting_user:"Waiting for user",resolved:"Resolved",closed:"Closed"};
+const SPLANGS={en:"English",ar:"العربية",fr:"Français",de:"Deutsch",es:"Español",it:"Italiano",ru:"Русский",zh:"中文",tr:"Türkçe"};
+let SPF="active",SPT=null,SPTM=null,SPTR={},SPSHOW={},SPLANG=localStorage.getItem("adm_lang")||"en",SPLIST=[],SPCANNED=[],SPTICKET=null;
+const spPill=s=>'<span class="pill sp-'+esc(s)+'">'+esc(SPL[s]||s)+'</span>';
+async function spBadge(){try{const r=await sb.rpc("support_unread");const n=Number(r.data||0);const b=document.querySelector('#nv button[data-t="sp"]');if(!b)return;let s=b.querySelector(".nb");if(!n){if(s)s.remove();return}if(!s){s=document.createElement("span");s.className="nb";b.appendChild(s)}s.textContent=n>9?"9+":n}catch(e){}}
+async function spInbox(){
+  const r=await sb.rpc("support_list",{p_status:SPF==="all"?null:SPF});
+  if(r.error){$("spl").innerHTML='<p class="err">'+esc(r.error.message)+'</p>';return}
+  SPLIST=r.data||[];
+  $("spl").innerHTML=SPLIST.length?SPLIST.map(x=>'<button class="spr'+(x.id===SPT?" on":"")+'" data-id="'+x.id+'"><span class="spt"><b>'+esc(x.full_name||x.email)+'</b>'+(Number(x.unread)?'<span class="nb">'+Number(x.unread)+'</span>':'')+'</span><span class="spm">'+spPill(x.status)+' <small>'+esc(x.role||"tourist")+'</small>'+(x.category==="dispute"?' <span class="pill sp-disp">dispute</span>':'')+'</span><span class="sps" dir="auto">'+esc(x.subject)+'</span><small dir="auto">'+esc((x.last_body||"").slice(0,70))+'</small></button>').join(""):'<p class="sub">No tickets here.</p>';
+  $("spl").querySelectorAll(".spr").forEach(b=>b.onclick=()=>spOpen(b.dataset.id));
+  spBadge();
+}
+async function spTr(m){
+  if(SPTR[m.id+SPLANG]||SPTR["b"+m.id+SPLANG])return;SPTR["b"+m.id+SPLANG]=1;
+  try{const s=(await sb.auth.getSession()).data.session;
+    const r=await fetch(C.SUPABASE_URL+"/functions/v1/translate-message",{method:"POST",headers:{"Content-Type":"application/json",apikey:C.SUPABASE_ANON_KEY,Authorization:"Bearer "+s.access_token},body:JSON.stringify({message_id:m.id,lang:SPLANG,kind:"support"})});
+    const j=await r.json();if(r.ok&&j.text){SPTR[m.id+SPLANG]=j.text;delete SPTR["b"+m.id+SPLANG];spRender()}}catch(e){}
+}
+let SPMSGS=[];
+function spRender(){
+  const l=$("spm");if(!l)return;const end=l.scrollHeight-l.scrollTop-l.clientHeight<60;
+  l.innerHTML=SPMSGS.map(m=>{
+    const time=esc(m.created_at.slice(5,16).replace("T"," "));
+    if(m.system)return '<div class="sysm">'+esc(m.body)+'</div>';
+    const att=m.attach_path?'<a href="#" class="att" data-p="'+esc(m.attach_path)+'" data-img="'+(/^image\//.test(m.attach_type||"")?1:0)+'">📎 '+esc(m.attach_name||"file")+'</a>':"";
+    if(m.internal)return '<div class="bub note"><i>Internal note, only admins see this</i><span dir="auto">'+esc(m.body)+'</span>'+att+'<small>'+time+'</small></div>';
+    if(m.from_support)return '<div class="bub me">'+(m.body?'<span dir="auto">'+esc(m.body)+'</span>':"")+att+'<small>Support · '+time+(m.read_at?" ✓✓":" ✓")+'</small></div>';
+    const tt=SPTR[m.id+SPLANG],same=tt&&tt.trim()===m.body.trim();
+    return '<div class="bub th">'+(m.body?'<span dir="auto">'+esc(tt||m.body)+'</span>'+(tt&&!same?'<a href="#" class="orig" data-id="'+m.id+'">'+(SPSHOW[m.id]?"Hide original":"Show original")+'</a>'+(SPSHOW[m.id]?'<span class="o" dir="auto">'+esc(m.body)+'</span>':""):""):"")+att+'<small>'+time+(m.body&&!tt?" · translating":"")+'</small></div>';
+  }).join("")||'<p class="sub">No messages.</p>';
+  l.querySelectorAll(".orig").forEach(a=>a.onclick=e=>{e.preventDefault();SPSHOW[a.dataset.id]=!SPSHOW[a.dataset.id];spRender()});
+  l.querySelectorAll(".att").forEach(a=>a.onclick=async e=>{e.preventDefault();const w=a.dataset.img==="1"?window.open("","_blank"):null;const r=await sb.storage.from("support-files").createSignedUrl(a.dataset.p,300);if(r.error){if(w)w.close();toast(r.error.message,1);return}if(w)w.location=r.data.signedUrl;else window.open(r.data.signedUrl,"_blank")});
+  if(end)l.scrollTop=l.scrollHeight;
+}
+async function spLoadMsgs(first){
+  if(!SPT)return;
+  const r=await sb.from("support_messages").select("id,from_support,internal,system,body,attach_path,attach_name,attach_type,created_at,read_at").eq("ticket_id",SPT).order("created_at");
+  if(r.error){toast(r.error.message,1);return}
+  SPMSGS=r.data||[];
+  const ids=SPMSGS.filter(m=>!m.from_support&&!m.system&&m.body).map(m=>m.id);
+  if(ids.length){const t=await sb.from("support_translations").select("message_id,body").eq("lang",SPLANG).in("message_id",ids);(t.data||[]).forEach(x=>SPTR[x.message_id+SPLANG]=x.body)}
+  spRender();if(first){const l=$("spm");if(l)l.scrollTop=l.scrollHeight}
+  SPMSGS.forEach(m=>{if(!m.from_support&&!m.system&&m.body&&!SPTR[m.id+SPLANG])spTr(m)});
+  if(SPMSGS.some(m=>!m.from_support&&!m.system&&!m.read_at))sb.rpc("support_mark_read",{p_ticket:SPT}).then(()=>{spBadge();spInbox()});
+}
+async function spOpen(id){
+  SPT=id;
+  const r=await sb.rpc("support_list",{p_status:null});const x=(r.data||[]).find(z=>z.id===id);
+  const tk=(await sb.from("support_tickets").select("*").eq("id",id).maybeSingle()).data;SPTICKET=tk;
+  let bk=null;if(tk&&tk.booking_id){bk=(await sb.from("bookings").select("starts_at,total_usd,status,order_id").eq("id",tk.booking_id).maybeSingle()).data}
+  if(!x||!tk){$("spc").innerHTML='<p class="sub">Ticket not found.</p>';return}
+  const langs=Object.keys(SPLANGS).map(k=>'<option value="'+k+'"'+(k===SPLANG?" selected":"")+'>'+SPLANGS[k]+'</option>').join("");
+  const dispute=tk.category==="dispute"?('<div class="dsp"><b>Dispute</b> · booking '+esc(x.booking_title||"")+(bk?' · $'+esc(bk.total_usd)+' · starts '+esc(dt(bk.starts_at)):"")+'<br>'+(tk.decided_at?'Decision: <b>'+esc(tk.dispute_decision_pct)+'% refund</b>'+(tk.dispute_note?' · '+esc(tk.dispute_note):""):'Refund guide at filing: <b>'+esc(tk.dispute_pct_suggested)+'%</b> (100% at 48h or more, 50% at 24 to 48h, 0% under 24h). You decide.<div class="bar" style="margin:8px 0 0"><div><label>Refund %</label><input id="dp" type="number" min="0" max="100" value="'+esc(tk.dispute_pct_suggested||0)+'" style="width:90px"></div><div style="flex:1"><label>Note to user (optional)</label><input id="dn" maxlength="300"></div><button class="btn s ok" id="dd">Decide and notify</button></div>')+'</div>'):"";
+  $("spc").innerHTML='<div class="sph"><button class="btn s g spback" onclick="document.body.classList.remove(\'sp-chat\')">‹ All</button><div><b>'+esc(x.full_name||x.email)+'</b> <small>'+esc(x.email)+' · '+esc(x.role||"tourist")+'</small><div class="sps" dir="auto">'+esc(tk.subject)+' <small>· '+esc(tk.category)+(x.booking_title?" · "+esc(x.booking_title):"")+'</small></div></div><div class="acts">'+spPill(tk.status)+'<select id="sst" style="width:auto">'+SPS.map(s=>'<option value="'+s+'"'+(s===tk.status?" selected":"")+'>'+SPL[s]+'</option>').join("")+'</select><select id="slg" style="width:auto" title="I read in">'+langs+'</select></div></div>'+
+   (tk.csat?'<div class="dsp">Rating: '+"★".repeat(tk.csat)+"☆".repeat(5-tk.csat)+(tk.csat_note?' · '+esc(tk.csat_note):"")+'</div>':"")+dispute+
+   '<div id="spm" class="spm2"></div><form id="spf" class="spf"><div class="bar" style="margin:0 0 6px"><select id="scn" style="width:auto;max-width:180px"><option value="">Canned replies...</option>'+SPCANNED.map(c=>'<option value="'+c.id+'">'+esc(c.title)+'</option>').join("")+'</select><button type="button" class="btn s g" id="sca">+ Save as canned</button><button type="button" class="btn s g" id="scd">Delete canned</button><label style="margin:0;display:flex;gap:6px;align-items:center;text-transform:none"><input type="checkbox" id="sin" style="width:auto"> Internal note</label></div><textarea id="sbd" rows="3" maxlength="2000" placeholder="Reply as Support"></textarea><div class="bar" style="margin:6px 0 0"><input type="file" id="sfl" accept="image/jpeg,image/png,image/webp,application/pdf" style="width:auto;flex:1;min-width:0"><button class="btn">Send</button></div></form>';
+  $("sst").onchange=async e=>{const r=await sb.rpc("support_set_status",{p_ticket:SPT,p_status:e.target.value});if(r.error)toast(r.error.message,1);else{toast("Status updated");spOpen(SPT);spInbox()}};
+  $("slg").onchange=e=>{SPLANG=e.target.value;localStorage.setItem("adm_lang",SPLANG);spLoadMsgs()};
+  $("scn").onchange=e=>{const c=SPCANNED.find(z=>z.id===e.target.value);if(c)$("sbd").value=c.body;e.target.value=""};
+  $("sca").onclick=async()=>{const b=$("sbd").value.trim();if(!b){toast("Write the text first",1);return}const t=prompt("Name for this canned reply");if(!t)return;const r=await sb.from("support_canned").insert({title:t,body:b});if(r.error)toast(r.error.message,1);else{await spCanned();spOpen(SPT)}};
+  $("scd").onclick=async()=>{const id=prompt("Type the exact name of the canned reply to delete");const c=SPCANNED.find(z=>z.title===id);if(!c){toast("No canned reply with that name",1);return}await sb.from("support_canned").delete().eq("id",c.id);await spCanned();spOpen(SPT)};
+  if($("dd"))$("dd").onclick=async()=>{const p=Number($("dp").value);if(!(p>=0&&p<=100)){toast("Percent must be 0 to 100",1);return}if(!confirm("Decide this dispute with a "+p+"% refund? The user is notified and the ticket is resolved."))return;const r=await sb.rpc("admin_decide_dispute",{p_ticket:SPT,p_pct:p,p_note:$("dn").value||null});if(r.error)toast(r.error.message,1);else{toast("Decision sent");spOpen(SPT);spInbox()}};
+  $("spf").onsubmit=async e=>{e.preventDefault();const b=$("sbd").value.trim(),f=$("sfl").files[0];if(!b&&!f)return;let a={};
+    if(f){if(f.size>5242880){toast("File over 5 MB",1);return}const path=tk.user_id+"/"+SPT+"-"+Date.now()+"-"+f.name.replace(/[^A-Za-z0-9._-]/g,"_").slice(-60);const up=await sb.storage.from("support-files").upload(path,f,{contentType:f.type});if(up.error){toast(up.error.message,1);return}a={p_path:path,p_name:f.name,p_type:f.type}}
+    const r=await sb.rpc("support_send",{p_ticket:SPT,p_body:b,p_internal:$("sin").checked&&!f,...a});
+    if(r.error){toast(r.error.message,1);return}$("sbd").value="";$("sfl").value="";$("sin").checked=false;await spLoadMsgs(true);spInbox();
+    if(SPTICKET.status!==undefined){const t=await sb.from("support_tickets").select("status").eq("id",SPT).maybeSingle();if(t.data&&t.data.status!==$("sst").value)spOpen(SPT)}};
+  $("spl").querySelectorAll(".spr").forEach(b=>b.classList.toggle("on",b.dataset.id===id));
+  document.body.classList.add("sp-chat");
+  await spLoadMsgs(true);
+}
+async function spCanned(){const r=await sb.from("support_canned").select("id,title,body").order("created_at");SPCANNED=r.data||[]}
+function spNew(){
+  document.body.classList.add("sp-chat");
+  $("spc").innerHTML='<form id="snf" class="spf" style="padding:16px"><button type="button" class="btn s g spback" onclick="document.body.classList.remove(\'sp-chat\')">‹ All</button><h2 style="margin-top:0">New message to a user</h2><label>Find user (name or email)</label><input id="snq" autocomplete="off" placeholder="Type 2 or more letters"><div id="snr"></div><input type="hidden" id="snu"><label>Subject</label><input id="sns" maxlength="120" required><label>Topic</label><select id="snc">'+["general","booking","payment","complaint","report","dispute","other"].map(c=>'<option>'+c+'</option>').join("")+'</select><label>Message (the user can read it in their language)</label><textarea id="snb" rows="4" maxlength="2000" required></textarea><p class="err" id="sne"></p><button class="btn">Send as Support</button></form>';
+  let h;$("snq").oninput=()=>{clearTimeout(h);h=setTimeout(async()=>{const q=$("snq").value.trim();if(q.length<2){$("snr").innerHTML="";return}const r=await sb.rpc("admin_find_users",{q});$("snr").innerHTML=(r.data||[]).map(u=>'<button type="button" class="spr" data-id="'+u.id+'"><b>'+esc(u.full_name||u.email)+'</b> <small>'+esc(u.email)+' · '+esc(u.role||"tourist")+'</small></button>').join("")||'<p class="sub">No user found.</p>';$("snr").querySelectorAll(".spr").forEach(b=>b.onclick=()=>{$("snu").value=b.dataset.id;$("snr").innerHTML='<p class="okm">Selected: '+b.innerHTML+'</p>'})},250)};
+  $("snf").onsubmit=async e=>{e.preventDefault();if(!$("snu").value){$("sne").textContent="Pick a user from the list first.";return}
+    const r=await sb.rpc("support_open_ticket",{p_subject:$("sns").value,p_category:$("snc").value,p_booking:null,p_body:$("snb").value,p_user:$("snu").value});
+    if(r.error){$("sne").textContent=r.error.message;return}toast("Sent");await spInbox();spOpen(r.data)};
+}
+async function spView(){
+  await spCanned();
+  $("vw").innerHTML='<div class="spw"><div class="spside"><div class="bar" style="margin-bottom:8px"><select id="spfs" style="flex:1">'+[["active","Active"],["open","Open"],["in_progress","In progress"],["waiting_user","Waiting for user"],["resolved","Resolved"],["closed","Closed"],["all","All"]].map(o=>'<option value="'+o[0]+'"'+(o[0]===SPF?" selected":"")+'>'+o[1]+'</option>').join("")+'</select><button class="btn s" id="spn">+ New</button></div><div id="spl"></div></div><div class="spmain" id="spc"><p class="sub" style="padding:16px">Choose a conversation, or start a new message to any user.</p></div></div>';
+  $("spfs").onchange=e=>{SPF=e.target.value;spInbox()};$("spn").onclick=spNew;
+  await spInbox();
+  clearInterval(SPTM);SPTM=setInterval(()=>{if(CUR!=="sp"){clearInterval(SPTM);return}spInbox();if(SPT&&$("spm"))spLoadMsgs()},8000);
+  if(SPT){/* keep selection */}
+}
+
 const VIEWS={
+sp:["Support","Tickets from tourists and partners. Reply as Support, decide disputes, or start a message to any user.",spView],
 ov:["Overview","Live numbers across the platform.",async()=>{
   const [u,l,b,pp,o,op]=await Promise.all([cnt("profiles"),cnt("listings"),cnt("bookings"),cnt("partners",q=>q.in("status",["under_review","pending"])),cnt("orders"),cnt("orders",q=>q.eq("status","awaiting_payment"))]);
   const {data:ords}=await sb.from("orders").select("total_usd,fee_usd,status");const paid=(ords||[]).filter(x=>x.status==="paid");

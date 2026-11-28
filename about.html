@@ -436,6 +436,30 @@ body.has-shell main select{max-width:320px}.ap-top select{max-width:none}
 .kc-chat .kc-lg{margin:0}.kc-chat .kc-list{margin:0}
 .kc-chat .btn.alt{background:#fff;color:#10192b;border:1px solid rgba(16,25,43,.3)}
 .kc-ov{z-index:10000}
+/* support */
+.ap-supbtn{display:none;flex:none;width:40px;height:40px;border:1px solid rgba(16,25,43,.15);border-radius:50%;background:#fff;color:#10192b;align-items:center;justify-content:center;position:relative;cursor:pointer;padding:0}
+.ap-supbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ap-supbtn .kc-badge{position:absolute;top:-4px;inset-inline-end:-4px;margin:0}
+@media(max-width:900px){body.has-shell .ap-supbtn{display:inline-flex}}
+.ap-link .kc-badge{margin-inline-start:auto}
+.kc-back{font-size:1.8rem;line-height:1;padding:0 6px 0 0}
+.kc-sys{align-self:center;text-align:center;font-size:.76rem;color:#6b7280;background:rgba(16,25,43,.06);padding:5px 12px;border-radius:99px;max-width:90%}
+.kc-clip{flex:none;cursor:pointer;font-size:1.25rem;padding:0 6px;display:flex;align-items:center}
+.kc-att{font-size:.82rem;margin-top:4px;text-decoration:underline;color:inherit;word-break:break-all}
+.kc-chat .kc-m.th .kc-att{color:#126f8c}
+.kc-pill-s{display:inline-block;font-size:.7rem;font-weight:600;padding:2px 9px;border-radius:99px;background:#e5e7eb;color:#374151}
+.kc-pill-s.s-open{background:#dbeafe;color:#1e40af}.kc-pill-s.s-in_progress{background:#fef3c7;color:#92400e}.kc-pill-s.s-waiting_user{background:#ffedd5;color:#9a3412}.kc-pill-s.s-resolved{background:#d1fae5;color:#065f46}.kc-pill-s.s-closed{background:#e5e7eb;color:#4b5563}
+.sp-row{display:flex;flex-direction:column;gap:5px;width:100%;text-align:start;background:#fff;border:1px solid rgba(16,25,43,.12);border-radius:12px;padding:11px 13px;margin-top:9px;font:inherit;color:#10192b;cursor:pointer}
+.sp-top{display:flex;align-items:center;gap:8px}.sp-top b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-mid{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;color:#6b7280}.sp-mid em{font-style:normal}
+.sp-last{font-size:.82rem;color:#4b5563;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-l{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:600}
+.sp-l input,.sp-l select,.sp-l textarea{font:inherit;font-weight:400;border:1px solid rgba(16,25,43,.2);border-radius:10px;padding:10px 12px;background:#fff;color:#10192b;width:100%;box-sizing:border-box}
+#kc-bar:empty{display:none}
+.sp-state{padding:6px 14px;background:#fff;border-top:1px solid rgba(16,25,43,.08);font-size:.8rem}
+.sp-rate{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:#fff7e0;border-top:1px solid rgba(16,25,43,.08);font-size:.85rem}
+.sp-rate.done{background:#ecfdf5;justify-content:flex-start}
+.sp-stars button{background:none;border:0;font-size:1.6rem;color:#d4a017;cursor:pointer;padding:0 3px}
 </style></head><body><header id="hd"><div class="wrap nav"><a class="logo" href="index.html"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M16 3 30 28H2Z" stroke="#e8c773" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 3 22 28" stroke="#e8c773" stroke-width="1.6"/></svg><span class="brand"></span></a>
 <nav class="links"><a class="hide-m" href="index.html#how" data-i="nav_how"></a><a class="hide-m" href="index.html#services" data-i="nav_services"></a><a class="hide-m" href="destinations.html" data-i="nav_dest"></a><a class="hide-m" href="partners.html" data-i="nav_partners"></a>
 <a class="hide-m" href="listings.html" data-i="nav_market"></a><a class="hide-m" href="trip.html" data-i="ac_trip"></a><select id="lang" class="lang"></select><a href="login.html" data-i="nav_login"></a><a class="btn sm" href="signup.html" data-i="nav_signup"></a></nav></div></header><section class="legal"><div class="wrap"><h1><span class="en">About Kemet</span><span class="ar">عن كيميت</span></h1><div class="en"><div class="draft"><b>Draft for the business owner to approve.</b> The business details in [brackets] and the policy terms below are proposed defaults and must be confirmed before launch. This is not legal advice.</div><p>Kemet is an Egyptian travel marketplace. In one place you can plan a trip, compare hotels, apartments, cars with drivers, local guides, tours and restaurants, and pay once.</p>
