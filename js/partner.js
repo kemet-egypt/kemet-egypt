@@ -56,7 +56,7 @@ async function pdInit(){
   if(status==="draft"||status==="rejected"){
     const vf=$("vform");
     if(P){vf.category.value=P.category||"";vf.business_name.value=P.business_name||"";vf.city.value=P.city||"";
-      vf.description.value=P.description||"";vf.services.value=Array.isArray(P.services)?P.services.join("\n"):""}
+      vf.description.value=P.description||"";const D=P.details||{};vf.g_langs.value=D.languages||"";vf.g_areas.value=D.areas||"";vf.g_years.value=D.years||"";vf.g_lic.value=D.license_no||"";$("gfields").classList.toggle("hidden",P.category!=="guide");vf.services.value=Array.isArray(P.services)?P.services.join("\n"):""}
   }
 }
 function parseLines(txt){
@@ -86,6 +86,7 @@ async function submitVerification(e){
       category:f.category.value,business_name:f.business_name.value,city:f.city.value,
       description:f.description.value,services:parseLines(f.services.value),
       documents:Object.assign({},(P&&P.documents)||{},docs),
+      details:Object.assign({},(P&&P.details)||{},f.category.value==="guide"?{languages:f.g_langs.value.trim(),areas:f.g_areas.value.trim(),years:f.g_years.value,license_no:f.g_lic.value.trim()}:{}),
       status:"under_review",submitted_at:new Date().toISOString()
     };
     const {error}=await sb.from("partners").update(upd).eq("user_id",UID);

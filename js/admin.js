@@ -78,7 +78,7 @@ async function adminLoadPartners(){
       const keys=Object.keys(docs).filter(k=>Array.isArray(docs[k])?docs[k].length:docs[k]);
       return '<tr><td><b>'+esc(p.full_name||"—")+'</b></td>'+
         '<td>'+esc(p.phone||"—")+'<br><small>'+esc(p.email||"")+'</small></td>'+
-        '<td>'+esc(t("c_"+b.category)||b.category)+'</td><td>'+esc(b.business_name||"—")+'<br><small>'+esc([d.car,d.languages,d.skills].filter(Boolean).join(" · "))+'</small></td>'+
+        '<td>'+esc(t("c_"+b.category)||b.category)+'</td><td>'+esc(b.business_name||"—")+'<br><small>'+esc([d.car,d.languages,d.skills,d.areas&&("Areas: "+d.areas),d.years&&(d.years+" yrs"),d.license_no&&("Lic. "+d.license_no)].filter(Boolean).join(" · "))+'</small></td>'+
         '<td>'+esc(b.city||"—")+'</td><td>'+pill(b.status)+'</td>'+
         '<td>'+(keys.length?'<button class="btn sm alt" onclick=\'openDocs("'+esc(b.id)+'")\'>'+esc(t("ad_docs"))+' ('+keys.length+')</button>':'—')+'</td>'+
         '<td class="acts">'+actBtns("partner",b.id,b.status)+'</td></tr>'}).join("")+'</tbody></table>';
