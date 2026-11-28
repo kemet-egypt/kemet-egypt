@@ -389,3 +389,6 @@ body.has-shell main.wrap,body.has-shell .wrap.mkt,body.has-shell .ldetail{paddin
 body.has-shell main.wrap,body.has-shell .wrap.mkt,body.has-shell .ldetail{padding-top:calc(var(--ap-top) + 4px)!important;margin-top:0!important}body.has-shell{padding-top:0!important}
 .ap-view,body.has-shell main>section{padding-top:0!important;padding-bottom:24px!important}
 body.has-shell main select{max-width:320px}.ap-top select{max-width:none}
+.asg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.asg input{flex:1 1 150px;min-width:0;padding:9px 12px;border:1px solid rgba(16,25,43,.2);border-radius:10px;font:inherit;background:#fff}.asg label{flex:1 0 100%;font-size:.9rem;font-weight:600}
+@media(max-width:600px){.asg input,.asg button{flex:1 1 100%}}
+.dayh{margin:22px 0 8px;font-size:1.05rem;color:var(--gold,#c9a24b)}.trow .mv{display:flex;gap:6px;align-items:flex-end}.pk summary{cursor:pointer;font-size:.9rem;font-weight:600;margin-top:6px}

@@ -2,6 +2,7 @@
 function a2money(n){return Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
 async function adminLoadOrders(){
   const w=document.getElementById("owrap");if(!w)return;
+  adminFinance();
   const {data,error}=await sb.from("orders").select("id,tourist_id,invoice_no,status,currency,fx_rate,subtotal_usd,fee_usd,total_usd,payment_ref,created_at").order("created_at",{ascending:false}).limit(300);
   if(error){w.innerHTML='<p class="msg err">'+esc(error.message)+'</p>';return}
   const paid=data.filter(o=>o.status==="paid"),open=data.filter(o=>o.status==="awaiting_payment");
@@ -59,4 +60,25 @@ async function adminSaveSettings(e){
   const r1=await sb.from("platform_settings").upsert({key:"fx",value:{base:"USD",as_of:new Date().toISOString().slice(0,10),note:"Indicative rates, set by the admin",rates:rates},updated_at:new Date().toISOString()});
   const r2=await sb.from("platform_settings").upsert({key:"fees",value:{platform_fee_pct:pct},updated_at:new Date().toISOString()});
   const er=r1.error||r2.error;m.className="msg "+(er?"err":"ok");m.textContent=er?er.message:t("ad_saved");
+}
+
+// ---- financial report: bookings, gross and platform fees by month and service type, with CSV export (phase 43)
+let FIN=[];
+function F2(en,ar){return (localStorage.getItem("lang")||document.documentElement.lang||"en").slice(0,2)==="ar"?ar:en}
+async function adminFinance(){
+  const w=document.getElementById("fin");if(!w)return;
+  const today=new Date().toISOString().slice(0,10),from=(document.getElementById("fin-f")||{}).value||today.slice(0,4)+"-01-01",to=(document.getElementById("fin-t")||{}).value||today;
+  const {data,error}=await sb.rpc("admin_report",{p_from:from,p_to:to});
+  if(error){w.innerHTML='<p class="msg err">'+esc(error.message)+'</p>';return}
+  FIN=data||[];
+  const g=FIN.reduce((s,r)=>s+Number(r.gross_usd),0),f=FIN.reduce((s,r)=>s+Number(r.fees_usd),0),n=FIN.reduce((s,r)=>s+Number(r.bookings),0);
+  w.innerHTML='<h3 style="margin-top:28px">'+esc(F2("Financial report","التقرير المالي"))+'</h3>'+
+   '<div class="asg"><label style="flex:none">'+esc(F2("From","من"))+' <input id="fin-f" type="date" value="'+from+'"></label><label style="flex:none">'+esc(F2("To","إلى"))+' <input id="fin-t" type="date" value="'+to+'"></label><button class="btn sm" onclick="adminFinance()">'+esc(F2("Update","تحديث"))+'</button><button class="btn sm alt" onclick="finCsv()">CSV</button></div>'+
+   '<div class="kpis"><div class="kpi"><b>'+n+'</b><span>'+esc(F2("Bookings","الحجوزات"))+'</span></div><div class="kpi"><b>$'+a2money(g)+'</b><span>'+esc(F2("Gross","الإجمالي"))+'</span></div><div class="kpi"><b>$'+a2money(f)+'</b><span>'+esc(F2("Platform fees","رسوم المنصة"))+'</span></div><div class="kpi"><b>$'+a2money(g-f)+'</b><span>'+esc(F2("Due to suppliers","مستحق للموردين"))+'</span></div></div>'+
+   (FIN.length?'<div style="overflow:auto"><table class="adm-t"><thead><tr><th>'+esc(F2("Month","الشهر"))+'</th><th>'+esc(F2("Service","الخدمة"))+'</th><th>'+esc(F2("Bookings","الحجوزات"))+'</th><th>'+esc(F2("Gross","الإجمالي"))+'</th><th>'+esc(F2("Fees","الرسوم"))+'</th></tr></thead><tbody>'+FIN.map(r=>'<tr><td>'+esc(r.month)+'</td><td>'+esc(t("kn_"+r.kind)||r.kind)+'</td><td>'+r.bookings+'</td><td>$'+a2money(r.gross_usd)+'</td><td>$'+a2money(r.fees_usd)+'</td></tr>').join("")+'</tbody></table></div>':'<p class="hint">'+esc(t("ad_none"))+'</p>');
+}
+function finCsv(){
+  const rows=[["month","service","bookings","gross_usd","fees_usd"]].concat(FIN.map(r=>[r.month,r.kind,r.bookings,r.gross_usd,r.fees_usd]));
+  const blob=new Blob([rows.map(r=>r.join(",")).join("\n")],{type:"text/csv"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="kemet-financial-report.csv";document.body.appendChild(a);a.click();a.remove();
 }

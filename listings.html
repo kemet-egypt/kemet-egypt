@@ -391,6 +391,9 @@ body.has-shell main.wrap,body.has-shell .wrap.mkt,body.has-shell .ldetail{paddin
 body.has-shell main.wrap,body.has-shell .wrap.mkt,body.has-shell .ldetail{padding-top:calc(var(--ap-top) + 4px)!important;margin-top:0!important}body.has-shell{padding-top:0!important}
 .ap-view,body.has-shell main>section{padding-top:0!important;padding-bottom:24px!important}
 body.has-shell main select{max-width:320px}.ap-top select{max-width:none}
+.asg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.asg input{flex:1 1 150px;min-width:0;padding:9px 12px;border:1px solid rgba(16,25,43,.2);border-radius:10px;font:inherit;background:#fff}.asg label{flex:1 0 100%;font-size:.9rem;font-weight:600}
+@media(max-width:600px){.asg input,.asg button{flex:1 1 100%}}
+.dayh{margin:22px 0 8px;font-size:1.05rem;color:var(--gold,#c9a24b)}.trow .mv{display:flex;gap:6px;align-items:flex-end}.pk summary{cursor:pointer;font-size:.9rem;font-weight:600;margin-top:6px}
 </style></head><body><header id="hd"><div class="wrap nav"><a class="logo" href="index.html"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M16 3 30 28H2Z" stroke="#e8c773" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 3 22 28" stroke="#e8c773" stroke-width="1.6"/></svg><span class="brand"></span></a>
 <nav class="links"><a class="hide-m" href="index.html#how" data-i="nav_how"></a><a class="hide-m" href="destinations.html" data-i="nav_dest"></a><a class="hide-m" href="partners.html" data-i="nav_partners"></a>
 <a class="hide-m" href="listings.html" data-i="nav_market"></a><a class="hide-m" href="trip.html" data-i="ac_trip"></a><select id="lang" class="lang"></select><a href="login.html" data-i="nav_login"></a></nav></div></header>
@@ -405,9 +408,11 @@ body.has-shell main select{max-width:320px}.ap-top select{max-width:none}
   <label class="fld"><span data-i="mk_to"></span><input name="to" type="date"></label>
   <input name="guests" type="number" min="1" step="1" data-ph="mk_guests_ph">
   <select name="rating"><option value="" data-i="mk_any_rating"></option><option value="4">★★★★+</option><option value="3">★★★+</option></select>
-  <select name="sort"><option value="new" data-i="mk_sort_new"></option><option value="price_asc" data-i="mk_sort_low"></option><option value="price_desc" data-i="mk_sort_high"></option><option value="rating" data-i="mk_sort_rating"></option></select>
+  <select name="amenity"><option value="" data-i="mk_any_amenity"></option><option>Wi-Fi</option><option>Breakfast</option><option>Pool</option><option>Beach</option><option>Gym</option><option>Spa</option><option>Kitchen</option><option>Air conditioning</option><option>All inclusive</option><option>Vegetarian</option><option>Meet and greet</option></select>
+  <select name="sort"><option value="new" data-i="mk_sort_new"></option><option value="price_asc" data-i="mk_sort_low"></option><option value="price_desc" data-i="mk_sort_high"></option><option value="rating" data-i="mk_sort_rating"></option><option value="pop" data-i="mk_sort_pop"></option></select>
   <button class="btn" data-i="mk_search"></button>
   <button class="btn ghost" type="button" onclick="toggleMap()" data-i="mk_map"></button>
+  <button class="btn ghost" type="button" onclick="this.form.reset();loadListings()" data-i="mk_clear"></button>
 </form>
 <div id="msg" class="msg"></div>
 <div id="mapbox" class="mapbox hidden"></div>

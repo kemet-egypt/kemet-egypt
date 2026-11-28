@@ -155,14 +155,14 @@ Object.assign(I18N.ar,{
  mk_yes:"نعم",mk_from:"من",mk_to:"إلى",mk_request:"اطلب الحجز",mk_sent:"تم إرسال الطلب. سيؤكده الشريك."
 });
 Object.assign(I18N.en,{
- nav_market:"Marketplace",mk_min_ph:"Min price",mk_guests_ph:"Guests",mk_any_rating:"Any rating",
+ nav_market:"Marketplace",mk_min_ph:"Min price",mk_guests_ph:"Guests",mk_any_rating:"Any rating",mk_any_amenity:"Any amenity",mk_sort_pop:"Most reviewed",mk_clear:"Clear filters",mk_count:"results",
  mk_sort_new:"Newest",mk_sort_low:"Price: low to high",mk_sort_high:"Price: high to low",mk_sort_rating:"Best rated",
  mk_map:"Map",mk_open:"Open",
  l_missing:"This listing is not available.",l_norating:"No ratings yet",l_nomap:"Location not set for this listing.",
  l_reviews:"Reviews",l_noreviews:"No reviews yet.",l_write:"Leave a review",l_body_ph:"How was it?",l_post:"Post review",l_mapfail:"Map could not load."
 });
 Object.assign(I18N.ar,{
- nav_market:"السوق",mk_min_ph:"أقل سعر",mk_guests_ph:"عدد الضيوف",mk_any_rating:"أي تقييم",
+ nav_market:"السوق",mk_min_ph:"أقل سعر",mk_guests_ph:"عدد الضيوف",mk_any_rating:"أي تقييم",mk_any_amenity:"أي خدمة",mk_sort_pop:"الأكثر تقييماً",mk_clear:"مسح الفلاتر",mk_count:"نتيجة",
  mk_sort_new:"الأحدث",mk_sort_low:"السعر: من الأقل",mk_sort_high:"السعر: من الأعلى",mk_sort_rating:"الأعلى تقييماً",
  mk_map:"الخريطة",mk_open:"افتح",
  l_missing:"هذه القائمة غير متاحة.",l_norating:"لا تقييمات بعد",l_nomap:"الموقع غير محدد لهذه القائمة.",

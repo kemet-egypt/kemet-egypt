@@ -15,7 +15,8 @@ Deno.serve(async (req) => {
     const now = Math.floor(Date.now() / 1000);
     const head = b64(JSON.stringify({ alg: "HS256", typ: "JWT" }));
     const body = b64(JSON.stringify({ iss: key, sub: identity, nbf: now - 5, exp: now + 900, name: "Guest",
-      video: { room, roomJoin: true, canPublish: true, canSubscribe: true, canPublishData: true } }));
+      video: { room, roomJoin: true, canPublish: true, canSubscribe: true, canPublishData: true },
+      roomConfig: { agents: [{ agentName: Deno.env.get("LIVEKIT_AGENT_NAME") || "assistant-19f8" }] } }));
     const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
     const sig = new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(head + "." + body)));
     return new Response(JSON.stringify({ url, token: head + "." + body + "." + b64(sig), room }), { headers: CORS });

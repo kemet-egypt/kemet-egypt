@@ -26,22 +26,21 @@ async function loadListings(){
   if(f.max.value)q=q.lte("price_usd",+f.max.value);
   if(f.rating.value)q=q.gte("rating_avg",+f.rating.value);
   if(f.guests.value)q=q.gte("attributes->>guests",+f.guests.value);
+  if(f.amenity&&f.amenity.value)q=q.not("attributes->>"+f.amenity.value,"is",null);
   if(f.q.value.trim())q=q.or("title.ilike.%"+f.q.value.trim()+"%,description.ilike.%"+f.q.value.trim()+"%");
   if(sort==="price_asc")q=q.order("price_usd",{ascending:true,nullsFirst:false});
   else if(sort==="price_desc")q=q.order("price_usd",{ascending:false,nullsFirst:false});
   else if(sort==="rating")q=q.order("rating_avg",{ascending:false});
+  else if(sort==="pop")q=q.order("rating_count",{ascending:false,nullsFirst:false});
   else q=q.order("created_at",{ascending:false});
   const {data,error}=await q;
   if(error){mmsg("err",error.message);return}
   MK=data||[];
-  // availability: drop listings booked over the requested dates
+  // availability-aware: the database drops listings that are blocked or fully booked on the chosen dates
   if(f.from.value&&MK.length){
-    const {data:av}=await sb.from("listing_availability").select("listing_id,starts_at,ends_at").in("listing_id",MK.map(function(l){return l.id}));
-    if(av&&av.length){
-      MK=MK.filter(function(l){
-        return !av.some(function(b){return b.listing_id===l.id&&overlap(f.from.value,f.to.value||f.from.value,b.starts_at,b.ends_at)});
-      });
-    }
+    const to=f.to.value||f.from.value;
+    const {data:ok,error:ae}=await sb.rpc("available_listing_ids",{p_from:f.from.value,p_to:to<f.from.value?f.from.value:to});
+    if(!ae&&Array.isArray(ok)){const set=new Set(ok.map(function(x){return typeof x==="string"?x:Object.values(x)[0]}));MK=MK.filter(function(l){return set.has(l.id)})}
   }
   const ids=MK.map(function(l){return l.partner_id});
   if(ids.length){

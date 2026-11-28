@@ -118,7 +118,7 @@ async function renderListings(){
     data.map(l=>'<tr><td><b>'+esc(l.title)+'</b></td><td>'+esc(t("kn_"+l.kind)||l.kind)+'</td><td>'+esc(l.city||"")+'</td><td>'+(l.price_usd!=null?'$'+esc(l.price_usd)+' '+esc(l.price_unit||""):"—")+'</td>'+
       '<td><span class="spill '+(l.active?"approved":"declined")+'">'+esc(l.active?t("pd_live"):t("pd_off"))+'</span></td>'+
       '<td class="acts"><button class="btn sm alt" onclick="toggleListing(\''+l.id+'\','+(!l.active)+')">'+esc(l.active?t("pd_unpublish"):t("pd_publish"))+'</button>'+
-      '<button class="btn sm alt" onclick="deleteListing(\''+l.id+'\')">'+esc(t("pd_delete"))+'</button></td></tr>').join("")+'</tbody></table>';
+      '<button class="btn sm alt" onclick="openAvail(\''+l.id+'\')">'+esc(T2("Availability","التوافر"))+'</button><button class="btn sm alt" onclick="deleteListing(\''+l.id+'\')">'+esc(t("pd_delete"))+'</button></td></tr>').join("")+'</tbody></table>';
 }
 async function toggleListing(id,active){
   const {error}=await sb.from("listings").update({active:active}).eq("id",id);
@@ -134,7 +134,7 @@ document.addEventListener("DOMContentLoaded",()=>{
 
 async function renderPartnerBookings(){
   const w=$("pbook");if(!w||!P)return;
-  const {data,error}=await sb.from("bookings").select("id,status,starts_at,ends_at,total_usd,platform_fee_usd,guests,created_at,listings(title,kind)").order("created_at",{ascending:false}).limit(200);
+  const {data,error}=await sb.from("bookings").select("id,status,starts_at,ends_at,total_usd,platform_fee_usd,guests,created_at,pickup_place,dropoff_place,pickup_time,contact_phone,driver_name,vehicle_label,listings(title,kind)").order("created_at",{ascending:false}).limit(200);
   if(error){w.innerHTML='<p class="msg err">'+esc(error.message)+'</p>';return}
   if(!data.length){w.innerHTML='<p class="hint">'+esc(t("pb_none"))+'</p>';return}
   w.innerHTML=data.map(function(b){
@@ -144,7 +144,7 @@ async function renderPartnerBookings(){
     if(st==="confirmed"&&b.starts_at&&b.starts_at.slice(0,10)<=new Date().toISOString().slice(0,10))btn.push('<button class="btn sm alt" onclick="pRespond(\''+b.id+'\',\'complete\')">'+esc(t("pb_complete"))+'</button>');
     btn.push('<button class="btn sm alt" onclick="kcOpenChat(\''+b.id+'\',\''+esc(((b.listings&&b.listings.title)||"").replace(/'/g,""))+'\')">'+esc(t("ch_title"))+'</button>');
     const net=(b.total_usd||0)-(b.platform_fee_usd||0);
-    return '<article class="bk"><div><b>'+esc(b.listings&&b.listings.title||"")+'</b><p class="hint">'+esc((b.starts_at||"").slice(0,10))+(b.ends_at&&b.ends_at!==b.starts_at?' → '+esc(b.ends_at.slice(0,10)):'')+' · '+esc(b.guests||1)+' '+esc(t("d_guests"))+'</p><p class="hint">$'+esc(b.total_usd)+' · '+esc(t("pb_net"))+' $'+net.toFixed(2)+'</p></div><div class="bkr"><span class="pill s-'+esc(st)+'">'+esc(t("st_"+st)||st)+'</span>'+btn.join("")+'</div></article>';
+    return '<article class="bk"><div><b>'+esc(b.listings&&b.listings.title||"")+'</b><p class="hint">'+esc((b.starts_at||"").slice(0,10))+(b.ends_at&&b.ends_at!==b.starts_at?' → '+esc(b.ends_at.slice(0,10)):'')+' · '+esc(b.guests||1)+' '+esc(t("d_guests"))+'</p><p class="hint">$'+esc(b.total_usd)+' · '+esc(t("pb_net"))+' $'+net.toFixed(2)+'</p>'+pDetails(b)+'</div><div class="bkr"><span class="pill s-'+esc(st)+'">'+esc(t("st_"+st)||st)+'</span>'+btn.join("")+'</div></article>';
   }).join("");
 }
 async function pRespond(id,action){
@@ -152,4 +152,54 @@ async function pRespond(id,action){
   const {error}=await sb.rpc("partner_respond",{p_booking:id,p_action:action});
   if(error)return pmsg("err",error.message);
   pmsg("ok",t("pb_done"));renderPartnerBookings();
+}
+
+function T2(en,ar){return (localStorage.getItem("lang")||document.documentElement.lang||"en").slice(0,2)==="ar"?ar:en}
+// ---- pickup details and driver/vehicle assignment (phases 16, 37)
+function pDetails(b){
+  const k=b.listings&&b.listings.kind,out=[];
+  if(b.pickup_place||b.dropoff_place||b.pickup_time||b.contact_phone)
+    out.push('<p class="hint">'+esc(T2("Pickup","الاستلام"))+': '+esc(b.pickup_place||"-")+(b.pickup_time?' · '+esc(b.pickup_time):'')+' · '+esc(T2("Drop-off","التوصيل"))+': '+esc(b.dropoff_place||"-")+(b.contact_phone?' · '+esc(b.contact_phone):'')+'</p>');
+  if((k==="car"||k==="guide_service")&&(b.status==="requested"||b.status==="confirmed"))
+    out.push('<form class="asg" onsubmit="return assignDriver(event,\''+b.id+'\')"><input name="d" maxlength="80" placeholder="'+esc(T2("Driver or guide","السائق أو المرشد"))+'" value="'+esc(b.driver_name||"")+'"><input name="v" maxlength="80" placeholder="'+esc(T2("Vehicle plate or name","رقم المركبة أو اسمها"))+'" value="'+esc(b.vehicle_label||"")+'"><button class="btn sm alt">'+esc(T2("Assign","تعيين"))+'</button></form>');
+  else if(b.driver_name||b.vehicle_label)out.push('<p class="hint">'+esc(b.driver_name||"")+' '+esc(b.vehicle_label||"")+'</p>');
+  return out.join("");
+}
+async function assignDriver(e,id){
+  e.preventDefault();const f=e.target;
+  const {error}=await sb.rpc("assign_driver",{p_booking:id,p_driver:f.d.value,p_vehicle:f.v.value});
+  if(error)pmsg("err",error.message);else{pmsg("ok",T2("Assignment saved","تم حفظ التعيين"));renderPartnerBookings()}
+  return false;
+}
+// ---- availability, blocked dates and inventory (phases 11, 13)
+async function openAvail(id){
+  const w=$("pavail");if(!w)return;
+  const [{data:l},{data:bl}]=await Promise.all([
+    sb.from("listings").select("id,title,kind,attributes").eq("id",id).single(),
+    sb.from("availability_blocks").select("id,start_date,end_date,reason").eq("listing_id",id).order("start_date")]);
+  if(!l)return;
+  const inv=(l.attributes&&l.attributes.inventory)||1;
+  const stock=["room","property","car","guide_service"].indexOf(l.kind)>-1;
+  w.innerHTML='<div class="card" style="margin-top:18px;padding:18px"><h3>'+esc(T2("Availability","التوافر"))+': '+esc(l.title)+'</h3>'+
+   (stock?'<form class="asg" onsubmit="return saveInventory(event,\''+id+'\')"><label>'+esc(T2("Units available (rooms, cars or guides of this type)","عدد الوحدات المتاحة"))+'</label><input name="n" type="number" min="1" max="500" value="'+esc(inv)+'"><button class="btn sm">'+esc(T2("Save","حفظ"))+'</button></form>':'')+
+   '<p class="hint">'+esc(T2("Block dates when this is not available. Guests cannot book blocked dates.","احجب التواريخ التي لا يتوفر فيها هذا العرض. لا يمكن للضيوف الحجز فيها."))+'</p>'+
+   '<form class="asg" onsubmit="return addBlock(event,\''+id+'\')"><input name="s" type="date" required><input name="e" type="date" required><input name="r" maxlength="80" placeholder="'+esc(T2("Reason (optional)","السبب (اختياري)"))+'"><button class="btn sm">'+esc(T2("Block dates","حجب التواريخ"))+'</button></form>'+
+   '<div>'+((bl||[]).map(function(b){return '<p class="hint">'+esc(b.start_date)+' → '+esc(b.end_date)+(b.reason?' · '+esc(b.reason):'')+' <button class="btn sm alt" onclick="delBlock(\''+b.id+'\',\''+id+'\')">'+esc(T2("Remove","إزالة"))+'</button></p>'}).join("")||'<p class="hint">'+esc(T2("No blocked dates.","لا توجد تواريخ محجوبة."))+'</p>')+'</div></div>';
+  w.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+async function addBlock(e,id){
+  e.preventDefault();const f=e.target;
+  if(f.e.value<f.s.value){pmsg("err",T2("End date must be after the start date","يجب أن يكون تاريخ النهاية بعد البداية"));return false}
+  const {error}=await sb.from("availability_blocks").insert({listing_id:id,start_date:f.s.value,end_date:f.e.value,reason:f.r.value||null});
+  if(error)pmsg("err",error.message);else openAvail(id);
+  return false;
+}
+async function delBlock(bid,id){const {error}=await sb.from("availability_blocks").delete().eq("id",bid);if(error)pmsg("err",error.message);else openAvail(id)}
+async function saveInventory(e,id){
+  e.preventDefault();const n=Math.max(1,Math.min(500,parseInt(e.target.n.value,10)||1));
+  const {data:l}=await sb.from("listings").select("attributes").eq("id",id).single();
+  const a=Object.assign({},(l&&l.attributes)||{},{inventory:n});
+  const {error}=await sb.from("listings").update({attributes:a}).eq("id",id);
+  if(error)pmsg("err",error.message);else pmsg("ok",T2("Saved","تم الحفظ"));
+  return false;
 }

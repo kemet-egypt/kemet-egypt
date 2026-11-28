@@ -37,12 +37,17 @@ function renderTrip(){
   const box=document.getElementById("tbox"),sum=document.getElementById("tsum"),btn=document.getElementById("cbtn");
   if(!ITEMS.length){box.innerHTML='<div class="empty"><p class="hint">'+esc(t("tr_empty"))+'</p><a class="btn" href="listings.html">'+esc(t("nav_market"))+'</a></div>';sum.innerHTML="";btn.classList.add("hidden");return}
   let sub=0,unpriced=false;
+  let lastDay="",dayNo=0;
+  const dayName=function(d){try{return new Date(d+"T00:00:00").toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"short"})}catch(e){return d}};
   box.innerHTML=ITEMS.map(function(it){
     const l=it.listings||{},line=lineUsd(it);if(line==null)unpriced=true;else sub+=line;
-    return '<article class="bk"><div><b>'+esc(l.title)+'</b><p class="hint">'+esc(l.city||"")+'</p>'+
+    let head="";if(it.day!==lastDay){lastDay=it.day;dayNo++;head='<h3 class="dayh">'+esc(L2("Day","اليوم"))+' '+dayNo+' · '+esc(dayName(it.day))+'</h3>'}
+    return head+'<article class="bk"><div><b>'+esc(l.title)+'</b><p class="hint">'+esc(l.city||"")+'</p>'+
       '<div class="trow"><label>'+esc(t("mk_from"))+'<input type="date" value="'+esc(it.day)+'" min="'+new Date().toISOString().slice(0,10)+'" onchange="upd(\''+it.id+'\',\'day\',this.value)"></label>'+
       (l.price_unit==="per_night"?'<label>'+esc(t("tr_nights"))+'<input type="number" min="1" max="60" value="'+it.nights+'" onchange="upd(\''+it.id+'\',\'nights\',+this.value)"></label>':'')+
-      '<label>'+esc(t("d_guests"))+'<input type="number" min="1" max="50" value="'+it.guests+'" onchange="upd(\''+it.id+'\',\'guests\',+this.value)"></label></div></div>'+
+      '<label>'+esc(t("d_guests"))+'<input type="number" min="1" max="50" value="'+it.guests+'" onchange="upd(\''+it.id+'\',\'guests\',+this.value)"></label>'+
+      '<label>'+esc(L2("Note","ملاحظة"))+'<input type="text" maxlength="200" value="'+esc(it.note||"")+'" onchange="upd(\''+it.id+'\',\'note\',this.value)"></label>'+
+      '<span class="mv"><button class="btn sm alt" title="'+esc(L2("One day earlier","يوم أبكر"))+'" onclick="shiftDay(\''+it.id+'\',-1)">&minus;1d</button><button class="btn sm alt" title="'+esc(L2("One day later","يوم أبعد"))+'" onclick="shiftDay(\''+it.id+'\',1)">+1d</button></span></div></div>'+
       '<div class="bkr"><b>'+(line==null?esc(t("mk_ask")):esc(money(line)))+'</b><button class="btn sm alt" onclick="rm(\''+it.id+'\')">'+esc(t("tr_remove"))+'</button></div></article>';
   }).join("");
   const fee=sub*FEE/100;
@@ -65,3 +70,12 @@ async function checkout(){
   location.href="invoice.html?id="+data;
 }
 document.addEventListener("DOMContentLoaded",function(){if(document.getElementById("tbox"))setTimeout(loadTrip,80)});
+
+function L2(en,ar){return (localStorage.getItem("lang")||document.documentElement.lang||"en").slice(0,2)==="ar"?ar:en}
+async function shiftDay(id,delta){
+  const it=ITEMS.find(function(x){return x.id===id});if(!it)return;
+  const d=new Date(it.day+"T00:00:00");d.setDate(d.getDate()+delta);
+  const nd=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  if(nd<new Date().toISOString().slice(0,10)){alert(L2("That date is in the past","هذا التاريخ في الماضي"));return}
+  upd(id,"day",nd);
+}
