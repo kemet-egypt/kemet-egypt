@@ -24,8 +24,9 @@ async function loadBookings(){
     return '<article class="bk"><div><b>'+esc(x.title)+'</b><p class="hint">'+esc(x.sub)+'</p>'+(x.total!=null?'<p class="hint">$'+esc(x.total)+'</p>':'')+pickupBox(x)+'</div>'+
       '<div class="bkr"><span class="pill s-'+esc(x.status)+'">'+esc(stLabel(x.status))+'</span>'+
       (x.link?'<a class="small" href="'+esc(x.link)+'">'+esc(t("mk_open"))+'</a>':'')+
-      (x.t==="b"?'<button class="btn sm alt" onclick="kcOpenChat(\''+esc(x.id)+'\',\''+esc(x.title).replace(/'/g,'')+'\')">'+esc(t('ch_title'))+'</button>':'')+(can?'<button class="btn sm alt" onclick="cancelBooking(\''+x.t+'\',\''+esc(x.id)+'\')">'+esc(t("ac_cancel"))+'</button>':'')+'</div></article>';
+      (x.t==="b"?'<button class="btn sm alt" data-kcb="'+esc(x.id)+'" onclick="kcOpenChat(\''+esc(x.id)+'\',\''+esc(x.title).replace(/'/g,'')+'\')">'+esc(t('ch_title'))+'</button>'+(x.status==="confirmed"?'<button class="btn sm alt" onclick="kcOpenTrack(\''+esc(x.id)+'\',\''+esc(x.title).replace(/'/g,'')+'\',\'tourist\')">'+esc(t('tk_btn'))+'</button>':''):'')+(can?'<button class="btn sm alt" onclick="cancelBooking(\''+x.t+'\',\''+esc(x.id)+'\')">'+esc(t("ac_cancel"))+'</button>':'')+'</div></article>';
   }).join("");
+  if(window.kcBadges)kcBadges();
 }
 async function cancelBooking(kind,id){
   if(!confirm(t("ac_confirm_cancel")))return;

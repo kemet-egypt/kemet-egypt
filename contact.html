@@ -399,6 +399,40 @@ body.has-shell main select{max-width:320px}.ap-top select{max-width:none}
 .payrow{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}.payrow .btn{margin:0}
 
 .lg-ar{display:none}html[lang=ar] .lg-en{display:none}html[lang=ar] .lg-ar{display:inline}
+
+.kc-lg{display:flex;align-items:center;gap:8px;font-size:.85rem}.kc-lg select{flex:1;min-width:0;padding:6px 8px;border:1px solid rgba(16,25,43,.2);border-radius:8px;font:inherit;background:#fff}
+.kc-note{margin:0;font-size:.78rem}
+.kc-m .kc-orig{font-size:.72rem;margin-top:4px;color:#126f8c;text-decoration:underline}.kc-m.me .kc-orig{color:#cfe}
+.kc-m .kc-o{font-size:.82rem;opacity:.75;border-top:1px dashed rgba(16,25,43,.25);margin-top:4px;padding-top:4px}
+.kc-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-inline-start:6px;border-radius:9px;background:#d33;color:#fff;font-size:.7rem;font-weight:700}
+.kc-st{margin:0;font-weight:600;font-size:.9rem}.kc-st.ok{color:#1a7a3a}.kc-st.warn{color:#a35a00}
+.kc-map{height:min(52vh,360px);min-height:220px;border-radius:12px;overflow:hidden;border:1px solid rgba(16,25,43,.12)}
+.kc-eta{font-weight:700;font-size:1.05rem;min-height:1.4em}
+.kc-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.kc-pin.d{width:34px;height:34px;border-radius:50%;background:#fff;border:2px solid #10192b;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.kc-pin.m{width:18px;height:18px;border-radius:50%;background:#126f8c;border:3px solid #fff;box-shadow:0 0 0 2px #126f8c}
+.kc-pill{position:fixed;inset-inline:12px;inset-block-end:calc(12px + env(safe-area-inset-bottom));z-index:99;max-width:420px;margin-inline:auto;background:#10192b;color:#fff;border-radius:999px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;font-size:.85rem}
+.kc-pill .dot{width:10px;height:10px;border-radius:50%;background:#3ddc84;animation:kbpulse 1.4s infinite}.kc-pill span:nth-child(2){flex:1}
+.kc-box{max-height:calc(100dvh - 28px)}
+
+/* chat and tracking panels: same look as the assistant panel */
+.kc-ov{inset:auto;left:0;right:0;top:var(--kb-t,0px);height:var(--kb-h,100dvh);align-items:center}
+.kc-box.kc-chat{padding:0;gap:0;background:#fffaf0;border-radius:18px;box-shadow:0 20px 60px rgba(16,25,43,.4);overflow:hidden;max-width:420px;height:min(620px,calc(var(--kb-h,100dvh) - 28px));max-height:none;color:#10192b}
+.kc-chat .kc-h{background:#10192b;color:#fff;padding:14px 16px;gap:10px;justify-content:flex-start}
+.kc-chat .kc-h>div{flex:1;min-width:0}.kc-chat .kc-h b{display:block;font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kc-chat .kc-h small{opacity:.7;font-size:.78rem}
+.kc-chat .kc-x{color:#fff;font-size:1.5rem}
+.kc-chat .kc-lg{background:#fff;border-bottom:1px solid rgba(16,25,43,.1);padding:8px 14px;flex:none}
+.kc-chat .kc-list{flex:1;max-height:none;min-height:0;padding:14px;gap:10px;background:#fffaf0}
+.kc-chat .kc-m{max-width:86%;padding:10px 13px;border-radius:14px;font-size:.92rem;line-height:1.5;white-space:pre-wrap}
+.kc-chat .kc-m.th{background:#fff;border:1px solid rgba(16,25,43,.1);color:#10192b;align-self:flex-start}
+.kc-chat .kc-m.me{background:#126f8c;color:#fff;align-self:flex-end}
+.kc-chat .kc-m small{opacity:.65;font-size:.7rem;margin-top:4px}
+.kc-chat .kc-f{padding:10px;border-top:1px solid rgba(16,25,43,.1);background:#fff;align-items:center;flex:none}
+.kc-chat .kc-f input{flex:1;min-width:0;border:1px solid rgba(16,25,43,.2);border-radius:999px;padding:11px 14px;font:inherit;font-size:16px;background:#fff}
+.kc-chat .kc-send{flex:none;min-height:42px;border:0;border-radius:999px;padding:0 18px;font:inherit;font-weight:600;background:#10192b;color:#fff;cursor:pointer}
+.kc-chat .kc-body{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.kc-chat .kc-map{flex:1 1 auto;height:auto;min-height:220px}
+@media(max-width:520px){.kc-ov{padding:8px}.kc-box.kc-chat{max-width:none;height:calc(var(--kb-h,100dvh) - 16px)}}
 </style></head><body><header id="hd"><div class="wrap nav"><a class="logo" href="index.html"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M16 3 30 28H2Z" stroke="#e8c773" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 3 22 28" stroke="#e8c773" stroke-width="1.6"/></svg><span class="brand"></span></a>
 <nav class="links"><a class="hide-m" href="index.html#how" data-i="nav_how"></a><a class="hide-m" href="index.html#services" data-i="nav_services"></a><a class="hide-m" href="destinations.html" data-i="nav_dest"></a><a class="hide-m" href="partners.html" data-i="nav_partners"></a>
 <a class="hide-m" href="listings.html" data-i="nav_market"></a><a class="hide-m" href="trip.html" data-i="ac_trip"></a><select id="lang" class="lang"></select><a href="login.html" data-i="nav_login"></a><a class="btn sm" href="signup.html" data-i="nav_signup"></a></nav></div></header><section class="legal"><div class="wrap"><h1><span class="en">Contact us</span><span class="ar">اتصل بنا</span></h1><form class="cf" id="cf"><div class="en"><p>Questions, a problem with a booking, or a data request? Send us a message and we will reply by email.</p></div><div class="ar"><p>أسئلة أو مشكلة في حجز أو طلب بيانات؟ أرسل لنا رسالة وسنرد عليك بالبريد.</p></div>

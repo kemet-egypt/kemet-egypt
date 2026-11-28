@@ -161,10 +161,12 @@ async function renderPartnerBookings(){
     if(st==="requested")btn.push('<button class="btn sm" onclick="pRespond(\''+b.id+'\',\'confirm\')">'+esc(t("pb_confirm"))+'</button>');
     if(st==="requested"||st==="confirmed")btn.push('<button class="btn sm alt" onclick="pRespond(\''+b.id+'\',\'decline\')">'+esc(t("pb_decline"))+'</button>');
     if(st==="confirmed"&&b.starts_at&&b.starts_at.slice(0,10)<=new Date().toISOString().slice(0,10))btn.push('<button class="btn sm alt" onclick="pRespond(\''+b.id+'\',\'complete\')">'+esc(t("pb_complete"))+'</button>');
-    btn.push('<button class="btn sm alt" onclick="kcOpenChat(\''+b.id+'\',\''+esc(((b.listings&&b.listings.title)||"").replace(/'/g,""))+'\')">'+esc(t("ch_title"))+'</button>');
+    btn.push('<button class="btn sm alt" data-kcb="'+b.id+'" onclick="kcOpenChat(\''+b.id+'\',\''+esc(((b.listings&&b.listings.title)||"").replace(/'/g,""))+'\')">'+esc(t("ch_title"))+'</button>');
+    if(st==="confirmed")btn.push('<button class="btn sm alt" onclick="kcOpenTrack(\''+b.id+'\',\''+esc(((b.listings&&b.listings.title)||"").replace(/'/g,""))+'\',\'partner\')">'+esc(t("tk_share"))+'</button>');
     const net=(b.total_usd||0)-(b.platform_fee_usd||0);
     return '<article class="bk"><div><b>'+esc(b.listings&&b.listings.title||"")+'</b><p class="hint">'+esc((b.starts_at||"").slice(0,10))+(b.ends_at&&b.ends_at!==b.starts_at?' → '+esc(b.ends_at.slice(0,10)):'')+' · '+esc(b.guests||1)+' '+esc(t("d_guests"))+'</p><p class="hint">$'+esc(b.total_usd)+' · '+esc(t("pb_net"))+' $'+net.toFixed(2)+'</p>'+pDetails(b)+'</div><div class="bkr"><span class="pill s-'+esc(st)+'">'+esc(t("st_"+st)||st)+'</span>'+btn.join("")+'</div></article>';
   }).join("");
+  if(window.kcBadges)kcBadges();
 }
 async function pRespond(id,action){
   if(action==="decline"&&!confirm(t("pb_confirm_decline")))return;
