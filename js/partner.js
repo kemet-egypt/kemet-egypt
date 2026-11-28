@@ -52,7 +52,7 @@ async function pdInit(){
   $("snote").textContent=P&&P.review_note?P.review_note:"";
   vt.classList.toggle("hidden",!(status==="draft"||status==="rejected"));
   pub.classList.toggle("hidden",status!=="approved");
-  if(status==="approved")await renderListings();
+  if(status==="approved"){await renderListings();renderPartnerBookings();if(window.kcLoadNotifs)kcLoadNotifs("pnotif")}
   if(status==="draft"||status==="rejected"){
     const vf=$("vform");
     if(P){vf.category.value=P.category||"";vf.business_name.value=P.business_name||"";vf.city.value=P.city||"";
@@ -153,4 +153,3 @@ async function pRespond(id,action){
   if(error)return pmsg("err",error.message);
   pmsg("ok",t("pb_done"));renderPartnerBookings();
 }
-document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){if(document.getElementById("pbook")&&typeof P!=="undefined"&&P&&P.status==="approved"){renderPartnerBookings();if(window.kcLoadNotifs)kcLoadNotifs("pnotif")}},900)});
