@@ -25,7 +25,7 @@ async function renderWd(){
    '<button class="btn" id="wdb">'+esc(X("Request withdrawal","اطلب السحب"))+'</button><div id="wdm" class="msg" role="status"></div></form>';
   const rows=w.data||[];
   h+='<h3 class="mt">'+esc(X("Withdrawal history","سجل السحب"))+'</h3>'+(rows.length?'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:14px"><tr><th style="padding:10px 12px;text-align:start">'+esc(X("Date","التاريخ"))+'</th><th style="padding:10px 12px;text-align:start">'+esc(X("Amount","المبلغ"))+'</th><th style="padding:10px 12px;text-align:start">'+esc(X("Method","الطريقة"))+'</th><th style="padding:10px 12px;text-align:start">'+esc(X("Status","الحالة"))+'</th></tr>'+rows.map(r=>'<tr style="border-top:1px solid #eee"><td style="padding:10px 12px">'+esc((r.created_at||"").slice(0,10))+'</td><td style="padding:10px 12px">'+money(r.amount_usd)+'</td><td style="padding:10px 12px">'+esc(X(ML[r.method][0],ML[r.method][1]))+'<br><small dir="ltr">'+esc(r.account_number)+'</small></td><td style="padding:10px 12px"><b>'+esc(X(STL[r.status][0],STL[r.status][1]))+'</b>'+(r.note?'<br><small>'+esc(r.note)+'</small>':'')+'</td></tr>').join("")+'</table></div>':'<p class="hint">'+esc(X("No withdrawals yet.","لا توجد عمليات سحب بعد."))+'</p>');
-  box.innerHTML=h+'<h2 class="mt">'+esc(X("Earnings by booking","الأرباح حسب الحجز"))+'</h2>';
+  box.innerHTML=h;
 }
 window.pxMethod=function(m){
   const l=document.getElementById("wd-nl");if(!l)return;const inp=l.querySelector("input");
