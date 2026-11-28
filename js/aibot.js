@@ -12,7 +12,7 @@
   "#kb-p .h{background:#10192b;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}#kb-p .h b{display:block;font-size:1rem}#kb-p .h small{opacity:.7;font-size:.78rem}#kb-p .h button{margin-inline-start:auto;background:none;border:0;color:#fff;font-size:1.5rem;cursor:pointer;line-height:1}"+
   "#kb-m{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}#kb-m div{max-width:86%;padding:10px 13px;border-radius:14px;font-size:.92rem;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}#kb-m .b{background:#fff;border:1px solid rgba(16,25,43,.1);align-self:flex-start}#kb-m .u{background:#126f8c;color:#fff;align-self:flex-end}#kb-m a{color:#126f8c;font-weight:600}#kb-m .u a{color:#fff}"+
   "#kb-f{display:flex;gap:8px;padding:10px;border-top:1px solid rgba(16,25,43,.1);background:#fff}#kb-f input{flex:1;min-width:0;border:1px solid rgba(16,25,43,.2);border-radius:999px;padding:11px 14px;font:inherit;font-size:16px;background:#fff}#kb-f button{border:0;border-radius:999px;padding:0 18px;font:inherit;font-weight:600;background:#10192b;color:#fff;cursor:pointer}#kb-f button:disabled{opacity:.5}"+
-  "@media(max-width:520px){#kb-p{inset-inline:8px;inset-block-end:84px;width:auto;max-width:none;height:calc(100vh - 100px)}#kb-fab{inset-block-end:16px;inset-inline-end:16px}}";
+  "@media(max-width:900px){#kb-fab{inset-block-end:84px;inset-inline-end:14px;width:52px;height:52px}#kb-p{inset-block-end:146px;max-height:calc(100vh - 160px)}}@media(max-width:520px){#kb-p{inset-inline:8px;width:auto;max-width:none}}";
   document.head.appendChild(css);
   var fab=document.createElement("button");fab.id="kb-fab";fab.setAttribute("aria-label",tx("open"));
   fab.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.4A8 8 0 1 1 21 12z"/><path d="M9 11h6M9 14h4"/></svg>';
@@ -22,7 +22,7 @@
   var m=p.querySelector("#kb-m"),inp=p.querySelector("input"),sendB=p.querySelector("#kb-f button");
   function lab(){p.querySelector("b").textContent=tx("t");p.querySelector("small").textContent=tx("s");inp.placeholder=tx("ph");sendB.textContent=tx("send");p.querySelector(".h button").textContent="\u00d7";p.querySelector(".h button").setAttribute("aria-label",tx("close"));fab.setAttribute("aria-label",tx("open"));p.dir=L()==="ar"?"rtl":"ltr"}
   function esc(s){return s.replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-  function fmt(s){s=esc(s);s=s.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+  function fmt(s){s=esc(s).replace(/per_night/g,L()==="ar"?"لليلة":"per night").replace(/per_day/g,L()==="ar"?"لليوم":"per day").replace(/per_person/g,L()==="ar"?"للشخص":"per person");s=s.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
     s=s.replace(/\[([^\]]*)\]\(((?:listing\.html\?id=)[0-9a-f-]+)\)/g,'<a href="$2">$1</a>');
     s=s.replace(/\[?(listing\.html\?id=[0-9a-f-]{36})\]?/g,function(a,u){return '<a href="'+u+'">'+(L()==="ar"?"عرض الخدمة":"View listing")+'</a>'});return s}
   function add(c,h){var d=document.createElement("div");d.className=c;d.innerHTML=h;m.appendChild(d);m.scrollTop=m.scrollHeight;return d}
