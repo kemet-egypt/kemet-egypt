@@ -56,7 +56,7 @@ const m2=n=>Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maxim
 const pill=s=>'<span class="pill '+esc(s)+'">'+esc(String(s||"").replace(/_/g," "))+'</span>';
 const dt=s=>s?String(s).slice(0,10):"";
 function toast(t,bad){const e=$("tt");e.textContent=t;e.style.borderColor=bad?"#b4313f":"#324466";e.classList.remove("hide");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.add("hide"),3500)}
-const TABS=[["ov","Overview"],["bk","Bookings"],["pt","Partners"],["od","Orders"],["fn","Finance"],["ls","Listings"],["us","Users"],["rp","Reports"],["st","Settings"]];
+const TABS=[["ov","Overview"],["bk","Bookings"],["pt","Partners"],["od","Orders"],["fn","Finance"],["ls","Listings"],["us","Users"],["rp","Reports"],["au","Audit and errors"],["st","Settings"]];
 let ME=null,CUR="ov";
 async function enter(user){
   const {data:p}=await sb.from("profiles").select("role,full_name").eq("id",user.id).maybeSingle();
@@ -74,6 +74,16 @@ function show(t){if(!TABS.find(x=>x[0]===t))t="ov";CUR=t;location.hash=t;documen
 async function people(ids){const o={},l=[...new Set(ids.filter(Boolean))];if(!l.length)return o;const {data}=await sb.from("profiles").select("id,full_name,phone,email").in("id",l);(data||[]).forEach(p=>o[p.id]=p);return o}
 const tbl=(h,rows)=>rows.length?'<div class="tw"><table><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table></div>':'<p class="sub">Nothing here yet.</p>';
 const cnt=async(t,f)=>{let q=sb.from(t).select("id",{count:"exact",head:true});if(f)q=f(q);const {count}=await q;return count||0};
+async function refundsHtml(){
+  const {data}=await sb.from("refund_requests").select("id,order_id,refund_pct,refund_usd,status,note,created_at").order("created_at",{ascending:false}).limit(50);
+  const r=data||[],pend=r.filter(x=>x.status==="pending").length;
+  return '<h2>Refund requests'+(pend?' ('+pend+' pending)':'')+'</h2>'+tbl(["Date","Refund","Status","Actions"],r.map(x=>'<tr><td>'+dt(x.created_at)+'</td><td>'+esc(x.refund_pct)+'% · $'+m2(x.refund_usd)+'</td><td>'+pill(x.status)+(x.note?'<br><small>'+esc(x.note)+'</small>':"")+'</td><td class="acts">'+(x.status==="pending"?'<button class="btn s ok" onclick="procRefund(\''+x.id+'\',true)">Mark refunded</button><button class="btn s r" onclick="procRefund(\''+x.id+'\',false)">Reject</button>':"")+'</td></tr>'))+'<p class="sub">Send the money back from the Paymob dashboard (Payments, open the transaction, Refund), then press Mark refunded here.</p><h2>Orders</h2>';
+}
+async function procRefund(id,ok){
+  const note=prompt(ok?"Note for the tourist (optional)":"Reason (shown to the tourist)");if(note===null)return;
+  const {error}=await sb.rpc("admin_process_refund",{p_req:id,p_approve:ok,p_note:note||null});
+  if(error){toast(error.message,1);return}toast(ok?"Marked refunded":"Rejected");VIEWS.od[2]().catch(e=>toast(e.message,1));
+}
 const VIEWS={
 ov:["Overview","Live numbers across the platform.",async()=>{
   const [u,l,b,pp,o,op]=await Promise.all([cnt("profiles"),cnt("listings"),cnt("bookings"),cnt("partners",q=>q.in("status",["under_review","pending"])),cnt("orders"),cnt("orders",q=>q.eq("status","awaiting_payment"))]);
@@ -95,10 +105,16 @@ pt:["Partners","Review applications and documents.",async()=>{
   window.PT=data||[];const pe=await people(PT.map(x=>x.user_id));
   $("vw").innerHTML=tbl(["Partner","Type","City","Details","Status","Docs","Actions"],PT.map(x=>{const p=pe[x.user_id]||{},d=x.details||{},n=Object.keys(x.documents||{}).length;
    return '<tr><td><b>'+esc(x.business_name||"-")+'</b><br><small>'+esc(p.full_name||"")+" · "+esc(p.email||"")+'</small></td><td>'+esc(x.category)+'</td><td>'+esc(x.city||"")+'</td><td><small>'+esc([d.languages,d.areas&&("Areas: "+d.areas),d.years&&(d.years+" yrs"),d.license_no&&("Lic. "+d.license_no)].filter(Boolean).join(" · "))+'</small></td><td>'+pill(x.status)+'</td><td>'+(n?'<button class="btn s g" onclick="docs(\''+x.id+'\')">View ('+n+')</button>':"-")+'</td><td class="acts">'+(x.status!=="approved"?'<button class="btn s ok" onclick="setSt(\'partners\',\''+x.id+'\',\'approved\')">Approve</button>':"")+(x.status!=="rejected"?'<button class="btn s r" onclick="setSt(\'partners\',\''+x.id+'\',\'rejected\')">Reject</button>':"")+'</td></tr>'}))}],
+au:["Audit and errors","Admin actions and browser errors from the live site.",async()=>{
+  const a=await sb.from("admin_audit").select("at,tbl,row_id,change").order("at",{ascending:false}).limit(100);
+  const e=await sb.from("client_errors").select("at,page,msg").order("at",{ascending:false}).limit(100);
+  if(a.error)throw a.error;
+  $("vw").innerHTML='<h2>Admin audit log</h2>'+tbl(["When","Table","Row","Change"],(a.data||[]).map(x=>'<tr><td>'+esc(String(x.at).slice(0,16).replace("T"," "))+'</td><td>'+esc(x.tbl)+'</td><td><small>'+esc(x.row_id)+'</small></td><td>'+esc(x.change)+'</td></tr>'))+'<h2>Browser errors</h2>'+tbl(["When","Page","Message"],(e.data||[]).map(x=>'<tr><td>'+esc(String(x.at).slice(0,16).replace("T"," "))+'</td><td>'+esc(x.page)+'</td><td><small>'+esc(x.msg)+'</small></td></tr>'));
+}],
 od:["Orders","Payments and refunds.",async()=>{
   const {data}=await sb.from("orders").select("id,tourist_id,invoice_no,status,currency,fx_rate,total_usd,payment_ref,created_at").order("created_at",{ascending:false}).limit(300);
   const pe=await people((data||[]).map(x=>x.tourist_id));
-  $("vw").innerHTML=tbl(["Invoice","Guest","Total","Status","Created","Actions"],(data||[]).map(o=>{const p=pe[o.tourist_id]||{};return '<tr><td><b>'+esc(o.invoice_no)+'</b></td><td>'+esc(p.full_name||"-")+'<br><small>'+esc(p.email||"")+'</small></td><td>$'+m2(o.total_usd)+'<br><small>'+m2(o.total_usd*o.fx_rate)+" "+esc(o.currency)+'</small></td><td>'+pill(o.status)+(o.payment_ref?'<br><small>'+esc(o.payment_ref)+'</small>':"")+'</td><td>'+dt(o.created_at)+'</td><td class="acts">'+(o.status==="awaiting_payment"?'<button class="btn s ok" onclick="ordSt(\''+o.id+'\',\'paid\')">Mark paid</button><button class="btn s r" onclick="ordSt(\''+o.id+'\',\'cancelled\')">Cancel</button>':o.status==="paid"?'<button class="btn s g" onclick="ordSt(\''+o.id+'\',\'refunded\')">Refund</button>':"")+'</td></tr>'}))}],
+  $("vw").innerHTML=(await refundsHtml())+tbl(["Invoice","Guest","Total","Status","Created","Actions"],(data||[]).map(o=>{const p=pe[o.tourist_id]||{};return '<tr><td><b>'+esc(o.invoice_no)+'</b></td><td>'+esc(p.full_name||"-")+'<br><small>'+esc(p.email||"")+'</small></td><td>$'+m2(o.total_usd)+'<br><small>'+m2(o.total_usd*o.fx_rate)+" "+esc(o.currency)+'</small></td><td>'+pill(o.status)+(o.payment_ref?'<br><small>'+esc(o.payment_ref)+'</small>':"")+'</td><td>'+dt(o.created_at)+'</td><td class="acts">'+(o.status==="awaiting_payment"?'<button class="btn s ok" onclick="ordSt(\''+o.id+'\',\'paid\')">Mark paid</button><button class="btn s r" onclick="ordSt(\''+o.id+'\',\'cancelled\')">Cancel</button>':o.status==="paid"?'<button class="btn s g" onclick="ordSt(\''+o.id+'\',\'refunded\')">Refund</button>':"")+'</td></tr>'}))}],
 fn:["Finance","Gross, platform fees and supplier payouts.",async()=>{
   const today=new Date().toISOString().slice(0,10),f=($("ff")||{}).value||today.slice(0,4)+"-01-01",t=($("ft")||{}).value||today;
   const {data,error}=await sb.rpc("admin_report",{p_from:f,p_to:t});if(error)throw error;window.FIN=data||[];

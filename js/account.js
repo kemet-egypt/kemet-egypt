@@ -72,7 +72,7 @@ async function savePickup(e,id){
 
 function refundLine(o){var r=(window.__rr||{})[o.id];if(!r)return "";var st={pending:L2("Refund requested, being processed","تم طلب الاسترداد وجارٍ المعالجة"),processed:L2("Refund processed","تم الاسترداد"),rejected:L2("Refund not approved","لم تتم الموافقة على الاسترداد")}[r.status];return '<p class="hint" style="width:100%;margin:6px 0 0">'+esc(st)+" · "+esc(r.refund_pct)+"% · $"+Number(r.refund_usd).toFixed(2)+"</p>"}
 async function requestRefund(id){
-  if(!confirm(L2("Cancel this paid order? The refund depends on how soon the service starts: 100% at 48h or more, 50% at 24 to 48h, none under 24h (draft policy, see the Refunds page).","إلغاء هذا الطلب المدفوع؟ يعتمد الاسترداد على موعد بدء الخدمة: 100% قبل 48 ساعة أو أكثر، و50% من 24 إلى 48 ساعة، ولا استرداد قبل أقل من 24 ساعة (سياسة مبدئية، راجع صفحة الاسترداد).")))return;
+  if(!confirm(L2("Cancel this paid order? The refund depends on how soon the service starts: 100% at 48h or more, 50% at 24 to 48h, none under 24h (see the Refunds page).","إلغاء هذا الطلب المدفوع؟ يعتمد الاسترداد على موعد بدء الخدمة: 100% قبل 48 ساعة أو أكثر، و50% من 24 إلى 48 ساعة، ولا استرداد قبل أقل من 24 ساعة (راجع صفحة الاسترداد).")))return;
   const {data,error}=await sb.rpc("request_refund",{p_order:id});
   if(error){alert(error.message);return}
   alert(L2("Refund requested: ","تم طلب الاسترداد: ")+data.pct+"% ($"+Number(data.refund_usd).toFixed(2)+")");

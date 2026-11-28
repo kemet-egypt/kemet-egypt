@@ -223,10 +223,10 @@ async function saveInventory(e,id){
   return false;
 }
 
-// ---- payouts (draft rule: payable once a booking is marked done)
+// ---- payouts (rule: payable once a booking is marked done)
 async function loadPayouts(){
-  const host=document.getElementById("pbook");if(!host||!window.sb)return;
-  if(!document.getElementById("ppay")){var h=document.createElement("div");h.innerHTML='<h2 class="mt">'+esc(L3("Earnings and payouts","الأرباح والمدفوعات"))+'</h2><p class="sub">'+esc(L3("DRAFT payout rule: a booking becomes payable after you mark it done. Platform fee is deducted.","قاعدة مبدئية: يصبح الحجز مستحق الدفع بعد تعليمه كمكتمل. تُخصم رسوم المنصة."))+'</p><div id="ppay"></div>';host.parentNode.insertBefore(h,host.nextSibling)}
+  const host=document.getElementById("pbook");if(!host||typeof sb==="undefined"||!sb)return;
+  if(!document.getElementById("ppay")){var h=document.createElement("div");h.innerHTML='<h2 class="mt">'+esc(L3("Earnings and payouts","الأرباح والمدفوعات"))+'</h2><p class="sub">'+esc(L3("Payout rule: a booking becomes payable after you mark it done. Platform fee is deducted.","قاعدة الدفع: يصبح الحجز مستحق الدفع بعد تعليمه كمكتمل. تُخصم رسوم المنصة."))+'</p><div id="ppay"></div>';host.parentNode.insertBefore(h,host.nextSibling)}
   const {data,error}=await sb.rpc("my_partner_payouts");const b=document.getElementById("ppay");
   if(error||!data||!data.length){b.innerHTML='<p class="hint">'+esc(L3("No bookings yet.","لا توجد حجوزات بعد."))+'</p>';return}
   var pay=0,pend=0;data.forEach(function(x){if(x.order_status==="paid"&&x.booking_status==="done")pay+=Number(x.net_usd);else if(x.order_status==="paid"&&(x.booking_status==="confirmed"||x.booking_status==="requested"))pend+=Number(x.net_usd)});
