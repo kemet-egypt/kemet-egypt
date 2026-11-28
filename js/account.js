@@ -1,0 +1,36 @@
+// ---- tourist account: tabs, my bookings, cancel
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]})}
+function showTab(n){
+  ["b","p"].forEach(function(k){
+    document.getElementById("tab-"+k).classList.toggle("hidden",k!==n);
+    document.getElementById("tb-"+k).classList.toggle("on",k===n);
+  });
+}
+function stLabel(s){return t("st_"+s)||s}
+async function loadBookings(){
+  const box=document.getElementById("blist");if(!box||!sb)return;
+  const {data:{user}}=await sb.auth.getUser();if(!user)return;
+  const r1=await sb.from("bookings").select("id,status,starts_at,ends_at,total_usd,created_at,listing_id,listings(title,city,kind)").eq("tourist_id",user.id).order("created_at",{ascending:false});
+  const r2=await sb.from("destination_bookings").select("*").eq("tourist_id",user.id).order("created_at",{ascending:false});
+  const rows=[];
+  (r1.data||[]).forEach(function(b){rows.push({t:"b",id:b.id,title:(b.listings&&b.listings.title)||"",sub:((b.listings&&b.listings.city)||"")+(b.starts_at?" · "+b.starts_at.slice(0,10)+(b.ends_at?" → "+b.ends_at.slice(0,10):""):""),total:b.total_usd,status:b.status,at:b.created_at,link:"listing.html?id="+b.listing_id})});
+  (r2.data||[]).forEach(function(b){rows.push({t:"d",id:b.id,title:b.destination,sub:b.visit_date+" · "+b.slot+" · "+b.guests+" "+t("d_guests"),total:null,status:b.status,at:b.created_at})});
+  rows.sort(function(a,b){return String(b.at).localeCompare(String(a.at))});
+  const up=rows.filter(function(x){return x.status==="requested"||x.status==="confirmed"}).length;
+  document.getElementById("bcount").textContent=rows.length+" · "+up+" "+t("ac_open");
+  if(!rows.length){box.innerHTML='<div class="empty"><p class="hint">'+esc(t("ac_none"))+'</p><a class="btn" href="listings.html">'+esc(t("nav_market"))+'</a> <a class="btn alt" href="destinations.html">'+esc(t("nav_dest"))+'</a></div>';return}
+  box.innerHTML=rows.map(function(x){
+    const can=x.status==="requested"||x.status==="confirmed";
+    return '<article class="bk"><div><b>'+esc(x.title)+'</b><p class="hint">'+esc(x.sub)+'</p>'+(x.total!=null?'<p class="hint">$'+esc(x.total)+'</p>':'')+'</div>'+
+      '<div class="bkr"><span class="pill s-'+esc(x.status)+'">'+esc(stLabel(x.status))+'</span>'+
+      (x.link?'<a class="small" href="'+esc(x.link)+'">'+esc(t("mk_open"))+'</a>':'')+
+      (can?'<button class="btn sm alt" onclick="cancelBooking(\''+x.t+'\',\''+esc(x.id)+'\')">'+esc(t("ac_cancel"))+'</button>':'')+'</div></article>';
+  }).join("");
+}
+async function cancelBooking(kind,id){
+  if(!confirm(t("ac_confirm_cancel")))return;
+  const {error}=await sb.from(kind==="b"?"bookings":"destination_bookings").update({status:"cancelled"}).eq("id",id);
+  if(error){alert(error.message);return}
+  loadBookings();
+}
+document.addEventListener("DOMContentLoaded",function(){setTimeout(loadBookings,120)});

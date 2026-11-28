@@ -1,6 +1,6 @@
 <!doctype html><html lang="en" data-title="My account"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="favicon.svg"><script src="js/supabase.js" defer></script>
-<script src="config.js"></script><script>document.documentElement.classList.add("js")</script><script src="js/i18n.js"></script><script src="js/app.js" defer></script><script src="js/fx.js" defer></script><style id="critical">@font-face{font-family:"Playfair Display";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/playfair-display-latin-700-normal.woff2) format("woff2")}
+<script src="config.js"></script><script>document.documentElement.classList.add("js")</script><script src="js/i18n.js"></script><script src="js/app.js" defer></script><script src="js/account.js" defer></script><script src="js/fx.js" defer></script><style id="critical">@font-face{font-family:"Playfair Display";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/playfair-display-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:"Inter";font-weight:100 900;font-style:normal;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2) format("woff2")}
 @font-face{font-family:"Cairo";font-weight:200 1000;font-style:normal;font-display:swap;src:url(fonts/cairo-arabic-wght-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
 :root{--ink:#10192b;--ink2:#1c2a44;--sand:#f7f1e5;--cream:#fffaf0;--gold:#c9a24b;--gold2:#e8c773;--nile:#126f8c;--muted:#5d6676;--r:20px;--serif:"Playfair Display",Georgia,"Times New Roman",serif;--sans:"Inter","Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;--ease:cubic-bezier(.2,.7,.2,1)}
@@ -243,9 +243,25 @@ select.lang{width:auto;flex:0 0 auto}
 .phone select{flex:0 0 118px;padding:13px 10px;border:1px solid rgba(16,25,43,.18);border-radius:12px;background:#fff;font:inherit;color:inherit}
 .phone input{flex:1;min-width:0}
 @media(max-width:420px){.phone select{flex:0 0 104px}}
+
+/* account dashboard */
+.acct{padding:112px 24px 70px;min-height:70vh}
+.acct h1{font-family:var(--serif);font-size:2rem}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 20px}
+.tabs button,.tabs .tb{padding:10px 18px;border-radius:999px;border:1px solid rgba(16,25,43,.2);background:transparent;font:inherit;cursor:pointer;color:inherit;text-decoration:none}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.bk{display:flex;justify-content:space-between;gap:14px;align-items:center;background:var(--cream);border:1px solid rgba(16,25,43,.08);border-radius:16px;padding:16px 18px;margin-bottom:12px}
+.bkr{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.pill{padding:4px 12px;border-radius:999px;font-size:.78rem;background:#e8e2d2}
+.pill.s-confirmed,.pill.s-done{background:#d4ecd9}
+.pill.s-cancelled,.pill.s-declined{background:#f1d4d4}
+@media(max-width:560px){.bk{flex-direction:column;align-items:flex-start}.bkr{align-items:flex-start;flex-direction:row;flex-wrap:wrap}}
+.acct .btn.alt,.bk .btn.alt{background:transparent;color:var(--ink);border:1.5px solid rgba(16,25,43,.35);backdrop-filter:none}
 </style></head><body><header id="hd"><div class="wrap nav"><a class="logo" href="index.html"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M16 3 30 28H2Z" stroke="#e8c773" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 3 22 28" stroke="#e8c773" stroke-width="1.6"/></svg><span class="brand"></span></a>
 <nav class="links"><a class="hide-m" href="index.html#how" data-i="nav_how"></a><a class="hide-m" href="index.html#services" data-i="nav_services"></a><a class="hide-m" href="destinations.html" data-i="nav_dest"></a><a class="hide-m" href="partners.html" data-i="nav_partners"></a>
-<a class="hide-m" href="listings.html" data-i="nav_market"></a><select id="lang" class="lang"></select><a href="login.html" data-i="nav_login"></a><a class="btn sm" href="signup.html" data-i="nav_signup"></a></nav></div></header><div class="form-page"><div class="form" id="acc"><h1 data-i="a_title"></h1><p class="sub" id="em"></p><div id="pstat" class="msg ok hidden" style="display:block"></div>
-<img id="av" class="avatar" alt=""><form id="profile" onsubmit="saveProfile(event)"><label data-i="f_name"></label><input name="full_name" type="text" required ><label data-i="f_phone"></label><input name="phone" type="tel" required ><div class="row"><div><label data-i="f_nat"></label><input name="nationality" type="text"  ></div><div><label data-i="f_passport"></label><input name="passport" type="text"  ></div></div><label data-i="f_photo"></label><input name="photo" type="file"  accept="image/*">
-<button class="btn" data-i="a_save"></button></form><button class="btn alt" onclick="logout()" data-i="a_logout"></button><div id="msg" class="msg"></div></div></div>
+<a class="hide-m" href="listings.html" data-i="nav_market"></a><select id="lang" class="lang"></select><a href="login.html" data-i="nav_login"></a><a class="btn sm" href="signup.html" data-i="nav_signup"></a></nav></div></header><main class="wrap acct"><h1 data-i="a_title"></h1><p class="sub" id="em"></p><div id="pstat" class="msg ok hidden" style="display:block"></div>
+<nav class="tabs"><button id="tb-b" class="on" onclick="showTab('b')" data-i="ac_bookings"></button><button id="tb-p" onclick="showTab('p')" data-i="ac_profile"></button><a class="tb" href="listings.html" data-i="nav_market"></a><a class="tb" href="destinations.html" data-i="nav_dest"></a></nav>
+<section id="tab-b"><p class="hint" id="bcount"></p><div id="blist"></div></section>
+<section id="tab-p" class="hidden"><div class="form" id="acc" style="margin:0"><img id="av" class="avatar" alt=""><form id="profile" onsubmit="saveProfile(event)"><label data-i="f_name"></label><input name="full_name" type="text" required><label data-i="f_phone"></label><input name="phone" type="tel" required><div class="row"><div><label data-i="f_nat"></label><input name="nationality" type="text"></div><div><label data-i="f_passport"></label><input name="passport" type="text"></div></div><label data-i="f_photo"></label><input name="photo" type="file" accept="image/*"><button class="btn" data-i="a_save"></button></form></div></section>
+<button class="btn alt" onclick="logout()" data-i="a_logout"></button><div id="msg" class="msg"></div></main>
 <script>document.addEventListener("DOMContentLoaded",()=>setTimeout(loadAccount,50))</script><footer class="f"><div class="wrap"><div class="logo"><span class="brand"></span></div><div data-i="foot"></div><div><a href="partners.html" data-i="nav_partners"></a> &nbsp;&middot;&nbsp; <a href="credits.html" data-i="cr_link"></a></div></div></footer></body></html>

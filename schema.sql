@@ -428,3 +428,44 @@ create or replace view public.listing_availability as
   select listing_id, starts_at, ends_at from public.bookings
   where status in ('confirmed','done') and listing_id is not null;
 grant select on public.listing_availability to anon, authenticated;
+
+-- ============ TOURIST ACCOUNT: manage own bookings ============
+-- A tourist may cancel their own booking while it is still open. Nothing else about it can change.
+create or replace function public.guard_booking_update() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if public.is_admin() then return new; end if;
+  if auth.uid() = old.tourist_id then
+    if new.status <> 'cancelled' or old.status not in ('requested','confirmed') then
+      raise exception 'You can only cancel an open booking';
+    end if;
+    new.tourist_id := old.tourist_id; new.listing_id := old.listing_id;
+    new.starts_at := old.starts_at; new.ends_at := old.ends_at;
+    new.total_usd := old.total_usd; new.platform_fee_usd := old.platform_fee_usd;
+    new.payment_ref := old.payment_ref;
+    return new;
+  end if;
+  return new;
+end $$;
+drop trigger if exists bookings_guard on public.bookings;
+create trigger bookings_guard before update on public.bookings for each row execute function public.guard_booking_update();
+drop policy if exists "tourist cancel booking" on public.bookings;
+create policy "tourist cancel booking" on public.bookings for update using (auth.uid() = tourist_id) with check (auth.uid() = tourist_id);
+
+create or replace function public.guard_destbooking_update() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if public.is_admin() then return new; end if;
+  if auth.uid() = old.tourist_id then
+    if new.status <> 'cancelled' or old.status not in ('requested','confirmed') then
+      raise exception 'You can only cancel an open booking';
+    end if;
+    new.destination := old.destination; new.visit_date := old.visit_date;
+    new.slot := old.slot; new.guests := old.guests; new.tourist_id := old.tourist_id;
+  end if;
+  return new;
+end $$;
+drop trigger if exists destbookings_guard on public.destination_bookings;
+create trigger destbookings_guard before update on public.destination_bookings for each row execute function public.guard_destbooking_update();
+drop policy if exists "tourist cancel dest booking" on public.destination_bookings;
+create policy "tourist cancel dest booking" on public.destination_bookings for update using (auth.uid() = tourist_id) with check (auth.uid() = tourist_id);

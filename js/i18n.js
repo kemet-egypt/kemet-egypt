@@ -170,6 +170,8 @@ Object.assign(I18N.ar,{
 });
 Object.assign(I18N.en,{f_first:"First name",f_last:"Last name",f_pass2:"Confirm password",f_err_match:"The two passwords do not match.",f_submit:"Create account"});
 Object.assign(I18N.ar,{f_first:"الاسم الأول",f_last:"اسم العائلة",f_pass2:"تأكيد كلمة المرور",f_err_match:"كلمتا المرور غير متطابقتين.",f_submit:"إنشاء الحساب"});
+Object.assign(I18N.en,{ac_bookings:"My bookings",ac_profile:"Profile",ac_open:"open",ac_none:"No bookings yet. Browse services or destinations to make your first one.",ac_cancel:"Cancel",ac_confirm_cancel:"Cancel this booking?",st_requested:"Requested",st_confirmed:"Confirmed",st_declined:"Declined",st_done:"Completed",st_cancelled:"Cancelled"});
+Object.assign(I18N.ar,{ac_bookings:"حجوزاتي",ac_profile:"الملف الشخصي",ac_open:"مفتوح",ac_none:"لا توجد حجوزات بعد. تصفح الخدمات أو الوجهات لإجراء أول حجز.",ac_cancel:"إلغاء",ac_confirm_cancel:"إلغاء هذا الحجز؟",st_requested:"قيد الانتظار",st_confirmed:"مؤكد",st_declined:"مرفوض",st_done:"مكتمل",st_cancelled:"ملغي"});
 let LANG=localStorage.getItem("lang")||((navigator.language||"en").startsWith("ar")?"ar":"en");
 function t(k){return (I18N[LANG]&&I18N[LANG][k])||I18N.en[k]||k}
 function applyI18n(){
