@@ -22,7 +22,7 @@ function dCard(l){
 }
 function showView(n){
   ["home","bookings","orders","alerts","profile"].forEach(function(k){var e=document.getElementById("v-"+k);if(e)e.classList.toggle("hidden",k!==n)});
-  window.scrollTo(0,0);
+  window.scrollTo(0,0);if(n==="profile"&&typeof loadAccount==="function")loadAccount();
 }
 function routeView(){
   var h=(location.hash||"#home").slice(1);
