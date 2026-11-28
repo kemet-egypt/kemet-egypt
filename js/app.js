@@ -17,6 +17,7 @@ async function touristSignup(e){
     sessionStorage.setItem("pending_email",email);
     const file=f.photo.files[0];
     if(file&&data.session){const p=await upload("avatars",data.user.id+"/avatar",file);await sb.from("profiles").update({avatar_path:p}).eq("id",data.user.id)}
+    if(data.session){location.href="account.html";return}
     $("step1").classList.add("hidden");$("step2").classList.remove("hidden");
   }catch(err){msg("err",err.message||t("e_gen"))}
 }
