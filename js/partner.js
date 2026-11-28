@@ -49,7 +49,7 @@ async function pdInit(){
   const status=P?P.status:"draft";
   $("stitle").textContent=t("pd_status")+": "+t("ad_st_"+status);
   $("stext").textContent=t("pd_status_"+status);
-  $("snote").textContent=P&&P.review_note?P.review_note:"";
+  $("snote").textContent=P&&P.review_note?P.review_note:"";renderBadge();
   vt.classList.toggle("hidden",!(status==="draft"||status==="rejected"));
   pub.classList.toggle("hidden",status!=="approved");
   if(status==="approved"){await renderListings();renderPartnerBookings();if(window.kcLoadNotifs)kcLoadNotifs("pnotif")}
@@ -59,6 +59,15 @@ async function pdInit(){
       vf.description.value=P.description||"";const D=P.details||{};vf.g_langs.value=D.languages||"";vf.g_areas.value=D.areas||"";vf.g_years.value=D.years||"";vf.g_lic.value=D.license_no||"";$("gfields").classList.toggle("hidden",P.category!=="guide");vf.services.value=Array.isArray(P.services)?P.services.join("\n"):""}
   }
 }
+function catChg(v){$("gfields").classList.toggle("hidden",v!=="guide");$("dfields").classList.toggle("hidden",v!=="driver")}
+function pubUrl(path){return path?C_URL()+"/storage/v1/object/public/listing-photos/"+path:""}
+function C_URL(){return (window.APP_CONFIG||{}).SUPABASE_URL}
+function renderBadge(){
+  var c=$("statuscard");if(!c||!P)return;var old=$("pbadge");if(old)old.remove();
+  var d=document.createElement("div");d.id="pbadge";d.style.cssText="display:flex;align-items:center;gap:14px;margin-bottom:14px";
+  var ok=P.status==="approved";
+  d.innerHTML=(P.photo_path?'<img class="avatar" style="margin:0" alt="" src="'+esc(pubUrl(P.photo_path))+'">':'')+'<div><b>'+esc(P.business_name||"")+'</b><br>'+(ok?'<span style="display:inline-flex;align-items:center;gap:6px;background:#e3f6ec;color:#146c43;border-radius:99px;padding:3px 12px;font-weight:600;font-size:.85rem">&#10003; '+esc(t("verified"))+'</span>':'<span style="color:#8a6d1a;font-size:.85rem">'+esc(T2("Verification pending","التوثيق قيد المراجعة"))+'</span>')+'</div>';
+  c.insertBefore(d,c.firstChild)}
 function parseLines(txt){
   return String(txt||"").split("\n").map(s=>s.trim()).filter(Boolean);
 }
@@ -75,18 +84,23 @@ async function submitVerification(e){
   try{
     pmsg("ok",t("pd_uploading"));
     const docs={};
-    for(const name of ["id_front","id_back","license","ownership","photos"]){
+    for(const name of ["photo","id_front","id_back","license_front","license_back","ownership","photos"]){
       const inp=f.elements[name];
       if(!inp||!inp.files||!inp.files.length)continue;
       const paths=[];
       for(const file of inp.files)paths.push(await uploadTo("verification-docs",file,name));
       docs[name]=paths;
     }
-    const upd={
+    const need=["photo","id_front","id_back"].concat(f.category.value==="driver"?["license_front","license_back"]:[]);
+    const have=Object.assign({},(P&&P.documents)||{},docs);
+    for(const k of need){if(!(have[k]&&have[k].length)){pmsg("err",T2("Missing required document: ","مستند مطلوب ناقص: ")+k);return}}
+    let photoPath=P&&P.photo_path||null;
+    if(f.photo.files&&f.photo.files.length)photoPath=await uploadTo("listing-photos",f.photo.files[0],"profile");
+    const upd={photo_path:photoPath,
       category:f.category.value,business_name:f.business_name.value,city:f.city.value,
       description:f.description.value,services:parseLines(f.services.value),
       documents:Object.assign({},(P&&P.documents)||{},docs),
-      details:Object.assign({},(P&&P.details)||{},f.category.value==="guide"?{languages:f.g_langs.value.trim(),areas:f.g_areas.value.trim(),years:f.g_years.value,license_no:f.g_lic.value.trim()}:{}),
+      details:Object.assign({},(P&&P.details)||{},f.category.value==="driver"?{driving_years:f.driving_years.value}:{},f.category.value==="guide"?{languages:f.g_langs.value.trim(),areas:f.g_areas.value.trim(),years:f.g_years.value,license_no:f.g_lic.value.trim()}:{}),
       status:"under_review",submitted_at:new Date().toISOString()
     };
     const {error}=await sb.from("partners").update(upd).eq("user_id",UID);
@@ -98,13 +112,17 @@ async function submitVerification(e){
 async function addListing(e){
   e.preventDefault();const f=e.target;
   try{
-    const photos=[];
+    const photos=[],extra={};
+    if(f.kind.value==="car"){
+      for(const k of ["p_front","p_back","p_inside"]){const fl=f.elements[k].files[0];if(!fl){pmsg("err",T2("Add the front, back and inside car photos","أضف صور السيارة: أمامية وخلفية وداخلية"));return}photos.push(await uploadTo("listing-photos",fl,"car"))}
+      if(f.car_year.value)extra["Year"]=f.car_year.value;if(f.car_seats.value)extra["Seats"]=f.car_seats.value;extra["Air conditioning"]=f.car_ac.checked?"Yes":"No";
+      if(f.car_extras.value.trim())extra["Extras"]=f.car_extras.value.trim();if(f.car_exp.value)extra["Driver experience"]=f.car_exp.value+" years"}
     const inp=f.elements.photos;
     if(inp&&inp.files&&inp.files.length)for(const file of inp.files)photos.push(await uploadTo("listing-photos",file,"listing"));
     const {error}=await sb.from("listings").insert({
       partner_id:P.id,kind:f.kind.value,title:f.title.value,description:f.description.value,
       city:f.city.value,price_usd:f.price_usd.value?+f.price_usd.value:null,price_unit:f.price_unit.value,
-      attributes:parseAttrs(f.attributes.value),photos:photos,active:true
+      attributes:Object.assign(parseAttrs(f.attributes.value),extra),photos:photos,active:true
     });
     if(error)throw error;
     pmsg("ok",t("pd_added"));f.reset();await renderListings();

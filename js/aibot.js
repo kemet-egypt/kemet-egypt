@@ -25,7 +25,7 @@
   function fmt(s){s=esc(s).replace(/per_night/g,L()==="ar"?"لليلة":"per night").replace(/per_day/g,L()==="ar"?"لليوم":"per day").replace(/per_booking/g,L()==="ar"?"للحجز":"per booking").replace(/per_person/g,L()==="ar"?"للشخص":"per person");s=s.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
     s=s.replace(/&lt;a href=&quot;(listing\.html\?id=[0-9a-f-]{36})&quot;&gt;(.*?)&lt;\/a&gt;/g,"[$2]($1)");
     s=s.replace(/\[([^\]]*)\]\(((?:listing\.html\?id=)[0-9a-f-]+)\)/g,'<a href="$2">$1</a>');
-    s=s.replace(/\[?(listing\.html\?id=[0-9a-f-]{36})\]?/g,function(a,u){return '<a href="'+u+'">'+(L()==="ar"?"عرض الخدمة":"View listing")+'</a>'});return s}
+    s=s.replace(/\[?(?<![="])(listing\.html\?id=[0-9a-f-]{36})\]?/g,function(a,u){return '<a href="'+u+'">'+(L()==="ar"?"عرض الخدمة":"View listing")+'</a>'});return s}
   function add(c,h){var d=document.createElement("div");d.className=c;d.innerHTML=h;m.appendChild(d);m.scrollTop=m.scrollHeight;return d}
   function open(){lab();p.classList.add("on");if(!m.children.length)add("b",esc(tx("hi")));setTimeout(function(){inp.focus()},50)}
   // draggable bubble: pointer events (touch + mouse), position remembered, kept inside the screen

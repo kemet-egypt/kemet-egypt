@@ -16,7 +16,7 @@ async function init(){
   const {data,error}=await sb.from("listings").select("*").eq("id",id).eq("active",true).maybeSingle();
   if(error||!data){setMsg("err",t("l_missing"));return}
   CUR=data;
-  const {data:pp}=await sb.from("public_partners").select("id,business_name,city").eq("id",CUR.partner_id).maybeSingle();
+  const {data:pp}=await sb.from("public_partners").select("id,business_name,city,photo_path,verified").eq("id",CUR.partner_id).maybeSingle();
   PARTNER=pp||null;
   const {data:rv}=await sb.from("reviews").select("rating,body,created_at").eq("listing_id",CUR.id).order("created_at",{ascending:false}).limit(20);
   let mine=null;
@@ -37,7 +37,7 @@ function render(reviews,logged){
   const avg=CUR.rating_count?stars(CUR.rating_avg)+' <small>('+CUR.rating_count+')</small>':'<small>'+esc(t("l_norating"))+'</small>';
   d.innerHTML='<p class="crumb"><a href="listings.html">'+esc(t("nav_market"))+'</a> / '+esc(kindName(CUR.kind))+'</p>'+
    '<h1>'+esc(CUR.title)+'</h1>'+
-   '<p class="hint">'+esc(kindName(CUR.kind))+(PARTNER&&PARTNER.business_name?' · '+esc(PARTNER.business_name):'')+(CUR.city?' · '+esc(CUR.city):'')+'</p>'+
+   (PARTNER&&PARTNER.photo_path?'<div style="display:flex;align-items:center;gap:12px;margin:6px 0"><img alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover" src="'+esc(APP_CONFIG.SUPABASE_URL+'/storage/v1/object/public/listing-photos/'+PARTNER.photo_path)+'"><b>'+esc(PARTNER.business_name||'')+'</b></div>':'')+'<p class="hint">'+esc(kindName(CUR.kind))+(PARTNER&&PARTNER.business_name?' · '+esc(PARTNER.business_name):'')+(PARTNER&&PARTNER.verified?' <span style="background:#e3f6ec;color:#146c43;border-radius:99px;padding:2px 10px;font-weight:600;font-size:.8rem;white-space:nowrap">&#10003; '+esc(t("verified"))+'</span>':'')+(CUR.city?' · '+esc(CUR.city):'')+'</p>'+
    '<p class="lrate">'+avg+'</p>'+
    (photos?'<div class="shots big">'+photos+'</div>':'')+
    '<div class="lcols"><div>'+

@@ -407,7 +407,7 @@ body.has-shell main select{max-width:320px}.ap-top select{max-width:none}
     <h2 data-i="pd_verify_h"></h2><p class="sub" data-i="pd_verify_p"></p>
     <form id="vform" onsubmit="submitVerification(event)">
       <label data-i="pd_btype"></label>
-      <select name="category" required onchange="document.getElementById('gfields').classList.toggle('hidden',this.value!=='guide')">
+      <select name="category" required onchange="catChg(this.value)">
         <option value="" data-i="pd_choose"></option>
         <option value="restaurant" data-i="c_restaurant"></option>
         <option value="guide" data-i="c_guide"></option>
@@ -427,7 +427,12 @@ body.has-shell main select{max-width:320px}.ap-top select{max-width:none}
       </div>
       <label data-i="pf_id_f"></label><input name="id_front" type="file" accept="image/*,application/pdf" required>
       <label data-i="pf_id_b"></label><input name="id_back" type="file" accept="image/*,application/pdf" required>
-      <label data-i="pd_licence"></label><input name="license" type="file" accept="image/*,application/pdf">
+      <label data-i="v_photo"></label><input name="photo" type="file" accept="image/*" required>
+      <div id="dfields" class="hidden">
+      <label data-i="v_licf"></label><input name="license_front" type="file" accept="image/*,application/pdf">
+      <label data-i="v_licb"></label><input name="license_back" type="file" accept="image/*,application/pdf">
+      <label data-i="v_dy"></label><input name="driving_years" type="number" min="0" max="60">
+      </div>
       <label data-i="pd_proof"></label><input name="ownership" type="file" accept="image/*,application/pdf">
       <label data-i="pd_photos"></label><input name="photos" type="file" accept="image/*" multiple>
       <button class="btn" data-i="pd_submit"></button>
@@ -438,7 +443,7 @@ body.has-shell main select{max-width:320px}.ap-top select{max-width:none}
     <h2 data-i="pd_pub_h"></h2><p class="sub" data-i="pd_pub_p"></p>
     <form id="lform" onsubmit="addListing(event)">
       <label data-i="pd_kind"></label>
-      <select name="kind" required>
+      <select name="kind" required onchange="document.getElementById('carf').classList.toggle('hidden',this.value!=='car')">
         <option value="restaurant" data-i="c_restaurant"></option>
         <option value="guide_service" data-i="c_guide"></option>
         <option value="activity" data-i="c_activity"></option>
@@ -452,6 +457,15 @@ body.has-shell main select{max-width:320px}.ap-top select{max-width:none}
       <div><label data-i="pd_price"></label><input name="price_usd" type="number" min="0" step="0.01"></div></div>
       <label data-i="pd_unit"></label>
       <select name="price_unit"><option value="per_booking" data-i="pd_u_booking"></option><option value="per_night" data-i="pd_u_night"></option><option value="per_hour" data-i="pd_u_hour"></option><option value="per_trip" data-i="pd_u_trip"></option></select>
+      <div id="carf" class="hidden">
+      <div class="row"><div><label data-i="c_year"></label><input name="car_year" type="number" min="1990" max="2030"></div><div><label data-i="c_seats"></label><input name="car_seats" type="number" min="1" max="60"></div></div>
+      <label class="chk"><input name="car_ac" type="checkbox" style="width:auto"> <span data-i="c_ac"></span></label>
+      <label data-i="c_extras"></label><input name="car_extras" type="text" maxlength="200" placeholder="WiFi, child seat, water">
+      <label data-i="c_exp"></label><input name="car_exp" type="number" min="0" max="60">
+      <label data-i="c_front"></label><input name="p_front" type="file" accept="image/*">
+      <label data-i="c_back"></label><input name="p_back" type="file" accept="image/*">
+      <label data-i="c_inside"></label><input name="p_inside" type="file" accept="image/*">
+      </div>
       <label data-i="pd_attrs"></label><textarea name="attributes" rows="3" data-ph="pd_attrs_ph"></textarea>
       <label data-i="pd_lphotos"></label><input name="photos" type="file" accept="image/*" multiple>
       <button class="btn" data-i="pd_add"></button>
