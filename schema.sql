@@ -177,3 +177,89 @@ drop policy if exists "docs own read" on storage.objects;
 create policy "docs own read" on storage.objects
   for select
   using (bucket_id = 'verification-docs' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- ============ ADMIN DASHBOARD ============
+-- Adds an admin role check and the policies the admin page needs.
+-- After running this file, mark the owner account as admin (see the note at the end).
+
+alter table public.profiles add column if not exists email text;
+
+-- keep profiles.email in sync with the signup email
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.profiles(id, email, full_name, phone, nationality, passport, role)
+  values(
+    new.id,
+    new.email,
+    new.raw_user_meta_data->>'full_name',
+    new.raw_user_meta_data->>'phone',
+    new.raw_user_meta_data->>'nationality',
+    new.raw_user_meta_data->>'passport',
+    coalesce(new.raw_user_meta_data->>'role', 'tourist')
+  );
+  return new;
+end $$;
+
+-- backfill emails for accounts created before this column existed
+update public.profiles p set email = u.email
+from auth.users u
+where p.id = u.id and (p.email is null or p.email = '');
+
+-- admin check used by the policies below
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists(select 1 from public.profiles where id = auth.uid() and role = 'admin');
+$$;
+
+-- profiles: admins read every profile (customer names and contact details)
+drop policy if exists "admin read profiles" on public.profiles;
+create policy "admin read profiles" on public.profiles
+  for select using (public.is_admin());
+
+-- partners: admins read every application and change its status
+drop policy if exists "admin read partners" on public.partners;
+create policy "admin read partners" on public.partners
+  for select using (public.is_admin());
+drop policy if exists "admin update partners" on public.partners;
+create policy "admin update partners" on public.partners
+  for update using (public.is_admin()) with check (public.is_admin());
+
+-- destination bookings: admins read every booking and confirm or decline it
+drop policy if exists "admin read dest bookings" on public.destination_bookings;
+create policy "admin read dest bookings" on public.destination_bookings
+  for select using (public.is_admin());
+drop policy if exists "admin update dest bookings" on public.destination_bookings;
+create policy "admin update dest bookings" on public.destination_bookings
+  for update using (public.is_admin()) with check (public.is_admin());
+
+-- service bookings: admins read every booking and change its status
+drop policy if exists "admin read bookings" on public.bookings;
+create policy "admin read bookings" on public.bookings
+  for select using (public.is_admin());
+drop policy if exists "admin update bookings" on public.bookings;
+create policy "admin update bookings" on public.bookings
+  for update using (public.is_admin()) with check (public.is_admin());
+
+-- listings: admins read every listing
+drop policy if exists "admin read listings" on public.listings;
+create policy "admin read listings" on public.listings
+  for select using (public.is_admin());
+
+-- verification documents: admins can open the files partners uploaded
+drop policy if exists "docs admin read" on storage.objects;
+create policy "docs admin read" on storage.objects
+  for select
+  using (bucket_id = 'verification-docs' and public.is_admin());
+
+-- TO MAKE YOURSELF THE ADMIN, run this once with your own login email:
+--   update public.profiles set role = 'admin' where email = 'you@example.com';
