@@ -290,3 +290,7 @@ select.lang{width:auto;flex:0 0 auto}
 
 .lcols>*{min-width:0}
 .lbook .btn.alt{background:transparent;color:var(--ink);border:1px solid rgba(16,25,43,.3);box-shadow:none}
+.tabs .btn.alt,header .btn.alt[onclick^="logout"]{color:var(--ink);border:1px solid rgba(16,25,43,.3);background:transparent;box-shadow:none}
+.tabs .btn.alt:hover{background:rgba(16,25,43,.06)}
+.lbook .row>*{min-width:0}.lbook input[type=date]{min-width:0;max-width:100%}
+#listings,#owrap,#rwrap,#pbook,.twrap{overflow-x:auto}
