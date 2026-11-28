@@ -41,7 +41,7 @@ h2{font-size:16px;margin:26px 0 10px}
 @media(max-width:860px){#app{flex-direction:column}aside{width:auto;height:auto;position:static;flex-direction:row;align-items:center;padding:8px;overflow:auto;border-inline-end:0;border-bottom:1px solid #1c2740}aside .br{padding:4px 8px}aside nav{flex-direction:row;overflow:auto;flex:1}aside nav button{white-space:nowrap}aside .me{display:none}main{padding:18px 14px 50px}}
 
 .nb{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-inline-start:auto;border-radius:9px;background:#e5484d;color:#fff;font-size:11px;font-weight:700}
-.spback{display:none}.spw{display:grid;grid-template-columns:320px 1fr;gap:14px;align-items:start}
+.pill{white-space:nowrap;flex:none}.acts{align-items:center}.spback{display:none}.spw{display:grid;grid-template-columns:320px 1fr;gap:14px;align-items:start}
 .spside{background:#111826;border:1px solid #243049;border-radius:12px;padding:10px;max-height:calc(100vh - 150px);overflow:auto}
 .spr{display:flex;flex-direction:column;gap:4px;width:100%;text-align:start;background:#0f1624;border:1px solid #1d2840;border-radius:10px;padding:10px;margin-top:8px;color:#e6ebf5;cursor:pointer;font:inherit}
 .spr:hover,.spr.on{background:#1b2a4a;border-color:#3b82f6}.spr .spt{display:flex;align-items:center;gap:8px}.spr .spt b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -128,7 +128,7 @@ let SPMSGS=[];
 function spRender(){
   const l=$("spm");if(!l)return;const end=l.scrollHeight-l.scrollTop-l.clientHeight<60;
   l.innerHTML=SPMSGS.map(m=>{
-    const time=esc(m.created_at.slice(5,16).replace("T"," "));
+    const time=esc(new Date(m.created_at).toLocaleString([],{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}));
     if(m.system)return '<div class="sysm">'+esc(m.body)+'</div>';
     const att=m.attach_path?'<a href="#" class="att" data-p="'+esc(m.attach_path)+'" data-img="'+(/^image\//.test(m.attach_type||"")?1:0)+'">📎 '+esc(m.attach_name||"file")+'</a>':"";
     if(m.internal)return '<div class="bub note"><i>Internal note, only admins see this</i><span dir="auto">'+esc(m.body)+'</span>'+att+'<small>'+time+'</small></div>';

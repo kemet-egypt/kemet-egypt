@@ -9,6 +9,7 @@ function kcOverlay(html,cls){
   document.body.appendChild(o);return o;
 }
 var KC_CH=null,KC_LANGS={ar:"العربية",en:"English",fr:"Français",de:"Deutsch",es:"Español",it:"Italiano",ru:"Русский",zh:"中文",ja:"日本語",ko:"한국어",tr:"Türkçe",pt:"Português",nl:"Nederlands",pl:"Polski",hi:"हिन्दी",uk:"Українська",sv:"Svenska",el:"Ελληνικά",he:"עברית",fa:"فارسی",id:"Indonesia",cs:"Čeština",ro:"Română"};
+function kcTime(i){var d=new Date(i);return isNaN(d)?String(i).slice(11,16):d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",hour12:false})}
 function kcLang(){var l=localStorage.getItem("chat_lang")||(typeof LANG!=="undefined"?LANG:"en");l=String(l).toLowerCase().split("-")[0];return KC_LANGS[l]?l:"en"}
 function kcStop(){if(KC_CH&&typeof sb!=="undefined"&&sb){try{sb.removeChannel(KC_CH)}catch(e){}}KC_CH=null}
 async function kcOpenChat(bookingId,title){
@@ -43,7 +44,7 @@ async function kcThread(cfg){
     const atEnd=l.scrollHeight-l.scrollTop-l.clientHeight<60;
     var pending=0;
     l.innerHTML=data.map(function(m){
-      const mine=cfg.mine(m,user),tt=tr[m.id],time=kcEsc(m.created_at.slice(11,16));
+      const mine=cfg.mine(m,user),tt=tr[m.id],time=kcEsc(kcTime(m.created_at));
       const att=m.attach_path?'<a href="#" class="kc-att" data-p="'+kcEsc(m.attach_path)+'" data-img="'+(/^image\//.test(m.attach_type||"")?1:0)+'">📎 '+kcEsc(m.attach_name||"file")+'</a>':'';
       if(m.system)return '<div class="kc-sys">'+kcEsc(m.body)+'</div>';
       if(mine)return '<div class="kc-m me">'+(m.body?'<span dir="auto">'+kcEsc(m.body)+'</span>':'')+att+'<small>'+time+(m.read_at?' ✓✓':' ✓')+'</small></div>';
@@ -85,7 +86,7 @@ async function kcThread(cfg){
       var nm=f.name.replace(/[^A-Za-z0-9._-]/g,"_").slice(-60),path=cfg.owner+"/"+cfg.val+"-"+Date.now()+"-"+nm;
       const up=await sb.storage.from("support-files").upload(path,f,{contentType:f.type});
       if(up.error){alert(up.error.message);return}
-      att={path:path,name:f.name,type:f.type};fi.value="";document.getElementById("kc-clipn")&&(document.getElementById("kc-clipn").textContent="");
+      att={path:path,name:f.name,type:f.type};fi.value="";document.getElementById("kc-in").placeholder=cfg.ph;
     }
     i.value="";
     const {error}=await cfg.send(user,v,att);
