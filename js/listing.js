@@ -46,11 +46,11 @@ function render(reviews,logged){
      (attrs?'<ul class="attrs">'+attrs+'</ul>':'')+
      (CUR.lat!=null&&CUR.lng!=null?'<div id="map" class="map"></div>':'<p class="hint">'+esc(t("l_nomap"))+'</p>')+
    '</div><aside class="lbook">'+
-     '<form id="bf" onsubmit="requestBooking(event)">'+
+     '<form id="bf" onsubmit="requestBooking(event,true)">'+
        '<div class="row"><div><label>'+esc(t("mk_from"))+'</label><input name="from" type="date" required></div>'+
        '<div><label>'+esc(t("mk_to"))+'</label><input name="to" type="date"></div></div>'+
        '<label>'+esc(t("d_guests"))+'</label><input name="guests" type="number" min="1" value="1">'+
-       '<button class="btn">'+esc(t("mk_request"))+'</button>'+
+       '<button class="btn">'+esc(t("tr_book_now"))+'</button><button type="button" class="btn alt" onclick="requestBooking(null,false)">'+esc(t("tr_add"))+'</button>'+
      '</form><div id="bmsg" class="msg"></div>'+
    '</aside></div>'+
    '<section class="lrev"><h2>'+esc(t("l_reviews"))+'</h2>'+
@@ -70,19 +70,16 @@ function LeafletMap(lat,lng,title){
   L.marker([lat,lng]).addTo(m).bindPopup(String(title));
   return m;
 }
-async function requestBooking(e){
-  e.preventDefault();if(!guard())return;
+async function requestBooking(e,go){
+  if(e&&e.preventDefault)e.preventDefault();if(!guard())return;
   const {data:{user}}=await sb.auth.getUser();
   if(!user){location.href="login.html?next="+encodeURIComponent(location.pathname+location.search);return}
-  const f=e.target,bm=document.getElementById("bmsg");
-  const days=(f.to.value&&f.from.value)?Math.max(1,Math.round((new Date(f.to.value)-new Date(f.from.value))/86400000)):1;
-  const total=CUR.price_usd==null?null:+(CUR.price_usd*(CUR.price_unit==="per_night"?days:1)).toFixed(2);
-  const {error}=await sb.from("bookings").insert({
-    tourist_id:user.id,listing_id:CUR.id,starts_at:f.from.value||null,ends_at:f.to.value||null,
-    total_usd:total,platform_fee_usd:total==null?null:+(total*0.1).toFixed(2),status:"requested"
-  });
-  if(error){bm.className="msg err";bm.textContent=error.message;return}
-  bm.className="msg ok";bm.textContent=t("mk_sent");
+  const f=document.getElementById("bf"),bm=document.getElementById("bmsg");
+  if(!f.from.value){bm.className="msg err";bm.textContent=t("tr_pick_date");return}
+  const nights=(f.to.value&&f.from.value)?Math.max(1,Math.round((new Date(f.to.value)-new Date(f.from.value))/86400000)):1;
+  try{await addToTrip(CUR.id,f.from.value,nights,+f.guests.value||1)}catch(err){bm.className="msg err";bm.textContent=err.message;return}
+  if(go){location.href="trip.html";return}
+  bm.className="msg ok";bm.innerHTML=esc(t("tr_added"))+' <a href="trip.html">'+esc(t("tr_view"))+'</a>';
 }
 async function postReview(e,bookingId){
   e.preventDefault();if(!guard())return;

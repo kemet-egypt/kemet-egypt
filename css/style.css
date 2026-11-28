@@ -255,3 +255,15 @@ select.lang{width:auto;flex:0 0 auto}
 .pill.s-cancelled,.pill.s-declined{background:#f1d4d4}
 @media(max-width:560px){.bk{flex-direction:column;align-items:flex-start}.bkr{align-items:flex-start;flex-direction:row;flex-wrap:wrap}}
 .acct .btn.alt,.bk .btn.alt{background:transparent;color:var(--ink);border:1.5px solid rgba(16,25,43,.35);backdrop-filter:none}
+
+.trow{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.trow label{font-size:.78rem;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.trow input{padding:8px 10px;border:1px solid rgba(16,25,43,.15);border-radius:10px;font:inherit;width:140px}
+.trow input[type=number]{width:90px}
+.curbar{margin:10px 0 16px}.curbar select{padding:8px 12px;border-radius:10px;border:1px solid rgba(16,25,43,.2);font:inherit}
+.tsum{max-width:460px;margin:18px 0}
+.sumrow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(16,25,43,.08)}
+.sumrow.tot{font-size:1.15rem;border-bottom:0}
+.itab{width:100%;border-collapse:collapse;margin:14px 0}
+.itab th,.itab td{text-align:start;padding:10px 8px;border-bottom:1px solid rgba(16,25,43,.1);font-size:.92rem}
+@media print{header,footer,.btn{display:none!important}.acct{padding-top:10px}}

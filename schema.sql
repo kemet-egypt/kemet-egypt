@@ -469,3 +469,202 @@ drop trigger if exists destbookings_guard on public.destination_bookings;
 create trigger destbookings_guard before update on public.destination_bookings for each row execute function public.guard_destbooking_update();
 drop policy if exists "tourist cancel dest booking" on public.destination_bookings;
 create policy "tourist cancel dest booking" on public.destination_bookings for update using (auth.uid() = tourist_id) with check (auth.uid() = tourist_id);
+
+-- ============ TRIPS, ORDERS, SETTINGS, NOTIFICATIONS, MESSAGES, REPORTS ============
+create table if not exists public.platform_settings(
+  key text primary key, value jsonb not null, updated_at timestamptz default now()
+);
+alter table public.platform_settings enable row level security;
+drop policy if exists settings_read on public.platform_settings;
+create policy settings_read on public.platform_settings for select using (true);
+drop policy if exists settings_admin on public.platform_settings;
+create policy settings_admin on public.platform_settings for all using (public.is_admin()) with check (public.is_admin());
+insert into public.platform_settings(key, value) values
+ ('fx', '{"base":"USD","as_of":"2026-11-28","note":"Indicative rates, set by the admin","rates":{"USD":1,"EGP":50,"EUR":0.92,"GBP":0.79,"SAR":3.75,"AED":3.67}}'),
+ ('fees', '{"platform_fee_pct":10}')
+on conflict (key) do nothing;
+
+create table if not exists public.trips(
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users on delete cascade,
+  title text not null default 'My trip',
+  status text not null default 'draft' check (status in ('draft','booked','cancelled')),
+  created_at timestamptz default now()
+);
+create table if not exists public.trip_items(
+  id uuid primary key default gen_random_uuid(),
+  trip_id uuid not null references public.trips on delete cascade,
+  listing_id uuid not null references public.listings on delete cascade,
+  day date not null,
+  nights int not null default 1 check (nights between 1 and 60),
+  guests int not null default 1 check (guests between 1 and 50),
+  note text,
+  created_at timestamptz default now()
+);
+create index if not exists trip_items_trip_idx on public.trip_items(trip_id);
+alter table public.trips enable row level security;
+alter table public.trip_items enable row level security;
+drop policy if exists trips_own on public.trips;
+create policy trips_own on public.trips for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+drop policy if exists trip_items_own on public.trip_items;
+create policy trip_items_own on public.trip_items for all
+  using (exists (select 1 from public.trips t where t.id = trip_id and t.user_id = auth.uid()))
+  with check (exists (select 1 from public.trips t where t.id = trip_id and t.user_id = auth.uid() and t.status = 'draft'));
+
+create sequence if not exists public.invoice_seq start 1001;
+create table if not exists public.orders(
+  id uuid primary key default gen_random_uuid(),
+  tourist_id uuid not null references auth.users on delete cascade,
+  trip_id uuid references public.trips on delete set null,
+  currency text not null default 'USD',
+  fx_rate numeric(12,6) not null default 1,
+  subtotal_usd numeric(12,2) not null,
+  fee_usd numeric(12,2) not null,
+  total_usd numeric(12,2) not null,
+  status text not null default 'awaiting_payment' check (status in ('awaiting_payment','paid','cancelled','refunded')),
+  payment_provider text default 'offline',
+  payment_ref text,
+  invoice_no text not null default ('KMT-' || nextval('public.invoice_seq')),
+  created_at timestamptz default now()
+);
+alter table public.orders enable row level security;
+drop policy if exists orders_read on public.orders;
+create policy orders_read on public.orders for select using (auth.uid() = tourist_id or public.is_admin());
+drop policy if exists orders_admin_update on public.orders;
+create policy orders_admin_update on public.orders for update using (public.is_admin()) with check (public.is_admin());
+alter table public.bookings add column if not exists order_id uuid references public.orders on delete set null;
+alter table public.bookings add column if not exists guests int default 1;
+
+-- the booking engine: prices come from the database, never from the browser
+create or replace function public.checkout_trip(p_trip uuid, p_currency text default 'USD') returns uuid
+language plpgsql security definer set search_path = public as $$
+declare
+  uid uuid := auth.uid();
+  tr public.trips%rowtype;
+  it record;
+  fx jsonb; rate numeric; pct numeric;
+  qty int; line numeric; sub numeric := 0; fee numeric; oid uuid; n int := 0;
+  s date; e date;
+begin
+  if uid is null then raise exception 'Please sign in'; end if;
+  select * into tr from public.trips where id = p_trip and user_id = uid;
+  if not found then raise exception 'Trip not found'; end if;
+  if tr.status <> 'draft' then raise exception 'This trip is already booked'; end if;
+  select value into fx from public.platform_settings where key = 'fx';
+  rate := coalesce((fx->'rates'->>upper(p_currency))::numeric, 0);
+  if rate <= 0 then raise exception 'Unsupported currency'; end if;
+  select coalesce((value->>'platform_fee_pct')::numeric, 10) into pct from public.platform_settings where key = 'fees';
+  pct := coalesce(pct, 10);
+  -- validate and price every item first
+  for it in
+    select ti.*, l.title, l.price_usd, l.price_unit, l.kind, l.active
+    from public.trip_items ti join public.listings l on l.id = ti.listing_id
+    where ti.trip_id = p_trip
+  loop
+    n := n + 1;
+    if not it.active then raise exception '"%" is no longer available', it.title; end if;
+    if it.price_usd is null then raise exception '"%" has no fixed price yet. Remove it or request it separately', it.title; end if;
+    if it.day < current_date then raise exception '"%" has a date in the past', it.title; end if;
+    qty := case when it.price_unit = 'per_night' then it.nights else 1 end;
+    line := it.price_usd * qty;
+    sub := sub + line;
+    s := it.day; e := it.day + (case when it.price_unit = 'per_night' then it.nights else 0 end);
+    if it.kind in ('room','property','car') and exists (
+      select 1 from public.bookings b
+      where b.listing_id = it.listing_id and b.status = 'confirmed'
+        and b.starts_at::date <= e and coalesce(b.ends_at, b.starts_at)::date >= s
+    ) then raise exception '"%" is already booked on those dates', it.title; end if;
+  end loop;
+  if n = 0 then raise exception 'Your trip is empty'; end if;
+  fee := round(sub * pct / 100, 2);
+  insert into public.orders(tourist_id, trip_id, currency, fx_rate, subtotal_usd, fee_usd, total_usd)
+    values (uid, p_trip, upper(p_currency), rate, round(sub,2), fee, round(sub + fee, 2)) returning id into oid;
+  for it in
+    select ti.*, l.price_usd, l.price_unit from public.trip_items ti join public.listings l on l.id = ti.listing_id where ti.trip_id = p_trip
+  loop
+    qty := case when it.price_unit = 'per_night' then it.nights else 1 end;
+    insert into public.bookings(tourist_id, listing_id, starts_at, ends_at, total_usd, platform_fee_usd, status, order_id, guests)
+      values (uid, it.listing_id, it.day, it.day + (case when it.price_unit = 'per_night' then it.nights else 0 end),
+              round(it.price_usd * qty, 2), round(it.price_usd * qty * pct / 100, 2), 'requested', oid, it.guests);
+  end loop;
+  update public.trips set status = 'booked' where id = p_trip;
+  return oid;
+end $$;
+revoke all on function public.checkout_trip(uuid, text) from public, anon;
+grant execute on function public.checkout_trip(uuid, text) to authenticated;
+
+create table if not exists public.notifications(
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users on delete cascade,
+  title text not null, body text, link text,
+  read boolean default false, created_at timestamptz default now()
+);
+alter table public.notifications enable row level security;
+drop policy if exists notif_own on public.notifications;
+create policy notif_own on public.notifications for select using (auth.uid() = user_id);
+drop policy if exists notif_mark on public.notifications;
+create policy notif_mark on public.notifications for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+create or replace function public.notify_booking() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare owner uuid; ltitle text;
+begin
+  select p.user_id, l.title into owner, ltitle from public.listings l join public.partners p on p.id = l.partner_id where l.id = new.listing_id;
+  if tg_op = 'INSERT' then
+    if owner is not null then
+      insert into public.notifications(user_id, title, body, link) values (owner, 'New booking request', ltitle, 'partner-dashboard.html');
+    end if;
+  elsif new.status is distinct from old.status then
+    insert into public.notifications(user_id, title, body, link)
+      values (new.tourist_id, 'Booking ' || new.status, ltitle, 'account.html');
+    if new.status = 'cancelled' and owner is not null then
+      insert into public.notifications(user_id, title, body, link) values (owner, 'Booking cancelled', ltitle, 'partner-dashboard.html');
+    end if;
+  end if;
+  return null;
+end $$;
+drop trigger if exists bookings_notify on public.bookings;
+create trigger bookings_notify after insert or update on public.bookings for each row execute function public.notify_booking();
+
+create table if not exists public.messages(
+  id uuid primary key default gen_random_uuid(),
+  booking_id uuid not null references public.bookings on delete cascade,
+  sender_id uuid not null references auth.users on delete cascade,
+  body text not null check (length(body) between 1 and 2000),
+  created_at timestamptz default now()
+);
+create index if not exists messages_booking_idx on public.messages(booking_id, created_at);
+alter table public.messages enable row level security;
+create or replace function public.can_chat(b uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from public.bookings bk
+    left join public.listings l on l.id = bk.listing_id
+    left join public.partners p on p.id = l.partner_id
+    where bk.id = b and (bk.tourist_id = auth.uid() or p.user_id = auth.uid() or public.is_admin())
+  )
+$$;
+drop policy if exists messages_read on public.messages;
+create policy messages_read on public.messages for select using (public.can_chat(booking_id));
+drop policy if exists messages_send on public.messages;
+create policy messages_send on public.messages for insert with check (auth.uid() = sender_id and public.can_chat(booking_id));
+
+create table if not exists public.reports(
+  id uuid primary key default gen_random_uuid(),
+  reporter_id uuid not null references auth.users on delete cascade,
+  target_type text not null check (target_type in ('listing','partner','review','user')),
+  target_id text not null,
+  reason text not null check (length(reason) between 3 and 1000),
+  status text not null default 'open' check (status in ('open','reviewed','dismissed')),
+  created_at timestamptz default now()
+);
+alter table public.reports enable row level security;
+drop policy if exists reports_insert on public.reports;
+create policy reports_insert on public.reports for insert with check (auth.uid() = reporter_id);
+drop policy if exists reports_read on public.reports;
+create policy reports_read on public.reports for select using (auth.uid() = reporter_id or public.is_admin());
+drop policy if exists reports_admin on public.reports;
+create policy reports_admin on public.reports for update using (public.is_admin()) with check (public.is_admin());
+
+-- bookings are created only by the booking engine (checkout_trip), so prices cannot be forged from the browser
+drop policy if exists "tourist create booking" on public.bookings;

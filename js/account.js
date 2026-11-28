@@ -1,7 +1,7 @@
 // ---- tourist account: tabs, my bookings, cancel
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]})}
 function showTab(n){
-  ["b","p"].forEach(function(k){
+  ["b","o","p"].forEach(function(k){
     document.getElementById("tab-"+k).classList.toggle("hidden",k!==n);
     document.getElementById("tb-"+k).classList.toggle("on",k===n);
   });
@@ -34,3 +34,11 @@ async function cancelBooking(kind,id){
   loadBookings();
 }
 document.addEventListener("DOMContentLoaded",function(){setTimeout(loadBookings,120)});
+
+async function loadOrders(){
+  const box=document.getElementById("olist");if(!box||!sb)return;
+  const {data}=await sb.from("orders").select("id,invoice_no,status,total_usd,currency,fx_rate,created_at").order("created_at",{ascending:false});
+  if(!data||!data.length){box.innerHTML='<p class="hint">'+esc(t("ac_noorders"))+'</p>';return}
+  box.innerHTML=data.map(function(o){return '<article class="bk"><div><b>'+esc(o.invoice_no)+'</b><p class="hint">'+esc(o.created_at.slice(0,10))+' · '+(o.total_usd*o.fx_rate).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+' '+esc(o.currency)+'</p></div><div class="bkr"><span class="pill s-'+(o.status==="paid"?"confirmed":o.status==="cancelled"?"cancelled":"requested")+'">'+esc(t("os_"+o.status))+'</span><a class="btn sm" href="invoice.html?id='+esc(o.id)+'">'+esc(t("inv_title"))+'</a></div></article>'}).join("");
+}
+document.addEventListener("DOMContentLoaded",function(){setTimeout(loadOrders,150)});

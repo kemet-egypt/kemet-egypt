@@ -257,9 +257,21 @@ select.lang{width:auto;flex:0 0 auto}
 .pill.s-cancelled,.pill.s-declined{background:#f1d4d4}
 @media(max-width:560px){.bk{flex-direction:column;align-items:flex-start}.bkr{align-items:flex-start;flex-direction:row;flex-wrap:wrap}}
 .acct .btn.alt,.bk .btn.alt{background:transparent;color:var(--ink);border:1.5px solid rgba(16,25,43,.35);backdrop-filter:none}
+
+.trow{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.trow label{font-size:.78rem;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.trow input{padding:8px 10px;border:1px solid rgba(16,25,43,.15);border-radius:10px;font:inherit;width:140px}
+.trow input[type=number]{width:90px}
+.curbar{margin:10px 0 16px}.curbar select{padding:8px 12px;border-radius:10px;border:1px solid rgba(16,25,43,.2);font:inherit}
+.tsum{max-width:460px;margin:18px 0}
+.sumrow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(16,25,43,.08)}
+.sumrow.tot{font-size:1.15rem;border-bottom:0}
+.itab{width:100%;border-collapse:collapse;margin:14px 0}
+.itab th,.itab td{text-align:start;padding:10px 8px;border-bottom:1px solid rgba(16,25,43,.1);font-size:.92rem}
+@media print{header,footer,.btn{display:none!important}.acct{padding-top:10px}}
 </style></head><body><header id="hd"><div class="wrap nav"><a class="logo" href="index.html"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M16 3 30 28H2Z" stroke="#e8c773" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 3 22 28" stroke="#e8c773" stroke-width="1.6"/></svg><span class="brand"></span></a>
 <nav class="links"><a class="hide-m" href="index.html#how" data-i="nav_how"></a><a class="hide-m" href="destinations.html" data-i="nav_dest"></a><a class="hide-m" href="partners.html" data-i="nav_partners"></a>
-<a class="hide-m" href="listings.html" data-i="nav_market"></a><select id="lang" class="lang"></select><a href="login.html" data-i="nav_login"></a></nav></div></header>
+<a class="hide-m" href="listings.html" data-i="nav_market"></a><a class="hide-m" href="trip.html" data-i="ac_trip"></a><select id="lang" class="lang"></select><a href="login.html" data-i="nav_login"></a></nav></div></header>
 <div class="wrap mkt"><h1 data-i="mk_title"></h1><p class="sub" data-i="mk_sub"></p>
 <form id="filters" class="filters" onsubmit="event.preventDefault();loadListings()">
   <select name="kind"><option value="" data-i="mk_all_kinds"></option><option value="car" data-i="c_driver"></option><option value="room" data-i="c_hotel"></option><option value="property" data-i="c_property"></option><option value="guide_service" data-i="c_guide"></option><option value="restaurant" data-i="c_restaurant"></option></select>
