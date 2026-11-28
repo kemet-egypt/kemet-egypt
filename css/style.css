@@ -394,3 +394,4 @@ body.has-shell main select{max-width:320px}.ap-top select{max-width:none}
 .dayh{margin:22px 0 8px;font-size:1.05rem;color:var(--gold,#c9a24b)}.trow .mv{display:flex;gap:6px;align-items:flex-end}.pk summary{cursor:pointer;font-size:.9rem;font-weight:600;margin-top:6px}
 .adm-t .btn.alt{color:#10192b;border:1px solid rgba(16,25,43,.35);background:#fff;opacity:1}
 .asg .btn.alt{color:#10192b;border:1px solid rgba(16,25,43,.35);background:#fff;opacity:1}
+.payrow{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}.payrow .btn{margin:0}

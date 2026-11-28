@@ -12,8 +12,8 @@ async function loadInvoice(){
    (bk||[]).map(function(b){return '<tr><td>'+esc(b.listings&&b.listings.title)+'<br><small>'+esc(b.listings&&b.listings.city||"")+'</small></td><td>'+esc((b.starts_at||"").slice(0,10))+(b.ends_at&&b.ends_at!==b.starts_at?' → '+esc(b.ends_at.slice(0,10)):'')+'</td><td>'+b.guests+'</td><td>'+esc(fmt(+b.total_usd))+'</td></tr>'}).join("")+
    '</tbody></table><div class="sumrow"><span>'+esc(t("tr_sub"))+'</span><b>'+esc(fmt(+o.subtotal_usd))+'</b></div><div class="sumrow"><span>'+esc(t("tr_fee"))+'</span><b>'+esc(fmt(+o.fee_usd))+'</b></div><div class="sumrow tot"><span>'+esc(t("tr_total"))+'</span><b>'+esc(fmt(+o.total_usd))+'</b></div>'+
    '<p class="hint">'+esc(t("tr_fx_rate"))+' 1 USD = '+r+' '+esc(o.currency)+'. '+esc(t("tr_pay_note"))+'</p>'+
-   (o.status==="awaiting_payment"?'<p><button class="btn" id="paybtn">'+esc(t("pay_card"))+'</button></p><p class="hint">'+esc(t("pay_secure"))+'</p><p class="msg" id="paymsg"></p>':o.status==="paid"?'<p class="msg ok" style="display:block">'+esc(t("pay_done"))+'</p>':'')+
-   '<p><button class="btn" onclick="window.print()">'+esc(t("inv_print"))+'</button> <a class="btn alt" href="app.html#orders">'+esc(t("ac_bookings"))+'</a></p>';
+   (o.status==="awaiting_payment"?'<div class="payrow"><button class="btn" id="paybtn">'+esc(t("pay_card"))+'</button></div><p class="hint">'+esc(t("pay_secure"))+'</p><p class="msg" id="paymsg"></p>':o.status==="paid"?'<p class="msg ok" style="display:block">'+esc(t("pay_done"))+'</p>':'')+
+   '<div class="payrow"><button class="btn" onclick="window.print()">'+esc(t("inv_print"))+'</button><a class="btn alt" href="app.html#orders">'+esc(t("ac_bookings"))+'</a></div>';
 }
 function payMsg(k,err){var m=document.getElementById("paymsg");if(!m)return;m.textContent=t(k);m.className="msg "+(err?"err":"ok");m.style.display="block"}
 async function startPay(id){

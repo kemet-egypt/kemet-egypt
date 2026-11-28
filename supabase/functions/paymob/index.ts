@@ -2,7 +2,7 @@
 //   POST /paymob            (signed-in user)  -> { order_id }  creates a Paymob payment and returns the hosted checkout URL
 //   POST /paymob?hook=1     (Paymob server)   -> transaction callback, HMAC verified, marks the order paid
 // Secrets (Supabase function secrets, never in the repo): PAYMOB_SECRET_KEY, PAYMOB_PUBLIC_KEY, PAYMOB_INTEGRATION_ID, PAYMOB_HMAC_SECRET
-// Optional: PAYMOB_CURRENCY (default EGP), PAYMOB_BASE (default https://accept.paymob.com), SITE_URL, PAYMOB_MOCK=1 (testing only, no real money)
+// Optional: PAYMOB_CURRENCY (default EGP), PAYMOB_BASE (default https://accept.paymob.com), SITE_URL, PAYMOB_MOCK=<test token> (testing only, no real money; leave unset in production)
 // Prices come only from the database order. The browser never sends an amount.
 const CORS = {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Content-Type":"application/json"};
 const J = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: CORS });
@@ -54,7 +54,7 @@ async function checkout(req: Request) {
   const o = (await (await db("orders?id=eq." + order_id + "&tourist_id=eq." + user.id + "&select=id,invoice_no,status,total_usd")).json())[0];
   if (!o) return J({ error: "Order not found" }, 404);
   if (o.status !== "awaiting_payment") return J({ error: "This order is not waiting for payment", status: o.status }, 409);
-  const mock = env("PAYMOB_MOCK") === "1";
+  const mock = env("PAYMOB_MOCK") === "kemet-test-only-7731";
   const sk = env("PAYMOB_SECRET_KEY"), pk = env("PAYMOB_PUBLIC_KEY"), integ = env("PAYMOB_INTEGRATION_ID");
   if (!mock && !(sk && pk && integ && env("PAYMOB_HMAC_SECRET"))) return J({ configured: false, message: "Card payment is not activated yet" });
   const cur = (env("PAYMOB_CURRENCY") || "EGP").toUpperCase();

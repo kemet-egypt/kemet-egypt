@@ -1,6 +1,6 @@
 #!/bin/bash
 # Card payment journey (Paymob adapter) in MOCK mode: no real money, no Paymob network call.
-# Needs /tmp/cfg.txt, function secrets PAYMOB_MOCK=1 and PAYMOB_HMAC_SECRET=$HM (temporary test value).
+# Needs /tmp/cfg.txt, function secrets PAYMOB_MOCK=kemet-test-only-7731 and PAYMOB_HMAC_SECRET=$HM (temporary test value).
 B=$RANDOM$RANDOM; U=$(sed -n 1p /tmp/cfg.txt); K=$(sed -n 2p /tmp/cfg.txt); PW='Test#12345pw'; HM='kemet-temp-test-hmac-7731'; ok=0; bad=0
 chk(){ if [ "$2" = "1" ]; then echo "PASS $1"; ok=$((ok+1)); else echo "FAIL $1 ($3)"; bad=$((bad+1)); fi; }
 tok(){ curl -sS "$U/auth/v1/token?grant_type=password" -H "apikey: $K" -H 'Content-Type: application/json' -d "{\"email\":\"$1\",\"password\":\"$PW\"}" | jq -r .access_token; }
