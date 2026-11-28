@@ -1,7 +1,9 @@
-// Edit this file to rename the brand and to point the site at Supabase.
+// Kemet site configuration. The Supabase values below are the public
+// project URL and the public anon key (safe in the browser: every table is
+// protected by row level security). Never put the service_role key here.
 window.APP_CONFIG = {
-  BRAND: "Kemet",            // placeholder brand name, change freely
+  BRAND: "Kemet",
   TAGLINE_EN: "Egypt, planned and booked in one place",
-  SUPABASE_URL: "__SUPABASE_URL__",
-  SUPABASE_ANON_KEY: "__SUPABASE_ANON_KEY__"
+  SUPABASE_URL: "https://rgkywoyykgfdgqlagums.supabase.co",
+  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJna3l3b3l5a2dmZGdxbGFndW1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MjQ3MDYsImV4cCI6MjExMTQwMDcwNn0.I8JaR8CELXrtTGXj1gyNGOxNc9msYWFjS6XTtQm4JO0"
 };
