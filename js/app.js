@@ -31,7 +31,7 @@ async function touristSignup(e){
     const {data,error}=await sb.auth.signUp({email,password:f.password.value,options:{data:{full_name:(f.first.value.trim()+" "+f.last.value.trim()).trim(),first_name:f.first.value.trim(),last_name:f.last.value.trim(),phone:phone,country:iso,role:"tourist"}}});
     if(error)throw error;
     sessionStorage.setItem("pending_email",email);
-    if(data.session){await sb.from("profiles").update({full_name:(f.first.value.trim()+" "+f.last.value.trim()).trim()}).eq("id",data.user.id);location.href="account.html";return}
+    if(data.session){await sb.from("profiles").update({full_name:(f.first.value.trim()+" "+f.last.value.trim()).trim()}).eq("id",data.user.id);location.href="app.html";return}
     $("step1").classList.add("hidden");$("step2").classList.remove("hidden");
   }catch(err){msg("err",err.message||t("e_gen"))}
 }
@@ -43,14 +43,14 @@ async function verifyCode(e){
   const f=document.getElementById("signup");const file=f&&f.photo.files[0];
   const {data:{user}}=await sb.auth.getUser();
   if(file&&user){try{const p=await upload("avatars",user.id+"/avatar",file);await sb.from("profiles").update({avatar_path:p}).eq("id",user.id)}catch(_){}}
-  location.href="account.html";
+  location.href="app.html";
 }
 async function resend(){if(!guard())return;const {error}=await sb.auth.resend({type:"signup",email:sessionStorage.getItem("pending_email")});msg(error?"err":"ok",error?error.message:"OK")}
 // ---- login
 async function login(e){
   e.preventDefault();if(!guard())return;
   const {error}=await sb.auth.signInWithPassword({email:e.target.email.value.trim(),password:e.target.password.value});
-  if(error)return msg("err",error.message);location.href="account.html";
+  if(error)return msg("err",error.message);location.href="app.html";
 }
 // ---- partner signup
 function partnerCat(){
@@ -81,7 +81,7 @@ async function finishPartner(f,uid){
   const details={car:f.car.value,languages:f.languages.value,skills:f.skills.value};
   const {error}=await sb.from("partners").insert({user_id:uid,category:cat,business_name:f.business_name.value,city:f.city.value,details,documents:docs});
   if(error)throw error;
-  msg("ok",t("pf_ok"));setTimeout(()=>location.href="account.html",1800);
+  msg("ok",t("pf_ok"));setTimeout(()=>location.href="app.html",1800);
 }
 async function partnerVerify(e){
   e.preventDefault();if(!guard())return;
@@ -97,15 +97,15 @@ async function loadAccount(){
   if(!user){location.href="login.html";return}
   const {data:p}=await sb.from("profiles").select("*").eq("id",user.id).single();
   const f=$("profile");
-  if(p){f.full_name.value=p.full_name||"";f.phone.value=p.phone||"";f.nationality.value=p.nationality||"";f.passport.value=p.passport||"";
+  if(p){f.full_name.value=p.full_name||"";f.phone.value=p.phone||"";if(f.nationality)f.nationality.value=p.nationality||"";if(f.passport)f.passport.value=p.passport||"";
     if(p.avatar_path){const {data:u}=await sb.storage.from("avatars").createSignedUrl(p.avatar_path,3600);if(u)$("av").src=u.signedUrl}}
-  $("em").textContent=user.email;
+  if($("em"))$("em").textContent=user.email;if($("pe"))$("pe").textContent=user.email;
   const {data:pr}=await sb.from("partners").select("category,status").eq("user_id",user.id).maybeSingle();
-  if(pr){$("pstat").classList.remove("hidden");$("pstat").textContent=t("a_status")+": "+pr.category+" / "+(pr.status==="pending"?t("a_pending"):pr.status)}
+  if(pr&&$("pstat")){$("pstat").classList.remove("hidden");$("pstat").textContent=t("a_status")+": "+pr.category+" / "+(pr.status==="pending"?t("a_pending"):pr.status)}
 }
 async function saveProfile(e){
   e.preventDefault();const f=e.target;const {data:{user}}=await sb.auth.getUser();
-  const upd={full_name:f.full_name.value,phone:f.phone.value,nationality:f.nationality.value,passport:f.passport.value};
+  const upd={full_name:f.full_name.value,phone:f.phone.value};
   try{const file=f.photo.files[0];if(file)upd.avatar_path=await upload("avatars",user.id+"/avatar",file);
     const {error}=await sb.from("profiles").update(upd).eq("id",user.id);if(error)throw error;msg("ok",t("a_saved"));loadAccount()}
   catch(err){msg("err",err.message)}
@@ -155,7 +155,7 @@ document.addEventListener("DOMContentLoaded",function(){
   setTimeout(async function(){
     if(typeof sb==="undefined"||!sb)return;
     const {data:{session}}=await sb.auth.getSession();if(!session)return;
-    document.querySelectorAll('header a[href="login.html"]').forEach(function(a){a.setAttribute("href","account.html");a.setAttribute("data-i","a_title");a.textContent=t("a_title")});
+    document.querySelectorAll('header a[href="login.html"]').forEach(function(a){a.setAttribute("href","app.html");a.setAttribute("data-i","a_title");a.textContent=t("a_title")});
     document.querySelectorAll('header a[href="signup.html"]').forEach(function(a){a.remove()});
   },200);
 });

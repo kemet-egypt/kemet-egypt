@@ -1,0 +1,78 @@
+// ---- signed-in app shell: sidebar (desktop), top bar, bottom tabs (mobile). Wraps every signed-in page.
+(function(){
+var SKIP=["index.html","login.html","signup.html","partner-signup.html","partners.html","credits.html","partner-dashboard.html","admin.html",""];
+function page(){return (location.pathname.split("/").pop()||"index.html")}
+function ic(n){
+  var P={home:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+  explore:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+  dest:'<path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
+  trip:'<path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/>',
+  book:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  order:'<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  bell:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21h4"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/>',
+  biz:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  admin:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'};
+  return '<svg class="ap-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P[n]+'</svg>';
+}
+var ITEMS=[["home","app.html","","ap_home"],["explore","listings.html","","ap_explore"],["dest","destinations.html","","nav_dest"],["trip","trip.html","","ac_trip"],
+ ["book","app.html","#bookings","ac_bookings"],["order","app.html","#orders","ac_orders"],["bell","app.html","#alerts","ac_notifs"],["user","app.html","#profile","ac_profile"]];
+function isActive(it){
+  var p=page(),h=location.hash;
+  if(it[1]==="app.html"){return p==="app.html"&&((it[2]||"")===(h==="#home"?"":h))}
+  return p===it[1];
+}
+function build(user,role){
+  document.body.classList.add("has-shell");
+  var hd=document.getElementById("hd");
+  var nav=ITEMS.map(function(it){
+    return '<a class="ap-link'+(isActive(it)?" on":"")+'" href="'+it[1]+it[2]+'" data-nav="'+it[0]+'">'+ic(it[0])+'<span data-i="'+it[3]+'">'+t(it[3])+'</span>'+(it[0]==="trip"?'<b class="ap-badge" id="ap-trip-n"></b>':'')+(it[0]==="bell"?'<b class="ap-badge" id="ap-bell-n"></b>':'')+'</a>';
+  }).join("");
+  var extra="";
+  if(role.partner)extra+='<a class="ap-link" href="partner-dashboard.html">'+ic("biz")+'<span data-i="ap_biz">'+t("ap_biz")+'</span></a>';
+  if(role.admin)extra+='<a class="ap-link" href="admin.html">'+ic("admin")+'<span data-i="ap_admin">'+t("ap_admin")+'</span></a>';
+  var side=document.createElement("aside");side.className="ap-side";
+  side.innerHTML='<a class="ap-logo" href="app.html"><svg width="30" height="30" viewBox="0 0 32 32" fill="none"><path d="M16 3 30 28H2Z" stroke="#e8c773" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 3 22 28" stroke="#e8c773" stroke-width="1.6"/></svg><span class="brand">Kemet</span></a><nav class="ap-nav">'+nav+extra+'</nav><div class="ap-user"><span class="ap-av">'+(user.email||"?").charAt(0).toUpperCase()+'</span><span class="ap-em">'+(user.email||"")+'</span><button class="ap-out" onclick="logout()" title="Log out" aria-label="Log out">'+ic("out")+'</button></div>';
+  var top=document.createElement("div");top.className="ap-top";
+  top.innerHTML='<a class="ap-mlogo" href="app.html"><svg width="26" height="26" viewBox="0 0 32 32" fill="none"><path d="M16 3 30 28H2Z" stroke="#c9a24b" stroke-width="2.6" stroke-linejoin="round"/></svg></a><form class="ap-search" id="ap-sf">'+ic("explore")+'<input id="ap-q" type="search" data-ph="ap_search_ph" placeholder="'+t("ap_search_ph")+'" aria-label="Search"></form><select id="ap-cur" class="ap-cur" aria-label="Currency"></select><span id="ap-langslot"></span>';
+  document.body.insertBefore(side,document.body.firstChild);
+  document.body.insertBefore(top,document.body.firstChild);
+  var tabs=document.createElement("nav");tabs.className="ap-tabs";
+  tabs.innerHTML=[["home","app.html","","ap_home"],["explore","listings.html","","ap_explore"],["trip","trip.html","","ac_trip"],["book","app.html","#bookings","ac_bookings"],["user","app.html","#profile","ac_profile"]].map(function(it){
+    return '<a class="ap-tab'+(isActive(it)?" on":"")+'" href="'+it[1]+it[2]+'">'+ic(it[0])+'<span data-i="'+it[3]+'">'+t(it[3])+'</span>'+(it[0]==="trip"?'<b class="ap-badge" id="ap-trip-n2"></b>':'')+'</a>'}).join("");
+  document.body.appendChild(tabs);
+  var lang=document.getElementById("lang");if(lang){document.getElementById("ap-langslot").appendChild(lang);lang.className="ap-lang"}
+  if(hd)hd.remove();
+  var ft=document.querySelector("footer.f");if(ft)ft.remove();
+  var cs=document.getElementById("ap-cur"),cur=localStorage.getItem("cur")||"USD";
+  var rates=["USD","EGP","EUR","GBP","SAR","AED"];
+  cs.innerHTML=rates.map(function(c){return '<option'+(c===cur?" selected":"")+'>'+c+'</option>'}).join("");
+  cs.onchange=function(){localStorage.setItem("cur",cs.value);if(typeof setCur==="function")setCur(cs.value);else location.reload()};
+  document.getElementById("ap-sf").onsubmit=function(e){e.preventDefault();var v=document.getElementById("ap-q").value.trim();location.href="listings.html"+(v?"?q="+encodeURIComponent(v):"")};
+  if(typeof applyI18n==="function")applyI18n();
+  badges();
+  window.addEventListener("hashchange",function(){document.querySelectorAll(".ap-link,.ap-tab").forEach(function(a){var h=a.getAttribute("href")||"";var parts=h.split("#");var on=parts[0]===page()&&("#"+(parts[1]||""))===(location.hash||"#")||(parts[0]===page()&&!parts[1]&&(!location.hash||location.hash==="#home"));a.classList.toggle("on",on)})});
+}
+async function badges(){
+  try{
+    var r=await sb.from("trip_items").select("id,trips!inner(status)").eq("trips.status","draft");
+    var n=(r.data||[]).length;["ap-trip-n","ap-trip-n2"].forEach(function(i){var e=document.getElementById(i);if(e)e.textContent=n?String(n):""});
+    var r2=await sb.from("notifications").select("id",{count:"exact",head:true}).eq("read",false);
+    var e2=document.getElementById("ap-bell-n");if(e2&&r2.count)e2.textContent=String(r2.count);
+  }catch(_){}
+}
+window.shellBadges=badges;
+document.addEventListener("DOMContentLoaded",function(){
+  if(SKIP.indexOf(page())>=0)return;
+  setTimeout(async function(){
+    if(typeof sb==="undefined"||!sb)return;
+    var s=await sb.auth.getSession();var session=s.data&&s.data.session;
+    if(!session){if(page()==="app.html"||page()==="trip.html"||page()==="invoice.html")location.href="login.html";return}
+    var role={partner:false,admin:false};
+    try{var a=await sb.from("profiles").select("role").eq("id",session.user.id).maybeSingle();role.admin=!!(a.data&&a.data.role==="admin");
+      var b=await sb.from("partners").select("id").eq("user_id",session.user.id).maybeSingle();role.partner=!!b.data}catch(_){}
+    build(session.user,role);
+  },120);
+});
+})();

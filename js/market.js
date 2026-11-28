@@ -50,15 +50,8 @@ async function loadListings(){
   }
   drawMap();
   if(!MK.length){g.innerHTML='<div class="empty"><p class="hint">'+esc(t("mk_empty"))+'</p></div>';return}
-  g.innerHTML=MK.map(function(l){
-    const p=NAMES[l.partner_id]||{},img=(l.photos&&l.photos[0])?l.photos[0]:"";
-    return '<a class="lcard" href="listing.html?id='+esc(l.id)+'">'+
-      (img?'<img src="'+esc(img)+'" alt="" loading="lazy">':'<div class="lph"></div>')+
-      '<div class="lin"><small>'+esc(kindName(l.kind))+(p.business_name?' · '+esc(p.business_name):'')+'</small>'+
-      '<h3>'+esc(l.title)+'</h3><p class="hint">'+esc(l.city||"")+'</p>'+
-      (l.rating_count?'<p class="lrate small">'+stars(l.rating_avg)+' <small>('+l.rating_count+')</small></p>':'')+
-      '<b>'+esc(priceLabel(l))+'</b></div></a>';
-  }).join("");
+  if(typeof loadFxRates==="function"&&!window.APP_FX)await loadFxRates();
+  g.innerHTML=MK.map(dCard).join("");
 }
 function toggleMap(){
   const box=document.getElementById("mapbox");
@@ -84,4 +77,9 @@ function drawMap(){
     try{MAP.fitBounds(pts.map(function(l){return [l.lat,l.lng]}),{padding:[30,30],maxZoom:12})}catch(e){}
   }
 }
-document.addEventListener("DOMContentLoaded",function(){if(document.getElementById("grid"))setTimeout(loadListings,80)});
+document.addEventListener("DOMContentLoaded",function(){
+  if(!document.getElementById("grid"))return;
+  var P=new URLSearchParams(location.search),f=document.getElementById("filters");
+  ["kind","city","q"].forEach(function(k){if(P.get(k)&&f[k])f[k].value=P.get(k)});
+  setTimeout(loadListings,150);
+});
