@@ -382,10 +382,16 @@ body.has-shell .lcard{display:none}
   .ap-cats{grid-template-columns:repeat(3,1fr);gap:10px}.ap-cat{padding:12px 6px;font-size:.78rem}
 }
 @media(max-width:380px){.ap-grid,.lgrid{grid-template-columns:1fr}}
+.ap-top select{width:auto;flex:none}
+.ap-top .ap-search{flex:1 1 auto;width:auto;min-width:0;margin:0}
+.ap-top .ap-search input{width:auto;flex:1;border:0;box-shadow:none;background:none;padding:11px 0;margin:0;border-radius:0}
+.ap-top form{margin:0;padding:0}
+body.has-shell main.wrap,body.has-shell .wrap.mkt,body.has-shell .ldetail{padding-top:calc(var(--ap-top) + 20px)!important}
+@media(max-width:900px){.ap-lang{padding:7px 8px;font-size:.78rem;max-width:96px}.ap-cats{grid-template-columns:repeat(4,1fr)}.ap-cat{font-size:.7rem;padding:10px 4px}.ap-cic{width:40px;height:40px}}
 </style></head><body class="appbody"><main class="wrap ap-main" id="apmain">
 <section id="v-home" class="ap-view">
   <div class="ap-hero"><div><p class="ap-eyebrow" data-i="ap_welcome"></p><h1 id="ap-hi"></h1><p class="ap-lead" data-i="ap_lead"></p></div>
-  <form class="ap-hsearch" id="ap-hs"><select id="ap-hk" aria-label="Service type"><option value="" data-i="mk_all_kinds"></option><option value="room" data-i="kn_room"></option><option value="car" data-i="kn_car"></option><option value="guide_service" data-i="kn_guide_service"></option><option value="property" data-i="kn_property"></option><option value="restaurant" data-i="kn_restaurant"></option><option value="activity" data-i="kn_activity"></option></select><input id="ap-hc" type="text" data-ph="mk_city_ph"><input id="ap-hq" type="search" data-ph="ap_what_ph"><button class="btn" data-i="k_search"></button></form></div>
+  <form class="ap-hsearch" id="ap-hs"><select id="ap-hk" aria-label="Service type"><option value="" data-i="mk_all_kinds"></option><option value="room" data-i="kn_room"></option><option value="car" data-i="kn_car"></option><option value="guide_service" data-i="kn_guide_service"></option><option value="property" data-i="kn_property"></option><option value="restaurant" data-i="kn_restaurant"></option><option value="activity" data-i="kn_activity"></option></select><input id="ap-hc" type="text" data-ph="mk_city_ph"><input id="ap-hq" type="search" data-ph="ap_what_ph"><button class="btn" data-i="mk_search"></button></form></div>
   <h2 class="ap-h" data-i="ap_cats"></h2>
   <div class="ap-cats" id="ap-cats"></div>
   <div class="ap-row"><h2 class="ap-h" data-i="ap_featured"></h2><a class="ap-more" href="listings.html" data-i="ap_seeall"></a></div>
