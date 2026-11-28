@@ -375,3 +375,56 @@ create or replace view public.public_partners as
   where status = 'approved';
 
 grant select on public.public_partners to anon, authenticated;
+
+-- ============ MARKETPLACE: LOCATION, AVAILABILITY, RATINGS ============
+alter table public.listings add column if not exists lat double precision;
+alter table public.listings add column if not exists lng double precision;
+alter table public.listings add column if not exists rating_avg numeric(3,2) default 0;
+alter table public.listings add column if not exists rating_count int default 0;
+
+create table if not exists public.reviews(
+  id uuid primary key default gen_random_uuid(),
+  listing_id uuid not null references public.listings on delete cascade,
+  booking_id uuid unique references public.bookings on delete set null,
+  tourist_id uuid not null references auth.users on delete cascade,
+  rating int not null check (rating between 1 and 5),
+  body text,
+  created_at timestamptz default now()
+);
+create index if not exists reviews_listing_idx on public.reviews(listing_id);
+alter table public.reviews enable row level security;
+drop policy if exists reviews_read on public.reviews;
+create policy reviews_read on public.reviews for select using (true);
+drop policy if exists reviews_insert on public.reviews;
+create policy reviews_insert on public.reviews for insert with check (
+  auth.uid() = tourist_id and exists (
+    select 1 from public.bookings b
+    where b.id = booking_id and b.tourist_id = auth.uid() and b.status in ('confirmed','done')
+  )
+);
+drop policy if exists reviews_update on public.reviews;
+create policy reviews_update on public.reviews for update using (auth.uid() = tourist_id) with check (auth.uid() = tourist_id);
+drop policy if exists reviews_delete on public.reviews;
+create policy reviews_delete on public.reviews for delete using (auth.uid() = tourist_id or public.is_admin());
+
+-- keep the cached rating on the listing in sync
+create or replace function public.refresh_listing_rating() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare lid uuid;
+begin
+  if tg_op = 'DELETE' then lid := old.listing_id; else lid := new.listing_id; end if;
+  update public.listings l set
+    rating_avg = coalesce((select round(avg(r.rating)::numeric, 2) from public.reviews r where r.listing_id = lid), 0),
+    rating_count = (select count(*) from public.reviews r where r.listing_id = lid)
+  where l.id = lid;
+  return null;
+end $$;
+drop trigger if exists reviews_rating on public.reviews;
+create trigger reviews_rating after insert or update or delete on public.reviews
+  for each row execute function public.refresh_listing_rating();
+
+-- booked ranges, so search can hide a listing that is taken on the requested dates
+create or replace view public.listing_availability as
+  select listing_id, starts_at, ends_at from public.bookings
+  where status in ('confirmed','done') and listing_id is not null;
+grant select on public.listing_availability to anon, authenticated;

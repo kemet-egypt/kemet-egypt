@@ -198,3 +198,31 @@ select.lang{width:auto;flex:0 0 auto}
 .bookform .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bookform label{font-size:.82rem;color:var(--muted)}
 .bookform input{width:100%;padding:10px 12px;border:1px solid rgba(16,25,43,.15);border-radius:10px;font:inherit}
+.filters .fld{flex:1 1 150px;display:flex;flex-direction:column;gap:2px;font-size:.72rem;color:var(--muted)}
+.filters .fld input{padding:8px 10px}
+.filters .btn.ghost{background:transparent;color:var(--ink);border:1px solid rgba(16,25,43,.25)}
+.mapbox{height:380px;border-radius:18px;margin-bottom:20px;overflow:hidden;border:1px solid rgba(16,25,43,.1)}
+.map{height:300px;border-radius:16px;margin:14px 0;overflow:hidden}
+.ldetail{padding:112px 24px 70px;min-height:70vh}
+.ldetail h1{font-family:var(--serif);font-size:2.1rem;margin:6px 0}
+.crumb{font-size:.82rem;color:var(--muted);margin-bottom:8px}
+.crumb a{color:var(--nile);text-decoration:none}
+.lrate{color:#b98a1e;letter-spacing:1px}
+.lrate.small{font-size:.82rem;margin:2px 0}
+.lcols{display:grid;grid-template-columns:1.6fr 1fr;gap:28px;margin-top:18px}
+.lbook{background:var(--cream);border:1px solid rgba(16,25,43,.1);border-radius:18px;padding:18px;align-self:start;position:sticky;top:96px}
+.lbook label{display:block;font-size:.8rem;color:var(--muted);margin:8px 0 4px}
+.lbook input{width:100%;padding:10px 12px;border:1px solid rgba(16,25,43,.15);border-radius:10px;font:inherit}
+.lbook .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lbook .btn{margin-top:12px;width:100%}
+.lprice{font-size:1.3rem;color:var(--nile)}
+.shots.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.shots.big img{width:100%;height:200px;object-fit:cover;border-radius:14px}
+.lrev{margin-top:36px;border-top:1px solid rgba(16,25,43,.1);padding-top:22px}
+.lrev h2{font-family:var(--serif);font-size:1.4rem;margin-bottom:12px}
+.lrev article{border-bottom:1px solid rgba(16,25,43,.07);padding:12px 0}
+.lrev article b{color:#b98a1e;letter-spacing:1px}
+.rform{display:grid;gap:10px;max-width:460px;margin-top:18px}
+.rform select,.rform textarea{padding:10px 12px;border:1px solid rgba(16,25,43,.15);border-radius:10px;font:inherit}
+.empty{padding:40px 0;text-align:center}
+@media(max-width:820px){.lcols{grid-template-columns:1fr}.lbook{position:static}}

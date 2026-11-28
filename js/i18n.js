@@ -154,6 +154,20 @@ Object.assign(I18N.ar,{
  mk_ask:"اطلب السعر",mk_u_booking:"لكل حجز",mk_u_night:"لكل ليلة",mk_u_hour:"لكل ساعة",mk_u_trip:"لكل رحلة",
  mk_yes:"نعم",mk_from:"من",mk_to:"إلى",mk_request:"اطلب الحجز",mk_sent:"تم إرسال الطلب. سيؤكده الشريك."
 });
+Object.assign(I18N.en,{
+ nav_market:"Marketplace",mk_min_ph:"Min price",mk_guests_ph:"Guests",mk_any_rating:"Any rating",
+ mk_sort_new:"Newest",mk_sort_low:"Price: low to high",mk_sort_high:"Price: high to low",mk_sort_rating:"Best rated",
+ mk_map:"Map",mk_open:"Open",
+ l_missing:"This listing is not available.",l_norating:"No ratings yet",l_nomap:"Location not set for this listing.",
+ l_reviews:"Reviews",l_noreviews:"No reviews yet.",l_write:"Leave a review",l_body_ph:"How was it?",l_post:"Post review",l_mapfail:"Map could not load."
+});
+Object.assign(I18N.ar,{
+ nav_market:"السوق",mk_min_ph:"أقل سعر",mk_guests_ph:"عدد الضيوف",mk_any_rating:"أي تقييم",
+ mk_sort_new:"الأحدث",mk_sort_low:"السعر: من الأقل",mk_sort_high:"السعر: من الأعلى",mk_sort_rating:"الأعلى تقييماً",
+ mk_map:"الخريطة",mk_open:"افتح",
+ l_missing:"هذه القائمة غير متاحة.",l_norating:"لا تقييمات بعد",l_nomap:"الموقع غير محدد لهذه القائمة.",
+ l_reviews:"التقييمات",l_noreviews:"لا توجد تقييمات بعد.",l_write:"اكتب تقييماً",l_body_ph:"كيف كانت التجربة؟",l_post:"أرسل التقييم",l_mapfail:"تعذر تحميل الخريطة."
+});
 let LANG=localStorage.getItem("lang")||((navigator.language||"en").startsWith("ar")?"ar":"en");
 function t(k){return (I18N[LANG]&&I18N[LANG][k])||I18N.en[k]||k}
 function applyI18n(){
