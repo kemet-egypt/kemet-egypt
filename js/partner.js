@@ -65,7 +65,7 @@ function renderBadge(){
   var c=$("statuscard");if(!c||!P)return;var old=$("pbadge");if(old)old.remove();
   var d=document.createElement("div");d.id="pbadge";d.style.cssText="display:flex;align-items:center;gap:14px;margin-bottom:14px";
   var ok=P.status==="approved";
-  d.innerHTML=(P.photo_path?'<img class="avatar" style="margin:0" alt="" src="'+esc(pubUrl(P.photo_path))+'">':'')+'<div><b>'+esc(P.business_name||"")+'</b>'+(ok&&window.kcVerifiedBadge?'<span style="margin-inline-start:6px;vertical-align:-4px">'+kcVerifiedBadge(22)+'</span>':'')+'<br>'+(ok?'<span style="font-size:.85rem;color:#1573b8;font-weight:600">'+esc(t("verified"))+'</span>':'<span style="color:#8a6d1a;font-size:.85rem">'+esc(T2("Verification pending","التوثيق قيد المراجعة"))+'</span>')+'</div>';
+  d.innerHTML=(P.photo_path?'<img class="avatar" style="margin:0" alt="" src="'+esc(pubUrl(P.photo_path))+'">':'')+'<div><span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap"><b>'+esc(P.business_name||"")+'</b>'+(ok&&window.kcVerifiedBadge?kcVerifiedBadge(22):'')+'</span><br>'+(ok?'<span style="font-size:.85rem;color:#1573b8;font-weight:600">'+esc(t("verified"))+'</span>':'<span style="color:#8a6d1a;font-size:.85rem">'+esc(T2("Verification pending","التوثيق قيد المراجعة"))+'</span>')+'</div>';
   c.insertBefore(d,c.firstChild)}
 function parseLines(txt){
   return String(txt||"").split("\n").map(s=>s.trim()).filter(Boolean);
