@@ -6,12 +6,15 @@ function safeName(s){return String(s||"file").replace(/[^\w.\-]/g,"_")}
 async function partnerSignupLight(e){
   e.preventDefault();if(!guard())return;
   const f=e.target,email=f.email.value.trim();
+  const cp=(f.cc.value||"20|EG").split("|"),local=f.phone.value.replace(/[^0-9]/g,"").replace(/^0+/,"");
+  if(local.length<6)return pmsg("err",T2("Enter a valid phone number","أدخل رقم هاتف صحيح"));
+  const fullPhone="+"+cp[0]+local,iso=cp[1];
   try{
     const captchaToken=await window.tsToken(f);const {data,error}=await sb.auth.signUp({email,password:f.password.value,options:{captchaToken,data:{
-      full_name:f.full_name.value,phone:f.phone.value,country:f.country.value,role:"partner"}}});
+      full_name:f.full_name.value,phone:fullPhone,country:iso,role:"partner"}}});
     if(error)throw error;
     sessionStorage.setItem("pending_email",email);
-    sessionStorage.setItem("pending_partner",JSON.stringify({phone:f.phone.value,country:f.country.value,full_name:f.full_name.value}));
+    sessionStorage.setItem("pending_partner",JSON.stringify({phone:fullPhone,country:iso,full_name:f.full_name.value}));
     if(data.session){await ensurePartnerRow(data.user.id);location.href="partner-dashboard.html";return}
     $("signup").classList.add("hidden");$("step2").classList.remove("hidden");
   }catch(err){pmsg("err",err.message||t("e_gen"))}
@@ -49,15 +52,11 @@ async function pdInit(){
   const status=P?P.status:"draft";
   $("stitle").textContent=t("pd_status")+": "+t("ad_st_"+status);
   $("stext").textContent=t("pd_status_"+status);
-  $("snote").textContent=P&&P.review_note?P.review_note:"";renderBadge();
-  vt.classList.toggle("hidden",!(status==="draft"||status==="rejected"));
+  $("snote").textContent=P&&P.review_note&&status!=="draft"?P.review_note:"";renderBadge();
+  vt.classList.toggle("hidden",!(status==="draft"||status==="rejected"||status==="changes_requested"));
   pub.classList.toggle("hidden",status!=="approved");
   if(status==="approved"){await renderListings();renderPartnerBookings();if(window.kcLoadNotifs)kcLoadNotifs("pnotif")}
-  if(status==="draft"||status==="rejected"){
-    const vf=$("vform");
-    if(P){vf.category.value=P.category||"";vf.business_name.value=P.business_name||"";vf.city.value=P.city||"";
-      vf.description.value=P.description||"";const D=P.details||{};vf.g_langs.value=D.languages||"";vf.g_areas.value=D.areas||"";vf.g_years.value=D.years||"";vf.g_lic.value=D.license_no||"";$("gfields").classList.toggle("hidden",P.category!=="guide");vf.services.value=Array.isArray(P.services)?P.services.join("\n"):""}
-  }
+  if(status==="draft"||status==="rejected"||status==="changes_requested"){if(window.wizInit)wizInit();else window.addEventListener("load",()=>window.wizInit&&wizInit())}
 }
 function catChg(v){$("gfields").classList.toggle("hidden",v!=="guide");$("dfields").classList.toggle("hidden",v!=="driver")}
 function pubUrl(path){return path?C_URL()+"/storage/v1/object/public/listing-photos/"+path:""}
@@ -66,7 +65,7 @@ function renderBadge(){
   var c=$("statuscard");if(!c||!P)return;var old=$("pbadge");if(old)old.remove();
   var d=document.createElement("div");d.id="pbadge";d.style.cssText="display:flex;align-items:center;gap:14px;margin-bottom:14px";
   var ok=P.status==="approved";
-  d.innerHTML=(P.photo_path?'<img class="avatar" style="margin:0" alt="" src="'+esc(pubUrl(P.photo_path))+'">':'')+'<div><b>'+esc(P.business_name||"")+'</b><br>'+(ok?'<span style="display:inline-flex;align-items:center;gap:6px;background:#e3f6ec;color:#146c43;border-radius:99px;padding:3px 12px;font-weight:600;font-size:.85rem">&#10003; '+esc(t("verified"))+'</span>':'<span style="color:#8a6d1a;font-size:.85rem">'+esc(T2("Verification pending","التوثيق قيد المراجعة"))+'</span>')+'</div>';
+  d.innerHTML=(P.photo_path?'<img class="avatar" style="margin:0" alt="" src="'+esc(pubUrl(P.photo_path))+'">':'')+'<div><b>'+esc(P.business_name||"")+'</b>'+(ok&&window.kcVerifiedBadge?'<span style="margin-inline-start:6px;vertical-align:-4px">'+kcVerifiedBadge(22)+'</span>':'')+'<br>'+(ok?'<span style="font-size:.85rem;color:#1573b8;font-weight:600">'+esc(t("verified"))+'</span>':'<span style="color:#8a6d1a;font-size:.85rem">'+esc(T2("Verification pending","التوثيق قيد المراجعة"))+'</span>')+'</div>';
   c.insertBefore(d,c.firstChild)}
 function parseLines(txt){
   return String(txt||"").split("\n").map(s=>s.trim()).filter(Boolean);

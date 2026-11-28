@@ -171,3 +171,5 @@ document.addEventListener("DOMContentLoaded",function(){
     document.querySelectorAll('header a[href="signup.html"]').forEach(function(a){a.remove()});
   },200);
 });
+
+function kcVerifiedBadge(px){px=px||20;return '<svg class="vbadge" width="'+px+'" height="'+px+'" viewBox="0 0 24 24" role="img" aria-label="'+(document.documentElement.lang==='ar'?'موثّق':'Verified')+'"><title>'+(document.documentElement.lang==='ar'?'موثّق من كيميت':'Verified by Kemet')+'</title><path fill="#1d9bf0" d="M12 1.2l2.4 1.6 2.9-.2 1.2 2.6 2.6 1.2-.2 2.9L22.500 12l-1.600 2.400.2 2.900-2.600 1.200-1.200 2.600-2.900-.2L12 22.800l-2.400-1.600-2.900.2-1.200-2.600-2.600-1.200.2-2.900L1.500 12l1.600-2.400-.2-2.900 2.600-1.200 1.200-2.600 2.900.2z"/><path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M7.600 12.300l3 3 5.800-6"/></svg>'}
