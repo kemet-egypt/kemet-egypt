@@ -11,7 +11,7 @@ Deno.serve(async (req) => {
       { global: { headers: { Authorization: req.headers.get("Authorization") || "" } } });
     const { data: rows } = await sb.from("listings")
       .select("id,kind,title,city,price_usd,price_unit,description,rating_avg,attributes")
-      .eq("status", "approved").limit(60);
+      .eq("active", true).limit(60);
     const catalog = (rows || []).map((r: any) =>
       `${r.id} | ${r.kind} | ${r.title} | ${r.city} | $${r.price_usd} ${r.price_unit || ""} | rating ${r.rating_avg ?? "n/a"}${r.attributes?.sample ? " | sample" : ""}`).join("\n");
     const sys = `You are Kemet's trip planning assistant for Egypt. Answer in ${lang === "ar" ? "Arabic" : "the user's language"}. ` +
