@@ -42,27 +42,36 @@
   fab.onclick=function(){if(moved){moved=false;return}p.classList.contains("on")?p.classList.remove("on"):open()};
   p.querySelector("#kb-x").onclick=function(){p.classList.remove("on")};
   // ---- account, saved chats, photo, booking
-  var sid=null;
+  var sid=null,CK="kemet_chat_v1";
+  function persist(){try{if(hist.length)localStorage.setItem(CK,JSON.stringify({h:hist,sid:sid,t:Date.now()}));else localStorage.removeItem(CK)}catch(e){}}
   function session(){return (typeof sb!=="undefined"&&sb)?sb.auth.getSession().then(function(r){return r.data&&r.data.session}).catch(function(){return null}):Promise.resolve(null)}
   function headers(se){return {"Content-Type":"application/json",apikey:C.SUPABASE_ANON_KEY,Authorization:"Bearer "+((se&&se.access_token)||C.SUPABASE_ANON_KEY)}}
-  function save(se){if(!se||!hist.length)return Promise.resolve();var title=(hist.find(function(h){return h.role==="user"})||{text:tx("untitled")}).text.slice(0,60);var row={messages:hist,title:title,updated_at:new Date().toISOString()};
+  function save(se){persist();if(!se||!hist.length)return Promise.resolve();var title=(hist.find(function(h){return h.role==="user"})||{text:tx("untitled")}).text.slice(0,60);var row={messages:hist,title:title,updated_at:new Date().toISOString()};
     if(sid)return sb.from("chat_sessions").update(row).eq("id",sid).then(function(){});
-    row.user_id=se.user.id;return sb.from("chat_sessions").insert(row).select("id").single().then(function(r){if(r.data)sid=r.data.id})}
+    row.user_id=se.user.id;return sb.from("chat_sessions").insert(row).select("id").single().then(function(r){if(r.data){sid=r.data.id;persist()}})}
+  var sq=Promise.resolve();function saveQ(se){sq=sq.then(function(){return save(se)}).catch(function(){});return sq}
   function render(list){m.innerHTML="";list.forEach(function(h){if(h.role==="user")add("u",esc(h.text));else if(h.card)card(h.card);else add("b",fmt(h.text))})}
   function card(b){var d=add("b card","");d.innerHTML="<b>"+esc(tx("bc"))+"</b>"+esc((b.invoice_no||"")+" · "+tx("tot")+": $"+Number(b.total_usd).toFixed(2))+'<br><a class="pay" href="invoice.html?id='+esc(b.order_id)+'">'+esc(tx("pay"))+'</a><a class="pay alt" href="account.html">'+esc(tx("bk"))+"</a>"}
-  function newChat(){hist=[];sid=null;m.innerHTML="";add("b",esc(tx("hi")));hl.classList.remove("on")}
+  function newChat(){hist=[];sid=null;persist();m.innerHTML="";add("b",esc(tx("hi")));hl.classList.remove("on")}
   var hl=p.querySelector("#kb-hl");
   p.querySelector("#kb-new").onclick=newChat;
   p.querySelector("#kb-hist").onclick=function(){if(hl.classList.toggle("on")===false)return;hl.innerHTML="<p>…</p>";
     session().then(function(se){if(!se){hl.innerHTML="<p>"+esc(tx("none"))+"</p>";return}
       return sb.from("chat_sessions").select("id,title,updated_at").order("updated_at",{ascending:false}).limit(30).then(function(r){var rows=r.data||[];if(!rows.length){hl.innerHTML="<p>"+esc(tx("none"))+"</p>";return}
         hl.innerHTML="";rows.forEach(function(x){var bt=document.createElement("button");bt.innerHTML=esc(x.title)+"<small>"+esc(new Date(x.updated_at).toLocaleString())+"</small>";
-          bt.onclick=function(){sb.from("chat_sessions").select("messages").eq("id",x.id).single().then(function(q){hist=q.data.messages||[];sid=x.id;render(hist);hl.classList.remove("on")})};hl.appendChild(bt)})})})};
-  // restore the latest chat after sign-in
-  session().then(function(se){if(!se)return;return sb.from("chat_sessions").select("id,messages").order("updated_at",{ascending:false}).limit(1).then(function(r){var x=r.data&&r.data[0];if(x&&x.messages&&x.messages.length&&!hist.length){hist=x.messages;sid=x.id;render(hist)}})});
+          bt.onclick=function(){sb.from("chat_sessions").select("messages").eq("id",x.id).single().then(function(q){hist=q.data.messages||[];sid=x.id;persist();render(hist);hl.classList.remove("on")})};hl.appendChild(bt)})})})};
+  // restore the chat: instantly from this device, then reconcile with the saved copy in the account
+  try{var lc=JSON.parse(localStorage.getItem(CK)||"null");if(lc&&lc.h&&lc.h.length){hist=lc.h;sid=lc.sid||null;render(hist)}}catch(e){}
+  function syncAccount(tries){session().then(function(se){if(!se){if(tries<3&&typeof sb!=="undefined"&&sb)setTimeout(function(){syncAccount(tries+1)},1500);return}
+    return sb.from("chat_sessions").select("id,messages,updated_at").order("updated_at",{ascending:false}).limit(1).then(function(r){var x=r.data&&r.data[0];
+      var lt=0;try{lt=(JSON.parse(localStorage.getItem(CK)||"{}")).t||0}catch(e){}
+      if(x&&x.messages&&x.messages.length&&(!hist.length||(!sid&&false)||(sid===x.id&&new Date(x.updated_at).getTime()>lt)||(!hist.length))){hist=x.messages;sid=x.id;persist();render(hist)}
+      else if(x&&!hist.length){}
+      else if(hist.length&&!sid){saveQ(se)}})})}
+  syncAccount(0);
   function ask(q,image,shown){if(busy)return;busy=true;sendB.disabled=true;
-    add("u",shown);hist.push({role:"user",text:q});var w=add("b","…");
-    session().then(function(se){return fetch(C.SUPABASE_URL+"/functions/v1/trip-chat",{method:"POST",headers:headers(se),body:JSON.stringify({messages:hist.map(function(h){return {role:h.role,text:h.text}}),lang:L(),image:image||""})}).then(function(r){return r.json()}).then(function(j){var a=j.text||tx("err");hist.push({role:"bot",text:a});w.innerHTML=fmt(a);if(j.booking){hist.push({role:"bot",text:tx("bc")+" "+(j.booking.invoice_no||""),card:j.booking});card(j.booking)}return save(se)})})
+    add("u",shown);hist.push({role:"user",text:q});persist();session().then(saveQ);var w=add("b","…");
+    session().then(function(se){return fetch(C.SUPABASE_URL+"/functions/v1/trip-chat",{method:"POST",headers:headers(se),body:JSON.stringify({messages:hist.map(function(h){return {role:h.role,text:h.text}}),lang:L(),image:image||""})}).then(function(r){return r.json()}).then(function(j){var a=j.text||tx("err");hist.push({role:"bot",text:a});w.innerHTML=fmt(a);if(j.booking){hist.push({role:"bot",text:tx("bc")+" "+(j.booking.invoice_no||""),card:j.booking});card(j.booking)}return saveQ(se)})})
     .catch(function(){w.textContent=tx("err")}).then(function(){busy=false;sendB.disabled=false;m.scrollTop=m.scrollHeight})}
   p.querySelector("#kb-f").onsubmit=function(e){e.preventDefault();var q=inp.value.trim();if(!q)return;inp.value="";ask(q,"",esc(q))};
   var camB=p.querySelector("#kb-cam"),fileI=p.querySelector("#kb-file");
