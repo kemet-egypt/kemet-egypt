@@ -222,3 +222,15 @@ async function saveInventory(e,id){
   if(error)pmsg("err",error.message);else pmsg("ok",T2("Saved","تم الحفظ"));
   return false;
 }
+
+// ---- payouts (draft rule: payable once a booking is marked done)
+async function loadPayouts(){
+  const host=document.getElementById("pbook");if(!host||!window.sb)return;
+  if(!document.getElementById("ppay")){var h=document.createElement("div");h.innerHTML='<h2 class="mt">'+esc(L3("Earnings and payouts","الأرباح والمدفوعات"))+'</h2><p class="sub">'+esc(L3("DRAFT payout rule: a booking becomes payable after you mark it done. Platform fee is deducted.","قاعدة مبدئية: يصبح الحجز مستحق الدفع بعد تعليمه كمكتمل. تُخصم رسوم المنصة."))+'</p><div id="ppay"></div>';host.parentNode.insertBefore(h,host.nextSibling)}
+  const {data,error}=await sb.rpc("my_partner_payouts");const b=document.getElementById("ppay");
+  if(error||!data||!data.length){b.innerHTML='<p class="hint">'+esc(L3("No bookings yet.","لا توجد حجوزات بعد."))+'</p>';return}
+  var pay=0,pend=0;data.forEach(function(x){if(x.order_status==="paid"&&x.booking_status==="done")pay+=Number(x.net_usd);else if(x.order_status==="paid"&&(x.booking_status==="confirmed"||x.booking_status==="requested"))pend+=Number(x.net_usd)});
+  b.innerHTML='<div class="kpis" style="display:flex;gap:12px;flex-wrap:wrap;margin:8px 0"><div class="kpi"><b>$'+pay.toFixed(2)+'</b><small>'+esc(L3("Payable now","مستحق الآن"))+'</small></div><div class="kpi"><b>$'+pend.toFixed(2)+'</b><small>'+esc(L3("Paid by guest, service pending","مدفوع من الضيف والخدمة قادمة"))+'</small></div></div><div style="overflow-x:auto"><table class="tbl"><tr><th>'+esc(L3("Service","الخدمة"))+'</th><th>'+esc(L3("Date","التاريخ"))+'</th><th>'+esc(L3("Net","الصافي"))+'</th><th>'+esc(L3("Status","الحالة"))+'</th></tr>'+data.map(function(x){return "<tr><td>"+esc(x.title)+"</td><td>"+esc((x.starts_at||"").slice(0,10))+"</td><td>$"+Number(x.net_usd).toFixed(2)+"</td><td>"+esc(x.booking_status+(x.order_status?" / "+x.order_status:""))+"</td></tr>"}).join("")+"</table></div>";
+}
+function L3(en,ar){return (localStorage.getItem("lang")||document.documentElement.lang||"en").slice(0,2)==="ar"?ar:en}
+document.addEventListener("DOMContentLoaded",function(){setTimeout(loadPayouts,900)});

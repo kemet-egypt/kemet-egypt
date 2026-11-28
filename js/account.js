@@ -38,8 +38,9 @@ document.addEventListener("DOMContentLoaded",function(){setTimeout(loadBookings,
 async function loadOrders(){
   const box=document.getElementById("olist");if(!box||!sb)return;
   const {data}=await sb.from("orders").select("id,invoice_no,status,total_usd,currency,fx_rate,created_at").order("created_at",{ascending:false});
+  const rr=(await sb.from("refund_requests").select("order_id,status,refund_pct,refund_usd,created_at").order("created_at",{ascending:false})).data||[];window.__rr={};rr.forEach(function(r){if(!window.__rr[r.order_id])window.__rr[r.order_id]=r});
   if(!data||!data.length){box.innerHTML='<p class="hint">'+esc(t("ac_noorders"))+'</p>';return}
-  box.innerHTML=data.map(function(o){return '<article class="bk"><div><b>'+esc(o.invoice_no)+'</b><p class="hint">'+esc(o.created_at.slice(0,10))+' · '+(o.total_usd*o.fx_rate).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+' '+esc(o.currency)+'</p></div><div class="bkr"><span class="pill s-'+(o.status==="paid"?"confirmed":o.status==="cancelled"?"cancelled":"requested")+'">'+esc(t("os_"+o.status))+'</span><a class="btn sm" href="invoice.html?id='+esc(o.id)+'">'+esc(t("inv_title"))+'</a>'+(o.status==="awaiting_payment"?'<button class="btn sm alt" onclick="cancelOrder(\''+esc(o.id)+'\')">'+esc(t("ac_cancel"))+'</button>':'')+'</div></article>'}).join("");
+  box.innerHTML=data.map(function(o){return '<article class="bk"><div><b>'+esc(o.invoice_no)+'</b><p class="hint">'+esc(o.created_at.slice(0,10))+' · '+(o.total_usd*o.fx_rate).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+' '+esc(o.currency)+'</p></div><div class="bkr"><span class="pill s-'+(o.status==="paid"?"confirmed":o.status==="cancelled"?"cancelled":"requested")+'">'+esc(t("os_"+o.status))+'</span><a class="btn sm" href="invoice.html?id='+esc(o.id)+'">'+esc(t("inv_title"))+'</a>'+(o.status==="awaiting_payment"?'<button class="btn sm alt" onclick="cancelOrder(\''+esc(o.id)+'\')">'+esc(t("ac_cancel"))+'</button>':'')+(o.status==="paid"&&!(window.__rr||{})[o.id]?'<button class="btn sm alt" onclick="requestRefund(\''+esc(o.id)+'\')">'+esc(L2("Cancel and request refund","إلغاء وطلب استرداد"))+'</button>':'')+'</div>'+refundLine(o)+'</article>'}).join("");
 }
 document.addEventListener("DOMContentLoaded",function(){setTimeout(loadOrders,150)});
 
@@ -67,4 +68,13 @@ async function savePickup(e,id){
   const {error}=await sb.rpc("set_pickup",{p_booking:id,p_pickup:f.p.value,p_dropoff:f.d.value,p_time:f.t.value,p_phone:f.ph.value});
   if(error){alert(error.message);return false}
   loadBookings();return false;
+}
+
+function refundLine(o){var r=(window.__rr||{})[o.id];if(!r)return "";var st={pending:L2("Refund requested, being processed","تم طلب الاسترداد وجارٍ المعالجة"),processed:L2("Refund processed","تم الاسترداد"),rejected:L2("Refund not approved","لم تتم الموافقة على الاسترداد")}[r.status];return '<p class="hint" style="width:100%;margin:6px 0 0">'+esc(st)+" · "+esc(r.refund_pct)+"% · $"+Number(r.refund_usd).toFixed(2)+"</p>"}
+async function requestRefund(id){
+  if(!confirm(L2("Cancel this paid order? The refund depends on how soon the service starts: 100% at 48h or more, 50% at 24 to 48h, none under 24h (draft policy, see the Refunds page).","إلغاء هذا الطلب المدفوع؟ يعتمد الاسترداد على موعد بدء الخدمة: 100% قبل 48 ساعة أو أكثر، و50% من 24 إلى 48 ساعة، ولا استرداد قبل أقل من 24 ساعة (سياسة مبدئية، راجع صفحة الاسترداد).")))return;
+  const {data,error}=await sb.rpc("request_refund",{p_order:id});
+  if(error){alert(error.message);return}
+  alert(L2("Refund requested: ","تم طلب الاسترداد: ")+data.pct+"% ($"+Number(data.refund_usd).toFixed(2)+")");
+  loadOrders();loadBookings();
 }

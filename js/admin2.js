@@ -2,6 +2,7 @@
 function a2money(n){return Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
 async function adminLoadOrders(){
   const w=document.getElementById("owrap");if(!w)return;
+  adminRefunds(w);
   adminFinance();
   const {data,error}=await sb.from("orders").select("id,tourist_id,invoice_no,status,currency,fx_rate,subtotal_usd,fee_usd,total_usd,payment_ref,created_at").order("created_at",{ascending:false}).limit(300);
   if(error){w.innerHTML='<p class="msg err">'+esc(error.message)+'</p>';return}
@@ -81,4 +82,17 @@ function finCsv(){
   const rows=[["month","service","bookings","gross_usd","fees_usd"]].concat(FIN.map(r=>[r.month,r.kind,r.bookings,r.gross_usd,r.fees_usd]));
   const blob=new Blob([rows.map(r=>r.join(",")).join("\n")],{type:"text/csv"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="kemet-financial-report.csv";document.body.appendChild(a);a.click();a.remove();
+}
+
+async function adminRefunds(w){
+  var box=document.getElementById("rrbox");if(!box){box=document.createElement("div");box.id="rrbox";w.parentNode.insertBefore(box,w)}
+  const {data}=await sb.from("refund_requests").select("id,order_id,refund_pct,refund_usd,status,created_at").order("created_at",{ascending:false}).limit(50);
+  const pend=(data||[]).filter(function(r){return r.status==="pending"});
+  box.innerHTML='<h3>Refund requests'+(pend.length?' ('+pend.length+' pending)':'')+'</h3>'+(data&&data.length?data.map(function(r){return '<div class="card-note" style="margin:6px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span>'+esc(r.created_at.slice(0,10))+' · '+esc(r.refund_pct)+'% · $'+Number(r.refund_usd).toFixed(2)+' · '+esc(r.status)+'</span>'+(r.status==="pending"?'<button class="btn sm" onclick="adminRefund(\''+r.id+'\',true)">Mark refunded</button><button class="btn sm alt" onclick="adminRefund(\''+r.id+'\',false)">Reject</button>':'')+'</div>'}).join(""):'<p class="hint">No refund requests.</p>')+'<p class="hint">Send the money back from the Paymob dashboard (Payments, open the transaction, Refund), then press Mark refunded here.</p>';
+}
+async function adminRefund(id,ok){
+  const note=prompt(ok?"Note for the tourist (optional)":"Reason (shown to the tourist)")||null;
+  const {error}=await sb.rpc("admin_process_refund",{p_req:id,p_approve:ok,p_note:note});
+  if(error){alert(error.message);return}
+  adminLoadOrders();
 }

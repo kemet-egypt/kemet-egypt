@@ -77,3 +77,8 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})})}
+
+// report uncaught errors to the admin error log (throttled by the database)
+(function(){var sent=0;function rep(m){if(sent>=3||!window.APP_CONFIG)return;sent++;try{fetch(APP_CONFIG.SUPABASE_URL+"/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:APP_CONFIG.SUPABASE_ANON_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({page:location.pathname,msg:String(m).slice(0,480),ua:navigator.userAgent.slice(0,120)})})}catch(e){}}
+window.addEventListener("error",function(e){if(e.message&&!/ResizeObserver|Script error/.test(e.message))rep(e.message+" @"+(e.filename||"").split("/").pop()+":"+e.lineno)});
+window.addEventListener("unhandledrejection",function(e){rep("promise: "+(e.reason&&e.reason.message||e.reason))})})();
