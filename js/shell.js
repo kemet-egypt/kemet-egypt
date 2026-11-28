@@ -31,7 +31,7 @@ function build(user,role){
   }).join("");
   var extra="";
   if(role.partner)extra+='<a class="ap-link" href="partner-dashboard.html">'+ic("biz")+'<span data-i="ap_biz">'+t("ap_biz")+'</span></a>';
-  if(role.admin)extra+='<a class="ap-link" href="admin.html">'+ic("admin")+'<span data-i="ap_admin">'+t("ap_admin")+'</span></a>';
+  if(role.admin)extra+='<a class="ap-link" href="/admin/">'+ic("admin")+'<span data-i="ap_admin">'+t("ap_admin")+'</span></a>';
   var side=document.createElement("aside");side.className="ap-side";
   side.innerHTML='<a class="ap-logo" href="app.html"><svg width="30" height="30" viewBox="0 0 32 32" fill="none"><path d="M16 3 30 28H2Z" stroke="#e8c773" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 3 22 28" stroke="#e8c773" stroke-width="1.6"/></svg><span class="brand">Kemet</span></a><nav class="ap-nav">'+nav+extra+'</nav><div class="ap-user"><span class="ap-av">'+(user.email||"?").charAt(0).toUpperCase()+'</span><span class="ap-em">'+(user.email||"")+'</span><button class="ap-out" onclick="logout()" title="Log out" aria-label="Log out">'+ic("out")+'</button></div>';
   var top=document.createElement("div");top.className="ap-top";

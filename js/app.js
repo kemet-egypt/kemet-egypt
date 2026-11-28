@@ -50,7 +50,10 @@ async function resend(){if(!guard())return;const {error}=await sb.auth.resend({t
 async function login(e){
   e.preventDefault();if(!guard())return;
   const {error}=await sb.auth.signInWithPassword({email:e.target.email.value.trim(),password:e.target.password.value});
-  if(error)return msg("err",error.message);location.href="app.html";
+  if(error)return msg("err",error.message);
+  try{const {data:{user}}=await sb.auth.getUser();const r=await sb.from("profiles").select("role").eq("id",user.id).maybeSingle();
+    if(r.data&&r.data.role==="admin"){await sb.auth.signOut();location.href="/admin/";return}}catch(_){}
+  location.href="app.html";
 }
 // ---- partner signup
 function partnerCat(){

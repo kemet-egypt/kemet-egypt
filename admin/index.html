@@ -1,0 +1,135 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Kemet Admin Console</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+*{box-sizing:border-box}html,body{margin:0}body{font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0e1420;color:#e6ebf5}
+a{color:#7cc4ff}button,input,select{font:inherit}
+.hide{display:none!important}
+/* login */
+#lg{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(1100px 500px at 20% -10%,#1d2b4a,transparent),#0b101a}
+#lg form{width:100%;max-width:400px;background:#131b2b;border:1px solid #243049;border-radius:14px;padding:30px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#lg .bd{display:inline-block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#f6c453;border:1px solid #f6c45355;border-radius:6px;padding:3px 8px;margin-bottom:14px}
+#lg h1{margin:0 0 4px;font-size:22px}#lg p{margin:0 0 20px;color:#8c9ab5}
+label{display:block;margin:12px 0 5px;color:#aab7d0;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+input,select{width:100%;padding:11px 12px;border-radius:8px;border:1px solid #2b3a58;background:#0e1524;color:#e6ebf5}
+input:focus,select:focus{outline:2px solid #3b82f6;border-color:#3b82f6}
+.btn{border:0;border-radius:8px;padding:10px 16px;background:#3b82f6;color:#fff;font-weight:600;cursor:pointer}.btn:hover{background:#2f6fd8}
+.btn.s{padding:6px 10px;font-size:12px}.btn.g{background:#1f2c46;color:#dbe6fb;border:1px solid #324466}.btn.g:hover{background:#27375a}.btn.r{background:#b4313f}.btn.ok{background:#1f8f58}
+#lg .btn{width:100%;margin-top:18px}
+.err{color:#ff8b95;margin-top:12px;min-height:18px}.okm{color:#6be2a3}
+/* app */
+#app{display:flex;min-height:100vh}
+aside{width:232px;background:#0a0f19;border-inline-end:1px solid #1c2740;padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;flex:none}
+aside .br{font-weight:800;font-size:17px;padding:4px 10px 14px;display:flex;align-items:center;gap:8px}aside .br span{font-size:10px;color:#f6c453;border:1px solid #f6c45355;border-radius:5px;padding:2px 6px;letter-spacing:.1em}
+aside nav{display:flex;flex-direction:column;gap:2px;flex:1;overflow:auto}
+aside nav button{text-align:start;background:none;border:0;color:#9fb0cf;padding:10px 12px;border-radius:8px;cursor:pointer;display:flex;gap:10px;align-items:center}
+aside nav button:hover{background:#141d31;color:#fff}aside nav button.on{background:#1b2a4a;color:#fff;box-shadow:inset 3px 0 #3b82f6}
+aside .me{font-size:12px;color:#7f8fb0;padding:10px;border-top:1px solid #1c2740;word-break:break-all}
+main{flex:1;min-width:0;padding:26px 30px 60px}
+main h1{margin:0 0 4px;font-size:24px}main .sub{color:#8c9ab5;margin:0 0 20px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:22px}
+.kp div{background:#131b2b;border:1px solid #243049;border-radius:12px;padding:16px}.kp b{display:block;font-size:26px}.kp small{color:#8c9ab5}
+.tw{overflow:auto;border:1px solid #243049;border-radius:12px;background:#111826}
+table{width:100%;border-collapse:collapse;min-width:640px}th{text-align:start;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#8c9ab5;padding:11px 12px;background:#0f1624;position:sticky;top:0}
+td{padding:11px 12px;border-top:1px solid #1d2840;vertical-align:top}td small{color:#8c9ab5}
+tr:hover td{background:#141d30}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;background:#243049;color:#cdd8ee}.pill.confirmed,.pill.approved,.pill.paid,.pill.completed,.pill.admin{background:#12432d;color:#7ff0b4}.pill.requested,.pill.under_review,.pill.awaiting_payment,.pill.pending,.pill.draft{background:#4a3a0f;color:#ffd978}.pill.declined,.pill.rejected,.pill.cancelled,.pill.refunded{background:#4b1b24;color:#ff9aa5}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:14px}.bar label{margin:0}.bar input{width:auto}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:720px}
+h2{font-size:16px;margin:26px 0 10px}
+.toast{position:fixed;inset-block-end:18px;inset-inline-end:18px;background:#1f2c46;border:1px solid #324466;padding:11px 16px;border-radius:10px;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+@media(max-width:860px){#app{flex-direction:column}aside{width:auto;height:auto;position:static;flex-direction:row;align-items:center;padding:8px;overflow:auto;border-inline-end:0;border-bottom:1px solid #1c2740}aside .br{padding:4px 8px}aside nav{flex-direction:row;overflow:auto;flex:1}aside nav button{white-space:nowrap}aside .me{display:none}main{padding:18px 14px 50px}}
+</style></head><body>
+<div id="lg"><form id="lf" autocomplete="on"><span class="bd">Restricted</span><h1>Kemet Admin Console</h1><p>Administrators only. Tourist and partner accounts cannot sign in here.</p>
+<label for="em">Admin email</label><input id="em" type="email" autocomplete="username" required>
+<label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+<button class="btn" id="lb">Sign in to admin</button><div class="err" id="le" role="alert"></div></form></div>
+<div id="app" class="hide"><aside><div class="br">&#9650; Kemet <span>ADMIN</span></div><nav id="nv"></nav><div class="me" id="me"></div></aside><main><div id="ct"></div></main></div>
+<div id="tt" class="toast hide"></div>
+<script src="/config.js"></script><script src="/js/supabase.js"></script>
+<script>
+const C=window.APP_CONFIG;
+const sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY,{auth:{storageKey:"kemet-admin-auth",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const m2=n=>Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const pill=s=>'<span class="pill '+esc(s)+'">'+esc(String(s||"").replace(/_/g," "))+'</span>';
+const dt=s=>s?String(s).slice(0,10):"";
+function toast(t,bad){const e=$("tt");e.textContent=t;e.style.borderColor=bad?"#b4313f":"#324466";e.classList.remove("hide");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.add("hide"),3500)}
+const TABS=[["ov","Overview"],["bk","Bookings"],["pt","Partners"],["od","Orders"],["fn","Finance"],["ls","Listings"],["us","Users"],["rp","Reports"],["st","Settings"]];
+let ME=null,CUR="ov";
+async function enter(user){
+  const {data:p}=await sb.from("profiles").select("role,full_name").eq("id",user.id).maybeSingle();
+  if(!p||p.role!=="admin"){await sb.auth.signOut();throw new Error("This account is not an administrator. Admin access is not available for tourist or partner accounts.")}
+  ME=user;$("lg").classList.add("hide");$("app").classList.remove("hide");$("me").textContent=user.email;
+  $("nv").innerHTML=TABS.map(t=>'<button data-t="'+t[0]+'">'+t[1]+'</button>').join("")+'<button id="so">Sign out</button>';
+  $("nv").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="so"){sb.auth.signOut().then(()=>location.reload());return}show(b.dataset.t)};
+  show(location.hash.slice(1)||"ov");
+}
+$("lf").onsubmit=async e=>{e.preventDefault();$("le").textContent="";$("lb").disabled=true;
+  try{const {data,error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});if(error)throw new Error(error.message);await enter(data.user)}
+  catch(x){$("le").textContent=x.message}$("lb").disabled=false};
+function show(t){if(!TABS.find(x=>x[0]===t))t="ov";CUR=t;location.hash=t;document.querySelectorAll("#nv button[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  const x=VIEWS[t];$("ct").innerHTML='<h1>'+x[0]+'</h1><p class="sub">'+x[1]+'</p><div id="vw">Loading...</div>';x[2]().catch(er=>{$("vw").innerHTML='<p class="err">'+esc(er.message)+'</p>'})}
+async function people(ids){const o={},l=[...new Set(ids.filter(Boolean))];if(!l.length)return o;const {data}=await sb.from("profiles").select("id,full_name,phone,email").in("id",l);(data||[]).forEach(p=>o[p.id]=p);return o}
+const tbl=(h,rows)=>rows.length?'<div class="tw"><table><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table></div>':'<p class="sub">Nothing here yet.</p>';
+const cnt=async(t,f)=>{let q=sb.from(t).select("id",{count:"exact",head:true});if(f)q=f(q);const {count}=await q;return count||0};
+const VIEWS={
+ov:["Overview","Live numbers across the platform.",async()=>{
+  const [u,l,b,pp,o,op]=await Promise.all([cnt("profiles"),cnt("listings"),cnt("bookings"),cnt("partners",q=>q.in("status",["under_review","pending"])),cnt("orders"),cnt("orders",q=>q.eq("status","awaiting_payment"))]);
+  const {data:ords}=await sb.from("orders").select("total_usd,fee_usd,status");const paid=(ords||[]).filter(x=>x.status==="paid");
+  const {data:rb}=await sb.from("bookings").select("id,tourist_id,listing_id,starts_at,total_usd,status,created_at").order("created_at",{ascending:false}).limit(6);
+  const pe=await people((rb||[]).map(x=>x.tourist_id));
+  $("vw").innerHTML='<div class="kp">'+[["Users",u],["Listings",l],["Bookings",b],["Orders",o],["Awaiting payment",op],["Partners to review",pp],["Paid revenue","$"+m2(paid.reduce((s,x)=>s+Number(x.total_usd),0))],["Platform fees","$"+m2(paid.reduce((s,x)=>s+Number(x.fee_usd),0))]].map(k=>'<div><b>'+k[1]+'</b><small>'+k[0]+'</small></div>').join("")+'</div><h2>Latest bookings</h2>'+
+  tbl(["Guest","Date","Total","Status"],(rb||[]).map(x=>'<tr><td>'+esc((pe[x.tourist_id]||{}).full_name||"-")+'</td><td>'+dt(x.starts_at)+'</td><td>$'+m2(x.total_usd)+'</td><td>'+pill(x.status)+'</td></tr>'))}],
+bk:["Bookings","Service bookings and destination visits.",async()=>{
+  const {data:b}=await sb.from("bookings").select("id,tourist_id,listing_id,starts_at,ends_at,total_usd,status,guests,driver_name,created_at").order("created_at",{ascending:false}).limit(300);
+  const {data:d}=await sb.from("destination_bookings").select("id,tourist_id,destination,visit_date,slot,guests,status,created_at").order("created_at",{ascending:false}).limit(300);
+  const pe=await people([...(b||[]),...(d||[])].map(x=>x.tourist_id));const ids=[...new Set((b||[]).map(x=>x.listing_id))];let ti={};
+  if(ids.length){const {data:ls}=await sb.from("listings").select("id,title,city").in("id",ids);(ls||[]).forEach(l=>ti[l.id]=l)}
+  const A=(k,id,s)=>(s==="requested"?'<button class="btn s ok" onclick="setSt(\''+k+'\',\''+id+'\',\'confirmed\')">Confirm</button><button class="btn s r" onclick="setSt(\''+k+'\',\''+id+'\',\'declined\')">Decline</button>':s==="confirmed"?'<button class="btn s g" onclick="setSt(\''+k+'\',\''+id+'\',\'completed\')">Complete</button><button class="btn s r" onclick="setSt(\''+k+'\',\''+id+'\',\'declined\')">Cancel</button>':"");
+  $("vw").innerHTML='<h2 style="margin-top:0">Service bookings</h2>'+tbl(["Guest","Service","Dates","Guests","Total","Status","Actions"],(b||[]).map(x=>{const p=pe[x.tourist_id]||{},l=ti[x.listing_id]||{};return '<tr><td><b>'+esc(p.full_name||"-")+'</b><br><small>'+esc(p.email||"")+'</small></td><td>'+esc(l.title||"-")+'<br><small>'+esc(l.city||"")+(x.driver_name?" · "+esc(x.driver_name):"")+'</small></td><td>'+dt(x.starts_at)+(x.ends_at&&x.ends_at!==x.starts_at?" to "+dt(x.ends_at):"")+'</td><td>'+esc(x.guests||1)+'</td><td>$'+m2(x.total_usd)+'</td><td>'+pill(x.status)+'</td><td class="acts">'+A("bookings",x.id,x.status)+'</td></tr>'}))+
+  '<h2>Destination visits</h2>'+tbl(["Guest","Destination","Date","Slot","Guests","Status","Actions"],(d||[]).map(x=>{const p=pe[x.tourist_id]||{};return '<tr><td><b>'+esc(p.full_name||"-")+'</b><br><small>'+esc(p.email||"")+'</small></td><td>'+esc(x.destination)+'</td><td>'+esc(x.visit_date)+'</td><td>'+esc(x.slot)+'</td><td>'+esc(x.guests)+'</td><td>'+pill(x.status)+'</td><td class="acts">'+A("destination_bookings",x.id,x.status)+'</td></tr>'}))}],
+pt:["Partners","Review applications and documents.",async()=>{
+  const {data}=await sb.from("partners").select("id,user_id,category,business_name,city,details,documents,status,created_at").order("created_at",{ascending:false}).limit(300);
+  window.PT=data||[];const pe=await people(PT.map(x=>x.user_id));
+  $("vw").innerHTML=tbl(["Partner","Type","City","Details","Status","Docs","Actions"],PT.map(x=>{const p=pe[x.user_id]||{},d=x.details||{},n=Object.keys(x.documents||{}).length;
+   return '<tr><td><b>'+esc(x.business_name||"-")+'</b><br><small>'+esc(p.full_name||"")+" · "+esc(p.email||"")+'</small></td><td>'+esc(x.category)+'</td><td>'+esc(x.city||"")+'</td><td><small>'+esc([d.languages,d.areas&&("Areas: "+d.areas),d.years&&(d.years+" yrs"),d.license_no&&("Lic. "+d.license_no)].filter(Boolean).join(" · "))+'</small></td><td>'+pill(x.status)+'</td><td>'+(n?'<button class="btn s g" onclick="docs(\''+x.id+'\')">View ('+n+')</button>':"-")+'</td><td class="acts">'+(x.status!=="approved"?'<button class="btn s ok" onclick="setSt(\'partners\',\''+x.id+'\',\'approved\')">Approve</button>':"")+(x.status!=="rejected"?'<button class="btn s r" onclick="setSt(\'partners\',\''+x.id+'\',\'rejected\')">Reject</button>':"")+'</td></tr>'}))}],
+od:["Orders","Payments and refunds.",async()=>{
+  const {data}=await sb.from("orders").select("id,tourist_id,invoice_no,status,currency,fx_rate,total_usd,payment_ref,created_at").order("created_at",{ascending:false}).limit(300);
+  const pe=await people((data||[]).map(x=>x.tourist_id));
+  $("vw").innerHTML=tbl(["Invoice","Guest","Total","Status","Created","Actions"],(data||[]).map(o=>{const p=pe[o.tourist_id]||{};return '<tr><td><b>'+esc(o.invoice_no)+'</b></td><td>'+esc(p.full_name||"-")+'<br><small>'+esc(p.email||"")+'</small></td><td>$'+m2(o.total_usd)+'<br><small>'+m2(o.total_usd*o.fx_rate)+" "+esc(o.currency)+'</small></td><td>'+pill(o.status)+(o.payment_ref?'<br><small>'+esc(o.payment_ref)+'</small>':"")+'</td><td>'+dt(o.created_at)+'</td><td class="acts">'+(o.status==="awaiting_payment"?'<button class="btn s ok" onclick="ordSt(\''+o.id+'\',\'paid\')">Mark paid</button><button class="btn s r" onclick="ordSt(\''+o.id+'\',\'cancelled\')">Cancel</button>':o.status==="paid"?'<button class="btn s g" onclick="ordSt(\''+o.id+'\',\'refunded\')">Refund</button>':"")+'</td></tr>'}))}],
+fn:["Finance","Gross, platform fees and supplier payouts.",async()=>{
+  const today=new Date().toISOString().slice(0,10),f=($("ff")||{}).value||today.slice(0,4)+"-01-01",t=($("ft")||{}).value||today;
+  const {data,error}=await sb.rpc("admin_report",{p_from:f,p_to:t});if(error)throw error;window.FIN=data||[];
+  const g=FIN.reduce((s,r)=>s+Number(r.gross_usd),0),fe=FIN.reduce((s,r)=>s+Number(r.fees_usd),0),n=FIN.reduce((s,r)=>s+Number(r.bookings),0);
+  $("vw").innerHTML='<div class="bar"><label>From<input id="ff" type="date" value="'+f+'"></label><label>To<input id="ft" type="date" value="'+t+'"></label><button class="btn" onclick="VIEWS.fn[2]().catch(e=>toast(e.message,1))">Update</button><button class="btn g" onclick="csv()">Export CSV</button></div><div class="kp">'+[["Bookings",n],["Gross","$"+m2(g)],["Platform fees","$"+m2(fe)],["Due to suppliers","$"+m2(g-fe)]].map(k=>'<div><b>'+k[1]+'</b><small>'+k[0]+'</small></div>').join("")+'</div>'+tbl(["Month","Service","Bookings","Gross","Fees"],FIN.map(r=>'<tr><td>'+esc(r.month)+'</td><td>'+esc(r.kind)+'</td><td>'+r.bookings+'</td><td>$'+m2(r.gross_usd)+'</td><td>$'+m2(r.fees_usd)+'</td></tr>'))}],
+ls:["Listings","Every service on the platform. Price changes apply instantly on the site and in both chat bots.",async()=>{
+  const {data}=await sb.from("listings").select("id,kind,title,city,price_usd,price_unit,active,attributes").order("city").limit(400);
+  $("vw").innerHTML=tbl(["Title","Type","City","Price (USD)","Active","Actions"],(data||[]).map(l=>'<tr><td>'+esc(l.title)+(l.attributes&&l.attributes.sample?' <span class="pill">sample</span>':"")+'</td><td>'+esc(l.kind)+'</td><td>'+esc(l.city||"")+'</td><td><input id="p'+l.id+'" type="number" min="0" step="0.01" value="'+esc(l.price_usd==null?"":l.price_usd)+'" style="width:110px"> <small>'+esc(l.price_unit||"")+'</small></td><td>'+pill(l.active?"approved":"declined").replace(/approved|declined/,l.active?"active":"hidden")+'</td><td class="acts"><button class="btn s" onclick="savePrice(\''+l.id+'\')">Save price</button><button class="btn s g" onclick="toggleL(\''+l.id+'\','+(!l.active)+')">'+(l.active?"Hide":"Show")+'</button></td></tr>'))}],
+us:["Users","All accounts and their roles.",async()=>{
+  const {data}=await sb.from("profiles").select("id,full_name,email,phone,role,created_at").order("created_at",{ascending:false}).limit(500);
+  $("vw").innerHTML=tbl(["Name","Email","Phone","Role","Joined"],(data||[]).map(u=>'<tr><td>'+esc(u.full_name||"-")+'</td><td>'+esc(u.email||"")+'</td><td>'+esc(u.phone||"")+'</td><td>'+pill(u.role||"tourist")+'</td><td>'+dt(u.created_at)+'</td></tr>'))}],
+rp:["Reports","Listings flagged by users.",async()=>{
+  const {data}=await sb.from("reports").select("id,target_type,target_id,reason,status,created_at").order("created_at",{ascending:false}).limit(200);
+  $("vw").innerHTML=tbl(["Status","Target","Reason","Actions"],(data||[]).map(r=>'<tr><td>'+pill(r.status)+'<br><small>'+dt(r.created_at)+'</small></td><td>'+esc(r.target_type)+'<br><small>'+esc(r.target_id)+'</small></td><td>'+esc(r.reason)+'</td><td class="acts">'+(r.target_type==="listing"?'<button class="btn s g" onclick="toggleL(\''+esc(r.target_id)+'\',false)">Hide listing</button>':"")+(r.status==="open"?'<button class="btn s ok" onclick="repSt(\''+r.id+'\',\'reviewed\')">Reviewed</button><button class="btn s g" onclick="repSt(\''+r.id+'\',\'dismissed\')">Dismiss</button>':"")+'</td></tr>'))}],
+st:["Settings","Platform fee and indicative exchange rates.",async()=>{
+  const {data}=await sb.from("platform_settings").select("key,value");const m={};(data||[]).forEach(r=>m[r.key]=r.value);const rates=(m.fx&&m.fx.rates)||{},pct=m.fees&&m.fees.platform_fee_pct;
+  $("vw").innerHTML='<form id="sf" class="f" onsubmit="saveSet(event)"><label>Platform fee %<input name="pct" type="number" min="0" max="50" step="0.1" value="'+esc(pct==null?10:pct)+'"></label>'+Object.keys(rates).filter(k=>k!=="USD").map(k=>'<label>USD to '+esc(k)+'<input name="fx_'+esc(k)+'" type="number" min="0.0001" step="any" value="'+esc(rates[k])+'"></label>').join("")+'<div style="grid-column:1/-1"><button class="btn">Save settings</button></div></form>'}]
+};
+async function setSt(t,id,s){const {error}=await sb.from(t).update({status:s}).eq("id",id);if(error)return toast(error.message,1);toast("Saved");show(CUR)}
+async function ordSt(id,s){let ref=null;if(s==="paid"){ref=prompt("Payment reference (optional)","");if(ref===null)return}else if(!confirm("Are you sure?"))return;const {error}=await sb.rpc("admin_set_order",{p_order:id,p_status:s,p_ref:ref||null});if(error)return toast(error.message,1);toast("Saved");show(CUR)}
+async function repSt(id,s){const {error}=await sb.from("reports").update({status:s}).eq("id",id);if(error)return toast(error.message,1);show(CUR)}
+async function savePrice(id){const v=$("p"+id).value;if(v===""||+v<0)return toast("Enter a valid price",1);const {error}=await sb.from("listings").update({price_usd:+v}).eq("id",id);toast(error?error.message:"Price saved",!!error)}
+async function toggleL(id,a){const {error}=await sb.from("listings").update({active:a}).eq("id",id);if(error)return toast(error.message,1);toast("Saved");if(CUR==="ls")show("ls")}
+async function saveSet(e){e.preventDefault();const f=e.target,rates={USD:1};[...f.elements].forEach(el=>{if(el.name&&el.name.indexOf("fx_")===0)rates[el.name.slice(3)]=+el.value});const pct=+f.elements.pct.value;
+  if(!(pct>=0&&pct<=50)||Object.values(rates).some(v=>!(v>0)))return toast("Invalid value",1);
+  const a=await sb.from("platform_settings").upsert({key:"fx",value:{base:"USD",as_of:new Date().toISOString().slice(0,10),note:"Indicative rates, set by the admin",rates},updated_at:new Date().toISOString()});
+  const b=await sb.from("platform_settings").upsert({key:"fees",value:{platform_fee_pct:pct},updated_at:new Date().toISOString()});
+  const er=a.error||b.error;toast(er?er.message:"Settings saved",!!er)}
+async function docs(id){const p=PT.find(x=>x.id===id);if(!p)return;const w=window.open("","_blank");const rows=[];
+  for(const k of Object.keys(p.documents||{})){const l=Array.isArray(p.documents[k])?p.documents[k]:[p.documents[k]];for(const path of l){const {data}=await sb.storage.from("verification-docs").createSignedUrl(path,3600);rows.push('<p><b>'+esc(k)+'</b><br>'+(data&&data.signedUrl?'<a target="_blank" rel="noopener" href="'+esc(data.signedUrl)+'">'+esc(path.split("/").pop())+'</a>':"unavailable")+'</p>')}}
+  if(w)w.document.write('<body style="font:14px system-ui;padding:20px"><h3>'+esc(p.business_name||"")+' documents</h3>'+rows.join("")+'</body>')}
+function csv(){const r=[["month","service","bookings","gross_usd","fees_usd"]].concat(FIN.map(x=>[x.month,x.kind,x.bookings,x.gross_usd,x.fees_usd]));const b=new Blob([r.map(x=>x.join(",")).join("\n")],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="kemet-finance.csv";a.click()}
+sb.auth.getSession().then(async({data})=>{if(data.session){try{await enter(data.session.user)}catch(x){$("le").textContent=x.message}}});
+</script></body></html>
