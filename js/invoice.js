@@ -12,6 +12,31 @@ async function loadInvoice(){
    (bk||[]).map(function(b){return '<tr><td>'+esc(b.listings&&b.listings.title)+'<br><small>'+esc(b.listings&&b.listings.city||"")+'</small></td><td>'+esc((b.starts_at||"").slice(0,10))+(b.ends_at&&b.ends_at!==b.starts_at?' → '+esc(b.ends_at.slice(0,10)):'')+'</td><td>'+b.guests+'</td><td>'+esc(fmt(+b.total_usd))+'</td></tr>'}).join("")+
    '</tbody></table><div class="sumrow"><span>'+esc(t("tr_sub"))+'</span><b>'+esc(fmt(+o.subtotal_usd))+'</b></div><div class="sumrow"><span>'+esc(t("tr_fee"))+'</span><b>'+esc(fmt(+o.fee_usd))+'</b></div><div class="sumrow tot"><span>'+esc(t("tr_total"))+'</span><b>'+esc(fmt(+o.total_usd))+'</b></div>'+
    '<p class="hint">'+esc(t("tr_fx_rate"))+' 1 USD = '+r+' '+esc(o.currency)+'. '+esc(t("tr_pay_note"))+'</p>'+
+   (o.status==="awaiting_payment"?'<p><button class="btn" id="paybtn">'+esc(t("pay_card"))+'</button></p><p class="hint">'+esc(t("pay_secure"))+'</p><p class="msg" id="paymsg"></p>':o.status==="paid"?'<p class="msg ok" style="display:block">'+esc(t("pay_done"))+'</p>':'')+
    '<p><button class="btn" onclick="window.print()">'+esc(t("inv_print"))+'</button> <a class="btn alt" href="app.html#orders">'+esc(t("ac_bookings"))+'</a></p>';
 }
-document.addEventListener("DOMContentLoaded",function(){setTimeout(loadInvoice,80)});
+function payMsg(k,err){var m=document.getElementById("paymsg");if(!m)return;m.textContent=t(k);m.className="msg "+(err?"err":"ok");m.style.display="block"}
+async function startPay(id){
+  var b=document.getElementById("paybtn");b.disabled=true;payMsg("pay_wait");
+  try{
+    var {data:{session}}=await sb.auth.getSession(),C=window.APP_CONFIG;
+    var r=await fetch(C.SUPABASE_URL+"/functions/v1/paymob",{method:"POST",headers:{"Content-Type":"application/json",apikey:C.SUPABASE_ANON_KEY,Authorization:"Bearer "+session.access_token},body:JSON.stringify({order_id:id})});
+    var j=await r.json();
+    if(j.configured===false){b.disabled=false;payMsg("pay_off");return}
+    if(j.checkout_url){location.href=j.checkout_url;return}
+    b.disabled=false;payMsg("pay_err",true);
+  }catch(e){b.disabled=false;payMsg("pay_err",true)}
+}
+async function afterPay(id){
+  payMsg("pay_check");
+  for(var i=0;i<12;i++){
+    var {data:o}=await sb.from("orders").select("status").eq("id",id).maybeSingle();
+    if(o&&o.status==="paid"){location.href="invoice.html?id="+id;return}
+    await new Promise(function(r){setTimeout(r,2500)});
+  }
+  payMsg("pay_pending",true);
+}
+document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){loadInvoice().then(function(){
+  var id=new URLSearchParams(location.search).get("id"),b=document.getElementById("paybtn");
+  if(b){b.addEventListener("click",function(){startPay(id)});if(new URLSearchParams(location.search).get("paid"))afterPay(id)}
+})},80)});
