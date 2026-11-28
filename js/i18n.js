@@ -1,0 +1,116 @@
+// Add a language by adding a new key below (and an <option> is generated automatically).
+const I18N = {
+ en:{name:"English",dir:"ltr",
+  nav_dest:"Destinations",d_h:"Explore Egypt",d_p:"Pick a destination, choose a date and a time slot, and book. No account needed to browse.",d_book:"Book a visit",d_date:"Date",d_slot:"Time slot",d_guests:"Guests",d_confirm:"Confirm booking",d_login:"Log in to book",d_ok:"Booking requested. You can see it in your account.",s_morning:"Morning (08:00)",s_noon:"Midday (12:00)",s_evening:"Evening (17:00)",a_bookings:"My bookings",d_cancel:"Close",
+  nav_how:"How it works",nav_services:"Services",nav_partners:"Become a partner",nav_login:"Log in",nav_signup:"Sign up",
+  hero_h:"Your whole Egypt trip, planned and booked in one place",
+  hero_p:"Airport pickup, hotel or apartment, a local guide and the best restaurants. Pick what you need, pay once, and arrive to a trip that is already sorted.",
+  hero_cta1:"Start planning",hero_cta2:"Become a partner",
+  sv_h:"Everything for your trip",sv_p:"Verified local partners across Cairo, Giza, Luxor, Aswan, Sharm and beyond.",
+  sv1:"Airport pickup",sv1p:"Choose your car type and a verified driver. Waiting for you at arrivals.",
+  sv2:"Hotels and apartments",sv2p:"Hotels, or a rental apartment near the Pyramids, the Red Sea or the Nile.",
+  sv3:"Tour guides",sv3p:"Licensed guides by language and speciality, priced per hour.",
+  sv4:"Restaurants",sv4p:"Local favourites and fine dining, picked for your taste and budget.",
+  how_h:"How it works",how1:"Create your account",how1p:"Sign up in a minute and confirm your email.",how2:"Build your trip",how2p:"Add a pickup, a stay, a guide and meals. Or tell our AI assistant your budget (coming soon).",how3:"Book and go",how3p:"Pay securely by card in USD (coming soon) and get everything in one itinerary.",
+  ai_h:"An AI trip planner, coming soon",ai_p:"Tell it your dates and budget. It builds a full plan from real, verified listings and books it for you.",
+  trust_h:"Verified partners only",trust_p:"Every driver, guide, hotel and property owner uploads ID and credentials and is reviewed before going live.",
+  band_h:"Own a car, hotel, apartment, or guide in Egypt?",band_p:"Join as a partner and reach travellers from all over the world.",band_cta:"Partner program",
+  eb1:"Egypt, curated",eb2:"Destinations",eb3:"Everything in one trip",eb4:"AI trip assistant coming soon",eb5:"Partner program",hero_cta3:"Explore destinations",st1:"destinations to explore",st2:"services, one booking",st3:"languages, with more coming",st4:"support, always on",cr_link:"Photo credits",cr_h:"Photo credits",cr_p:"Photos are used under their open licenses. Thank you to the photographers.",
+  foot:"Built in Egypt for the world.",
+  p_hero_h:"Grow your tourism business with us",p_hero_p:"List your services, reach international travellers and get paid for every booking. We only earn when you do.",p_cta:"Apply as a partner",
+  p_who:"Who can join",
+  w1:"Drivers",w1p:"Airport transfers and city rides. Add your car details, photos and driving license.",
+  w2:"Hotel owners",w2p:"Manage rooms and availability from a dashboard. Proof of ownership or management required.",
+  w3:"Tour guides",w3p:"Show your languages, skills and credentials. Set your hourly rate.",
+  w4:"Property owners",w4p:"Rent out apartments near the Pyramids, Sharm, Hurghada and more.",
+  p_how:"How the partner program works",ph1:"Apply",ph1p:"Create your partner account and choose your category.",ph2:"Verify",ph2p:"Upload your national ID and the documents for your category. We review them.",ph3:"Go live",ph3p:"Publish listings, receive bookings and get paid.",
+  p_fee:"Simple pricing",p_feep:"Free to join. A small fee per completed booking. Sponsored placement is available if you want more visibility.",
+  f_signup:"Create your account",f_signup_sub:"Plan and book your Egypt trip.",f_name:"Full name",f_email:"Email",f_phone:"Phone (with country code)",f_pass:"Password",f_pass_h:"At least 8 characters",f_nat:"Nationality (optional)",f_passport:"Passport number (optional)",f_photo:"Profile photo (optional)",
+  f_submit:"Create account",f_have:"Already have an account?",f_login:"Log in",f_noacc:"New here?",
+  f_code_h:"Check your email",f_code_p:"We sent a verification code to your email. Enter it below.",f_code:"Verification code",f_verify:"Verify",f_resend:"Send a new code",
+  pf_title:"Apply as a partner",pf_sub:"Tell us about your business and upload your documents.",pf_cat:"I am a",c_driver:"Driver",c_hotel:"Hotel owner / manager",c_guide:"Tour guide",c_property:"Property owner",
+  pf_biz:"Business or display name",pf_city:"City / area",pf_id_f:"National ID, front",pf_id_b:"National ID, back",pf_lic_f:"Driving license, front",pf_lic_b:"Driving license, back",pf_car:"Car make, model and year",pf_photos:"Car photos",
+  pf_own:"Proof of ownership or management",pf_langs:"Languages spoken (comma separated)",pf_skills:"Skills and specialities",pf_cred:"Guide license or credentials",pf_prop:"Property deed or contract",pf_propphotos:"Property photos",
+  pf_ok:"Application received. Confirm your email, then we will review your documents.",
+  l_title:"Welcome back",l_sub:"Log in to your account.",l_forgot:"Forgot password?",
+  a_title:"My account",a_save:"Save changes",a_saved:"Saved.",a_logout:"Log out",a_status:"Application status",a_pending:"Under review",
+  e_cfg:"The backend is not connected yet. Add your Supabase keys in config.js.",e_gen:"Something went wrong. Please try again."
+ },
+ ar:{name:"العربية",dir:"rtl",
+  nav_dest:"الوجهات",d_h:"استكشف مصر",d_p:"اختر وجهة وتاريخًا وموعدًا واحجز. يمكنك التصفح بدون حساب.",d_book:"احجز زيارة",d_date:"التاريخ",d_slot:"الموعد",d_guests:"عدد الأشخاص",d_confirm:"تأكيد الحجز",d_login:"سجّل الدخول للحجز",d_ok:"تم طلب الحجز. ستجده في حسابك.",s_morning:"صباحًا (08:00)",s_noon:"ظهرًا (12:00)",s_evening:"مساءً (17:00)",a_bookings:"حجوزاتي",d_cancel:"إغلاق",
+  nav_how:"كيف يعمل",nav_services:"الخدمات",nav_partners:"انضم كشريك",nav_login:"تسجيل الدخول",nav_signup:"إنشاء حساب",
+  hero_h:"رحلتك كاملة إلى مصر، تخطيط وحجز في مكان واحد",
+  hero_p:"استقبال من المطار، فندق أو شقة، مرشد سياحي ومطاعم مميزة. اختر ما تحتاجه وادفع مرة واحدة، وتصل إلى رحلة جاهزة.",
+  hero_cta1:"ابدأ التخطيط",hero_cta2:"انضم كشريك",
+  sv_h:"كل ما تحتاجه لرحلتك",sv_p:"شركاء محليون موثقون في القاهرة والجيزة والأقصر وأسوان وشرم الشيخ وغيرها.",
+  sv1:"الاستقبال من المطار",sv1p:"اختر نوع السيارة وسائقًا موثقًا. سيكون في انتظارك عند الوصول.",
+  sv2:"فنادق وشقق",sv2p:"فنادق أو شقق للإيجار قرب الأهرامات أو البحر الأحمر أو النيل.",
+  sv3:"المرشدون السياحيون",sv3p:"مرشدون مرخصون حسب اللغة والتخصص، بالسعر لكل ساعة.",
+  sv4:"المطاعم",sv4p:"أماكن محلية مفضلة وفاخرة، مختارة حسب ذوقك وميزانيتك.",
+  how_h:"كيف يعمل",how1:"أنشئ حسابك",how1p:"سجّل في دقيقة وأكّد بريدك الإلكتروني.",how2:"ابنِ رحلتك",how2p:"أضف الاستقبال والإقامة والمرشد والوجبات. أو أخبر المساعد الذكي بميزانيتك (قريبًا).",how3:"احجز وانطلق",how3p:"ادفع بالبطاقة بالدولار بأمان (قريبًا) واحصل على كل شيء في برنامج واحد.",
+  ai_h:"مخطط رحلات بالذكاء الاصطناعي، قريبًا",ai_p:"أخبره بتواريخك وميزانيتك. يبني خطة كاملة من قوائم حقيقية وموثقة ويحجزها لك.",
+  trust_h:"شركاء موثقون فقط",trust_p:"كل سائق ومرشد وصاحب فندق أو عقار يرفع هويته ومستنداته ويتم مراجعته قبل النشر.",
+  band_h:"تملك سيارة أو فندقًا أو شقة أو تعمل مرشدًا في مصر؟",band_p:"انضم كشريك ووصل إلى مسافرين من كل العالم.",band_cta:"برنامج الشركاء",
+  eb1:"مصر بعناية",eb2:"الوجهات",eb3:"كل شيء في رحلة واحدة",eb4:"مساعد الرحلة الذكي قريبًا",eb5:"برنامج الشركاء",hero_cta3:"استكشف الوجهات",st1:"وجهة للاستكشاف",st2:"خدمات بحجز واحد",st3:"لغات والمزيد قادم",st4:"دعم دائم",cr_link:"حقوق الصور",cr_h:"حقوق الصور",cr_p:"الصور مستخدمة بموجب تراخيصها المفتوحة. شكرًا للمصورين.",
+  foot:"صُنع في مصر للعالم.",
+  p_hero_h:"نمِّ عملك السياحي معنا",p_hero_p:"اعرض خدماتك، ووصل إلى المسافرين الدوليين، واحصل على أرباحك عن كل حجز. نحن نربح فقط عندما تربح.",p_cta:"قدّم كشريك",
+  p_who:"من يمكنه الانضمام",
+  w1:"السائقون",w1p:"التوصيل من المطار ومشاوير المدينة. أضف بيانات سيارتك وصورها ورخصة القيادة.",
+  w2:"أصحاب الفنادق",w2p:"أدر الغرف والتوفر من لوحة تحكم. يلزم إثبات الملكية أو الإدارة.",
+  w3:"المرشدون السياحيون",w3p:"اعرض لغاتك ومهاراتك ومؤهلاتك. حدد سعر الساعة.",
+  w4:"أصحاب العقارات",w4p:"أجّر شققًا قرب الأهرامات وشرم الشيخ والغردقة وغيرها.",
+  p_how:"كيف يعمل برنامج الشركاء",ph1:"قدّم",ph1p:"أنشئ حساب الشريك واختر فئتك.",ph2:"وثّق",ph2p:"ارفع بطاقتك الشخصية ومستندات فئتك. سنراجعها.",ph3:"انطلق",ph3p:"انشر قوائمك واستقبل الحجوزات واحصل على أرباحك.",
+  p_fee:"أسعار بسيطة",p_feep:"الانضمام مجاني. رسوم صغيرة على كل حجز مكتمل. الظهور المميز متاح إن أردت.",
+  f_signup:"أنشئ حسابك",f_signup_sub:"خطط واحجز رحلتك إلى مصر.",f_name:"الاسم الكامل",f_email:"البريد الإلكتروني",f_phone:"الهاتف (مع رمز الدولة)",f_pass:"كلمة المرور",f_pass_h:"8 أحرف على الأقل",f_nat:"الجنسية (اختياري)",f_passport:"رقم جواز السفر (اختياري)",f_photo:"صورة الملف الشخصي (اختياري)",
+  f_submit:"إنشاء الحساب",f_have:"لديك حساب بالفعل؟",f_login:"تسجيل الدخول",f_noacc:"جديد هنا؟",
+  f_code_h:"تحقق من بريدك",f_code_p:"أرسلنا رمز التحقق إلى بريدك. أدخله أدناه.",f_code:"رمز التحقق",f_verify:"تحقق",f_resend:"أرسل رمزًا جديدًا",
+  pf_title:"قدّم كشريك",pf_sub:"أخبرنا عن عملك وارفع مستنداتك.",pf_cat:"أنا",c_driver:"سائق",c_hotel:"صاحب / مدير فندق",c_guide:"مرشد سياحي",c_property:"صاحب عقار",
+  pf_biz:"اسم النشاط أو الاسم المعروض",pf_city:"المدينة / المنطقة",pf_id_f:"البطاقة الشخصية، الوجه",pf_id_b:"البطاقة الشخصية، الظهر",pf_lic_f:"رخصة القيادة، الوجه",pf_lic_b:"رخصة القيادة، الظهر",pf_car:"ماركة وموديل وسنة السيارة",pf_photos:"صور السيارة",
+  pf_own:"إثبات الملكية أو الإدارة",pf_langs:"اللغات (مفصولة بفاصلة)",pf_skills:"المهارات والتخصصات",pf_cred:"رخصة المرشد أو المؤهلات",pf_prop:"عقد أو سند الملكية",pf_propphotos:"صور العقار",
+  pf_ok:"تم استلام طلبك. أكّد بريدك وسنراجع مستنداتك.",
+  l_title:"أهلاً بعودتك",l_sub:"سجّل الدخول إلى حسابك.",l_forgot:"نسيت كلمة المرور؟",
+  a_title:"حسابي",a_save:"حفظ التغييرات",a_saved:"تم الحفظ.",a_logout:"تسجيل الخروج",a_status:"حالة الطلب",a_pending:"قيد المراجعة",
+  e_cfg:"الخادم غير متصل بعد. أضف مفاتيح Supabase في config.js.",e_gen:"حدث خطأ. حاول مرة أخرى."
+ }
+};
+// admin dashboard strings
+Object.assign(I18N.en,{
+ ad_title:"Admin dashboard",ad_sub:"Every booking and partner application in one place.",ad_signed_as:"Signed in as",
+ ad_denied_h:"Not allowed",ad_denied:"This page is for the site owner's account only. Sign in with the admin account.",
+ ad_tab_book:"Bookings",ad_tab_partners:"Partner applications",ad_refresh:"Refresh",ad_export:"Download CSV",
+ ad_listing_book:"Service bookings",ad_none:"Nothing here yet.",ad_docs:"Documents",ad_docs_loading:"Opening the documents...",
+ ad_docs_fail:"Could not open this file",ad_saved:"Saved.",
+ ad_confirm:"Confirm",ad_decline:"Decline",ad_done:"Mark done",ad_approve:"Approve",ad_reject:"Reject",
+ ad_stat_total:"Destination bookings",ad_stat_pending:"Waiting for confirmation",ad_stat_confirmed:"Confirmed",ad_stat_partners:"Partners waiting review",
+ ad_col_who:"Customer",ad_col_contact:"Contact",ad_col_dest:"Destination",ad_col_date:"Date",ad_col_slot:"Slot",ad_col_guests:"Guests",
+ ad_col_status:"Status",ad_col_created:"Requested",ad_col_actions:"Actions",ad_col_listing:"Service",ad_col_total:"Total",
+ ad_col_cat:"Category",ad_col_biz:"Business",ad_col_city:"City",ad_col_docs:"Files",
+ ad_st_requested:"Requested",ad_st_confirmed:"Confirmed",ad_st_declined:"Declined",ad_st_done:"Completed",
+ ad_st_pending:"Under review",ad_st_approved:"Approved",ad_st_rejected:"Rejected"
+});
+Object.assign(I18N.ar,{
+ ad_title:"لوحة التحكم",ad_sub:"كل الحجوزات وطلبات الشركاء في مكان واحد.",ad_signed_as:"مسجّل الدخول باسم",
+ ad_denied_h:"لا صلاحية",ad_denied:"الصفحة دي لحساب صاحب الموقع فقط. سجّل الدخول بحساب الأدمن.",
+ ad_tab_book:"الحجوزات",ad_tab_partners:"طلبات الشركاء",ad_refresh:"تحديث",ad_export:"تنزيل CSV",
+ ad_listing_book:"حجوزات الخدمات",ad_none:"لا يوجد شيء هنا بعد.",ad_docs:"المستندات",ad_docs_loading:"جاري فتح المستندات...",
+ ad_docs_fail:"تعذر فتح الملف",ad_saved:"تم الحفظ.",
+ ad_confirm:"تأكيد",ad_decline:"رفض",ad_done:"تم",ad_approve:"قبول",ad_reject:"رفض",
+ ad_stat_total:"حجوزات الوجهات",ad_stat_pending:"في انتظار التأكيد",ad_stat_confirmed:"مؤكدة",ad_stat_partners:"شركاء في انتظار المراجعة",
+ ad_col_who:"العميل",ad_col_contact:"التواصل",ad_col_dest:"الوجهة",ad_col_date:"التاريخ",ad_col_slot:"الموعد",ad_col_guests:"الأشخاص",
+ ad_col_status:"الحالة",ad_col_created:"تاريخ الطلب",ad_col_actions:"إجراءات",ad_col_listing:"الخدمة",ad_col_total:"الإجمالي",
+ ad_col_cat:"الفئة",ad_col_biz:"النشاط",ad_col_city:"المدينة",ad_col_docs:"الملفات",
+ ad_st_requested:"مطلوب",ad_st_confirmed:"مؤكد",ad_st_declined:"مرفوض",ad_st_done:"تم",
+ ad_st_pending:"قيد المراجعة",ad_st_approved:"مقبول",ad_st_rejected:"مرفوض"
+});
+let LANG=localStorage.getItem("lang")||((navigator.language||"en").startsWith("ar")?"ar":"en");
+function t(k){return (I18N[LANG]&&I18N[LANG][k])||I18N.en[k]||k}
+function applyI18n(){
+  document.documentElement.lang=LANG;document.documentElement.dir=I18N[LANG].dir;
+  document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
+  document.querySelectorAll("[data-ph]").forEach(e=>e.placeholder=t(e.dataset.ph));
+  document.querySelectorAll(".brand").forEach(e=>e.textContent=APP_CONFIG.BRAND);
+  document.title=APP_CONFIG.BRAND+" | "+(document.documentElement.dataset.title||APP_CONFIG.TAGLINE_EN);
+  const s=document.getElementById("lang");
+  if(s){s.innerHTML=Object.keys(I18N).map(k=>`<option value="${k}" ${k===LANG?"selected":""}>${I18N[k].name}</option>`).join("");s.onchange=()=>{LANG=s.value;localStorage.setItem("lang",LANG);applyI18n()}}
+}
+document.addEventListener("DOMContentLoaded",applyI18n);
