@@ -2,7 +2,7 @@
 let MK=[], NAMES={}, PAGE=24, MAP=null, MARKERS=[];
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]})}
 function mmsg(k,txt){const m=document.getElementById("msg");if(!m)return;m.className="msg "+k;m.textContent=txt}
-function kindName(k){return t("c_"+({car:"driver",room:"hotel",property:"property",guide_service:"guide",restaurant:"restaurant"}[k]||"driver"))}
+function kindName(k){return t("kn_"+k)||k}
 function stars(n){n=Math.round(+n||0);return "★★★★★".slice(0,n)+"☆☆☆☆☆".slice(0,5-n)}
 function priceLabel(l){
   if(l.price_usd==null)return t("mk_ask");

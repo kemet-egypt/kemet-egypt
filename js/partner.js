@@ -115,7 +115,7 @@ async function renderListings(){
   if(error){w.innerHTML='<p class="msg err">'+esc(error.message)+'</p>';return}
   if(!data||!data.length){w.innerHTML='<p class="hint">'+esc(t("ad_none"))+'</p>';return}
   w.innerHTML='<table class="adm-t"><thead><tr><th>'+esc(t("pd_ltitle"))+'</th><th>'+esc(t("pd_kind"))+'</th><th>'+esc(t("pf_city"))+'</th><th>'+esc(t("pd_price"))+'</th><th>'+esc(t("ad_col_status"))+'</th><th>'+esc(t("ad_col_actions"))+'</th></tr></thead><tbody>'+
-    data.map(l=>'<tr><td><b>'+esc(l.title)+'</b></td><td>'+esc(t("k_"+l.kind)||l.kind)+'</td><td>'+esc(l.city||"")+'</td><td>'+(l.price_usd!=null?'$'+esc(l.price_usd)+' '+esc(l.price_unit||""):"—")+'</td>'+
+    data.map(l=>'<tr><td><b>'+esc(l.title)+'</b></td><td>'+esc(t("kn_"+l.kind)||l.kind)+'</td><td>'+esc(l.city||"")+'</td><td>'+(l.price_usd!=null?'$'+esc(l.price_usd)+' '+esc(l.price_unit||""):"—")+'</td>'+
       '<td><span class="spill '+(l.active?"approved":"declined")+'">'+esc(l.active?t("pd_live"):t("pd_off"))+'</span></td>'+
       '<td class="acts"><button class="btn sm alt" onclick="toggleListing(\''+l.id+'\','+(!l.active)+')">'+esc(l.active?t("pd_unpublish"):t("pd_publish"))+'</button>'+
       '<button class="btn sm alt" onclick="deleteListing(\''+l.id+'\')">'+esc(t("pd_delete"))+'</button></td></tr>').join("")+'</tbody></table>';

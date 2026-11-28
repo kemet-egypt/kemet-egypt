@@ -287,3 +287,6 @@ select.lang{width:auto;flex:0 0 auto}
 .setgrid label{display:flex;flex-direction:column;font-size:.8rem;gap:3px}.setgrid input{padding:8px;border:1px solid rgba(16,25,43,.2);border-radius:10px;font:inherit}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
 .kpi{border:1px solid rgba(16,25,43,.12);border-radius:14px;padding:12px}.kpi b{display:block;font-size:1.3rem}
+
+.lcols>*{min-width:0}
+.lbook .btn.alt{background:transparent;color:var(--ink);border:1px solid rgba(16,25,43,.3);box-shadow:none}

@@ -149,3 +149,13 @@ async function submitBook(e){
   const {error}=await sb.from("destination_bookings").insert({tourist_id:user.id,destination:curDest,visit_date:f.date.value,slot:f.slot.value,guests:+f.guests.value});
   if(error)return msg("err",error.message);msg("ok",t("d_ok"));
 }
+
+// header: show "My account" instead of Log in / Sign up when signed in
+document.addEventListener("DOMContentLoaded",function(){
+  setTimeout(async function(){
+    if(typeof sb==="undefined"||!sb)return;
+    const {data:{session}}=await sb.auth.getSession();if(!session)return;
+    document.querySelectorAll('header a[href="login.html"]').forEach(function(a){a.setAttribute("href","account.html");a.setAttribute("data-i","a_title");a.textContent=t("a_title")});
+    document.querySelectorAll('header a[href="signup.html"]').forEach(function(a){a.remove()});
+  },200);
+});

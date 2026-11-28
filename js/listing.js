@@ -1,7 +1,7 @@
 // ---- one listing: photos, details, map, booking request, reviews
 let CUR=null, PARTNER=null, MYBOOK=null;
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]})}
-function kindName(k){return t("c_"+({car:"driver",room:"hotel",property:"property",guide_service:"guide",restaurant:"restaurant"}[k]||"driver"))}
+function kindName(k){return t("kn_"+k)||k}
 function stars(n){n=Math.round(+n||0);return "★★★★★".slice(0,n)+"☆☆☆☆☆".slice(0,5-n)}
 function priceLabel(l){
   if(l.price_usd==null)return t("mk_ask");
@@ -41,7 +41,7 @@ function render(reviews,logged){
    '<p class="lrate">'+avg+'</p>'+
    (photos?'<div class="shots big">'+photos+'</div>':'')+
    '<div class="lcols"><div>'+
-     '<p><b class="lprice">'+esc(priceLabel(L))+'</b></p>'+
+     '<p><b class="lprice">'+esc(priceLabel(CUR))+'</b></p>'+
      (CUR.description?'<p>'+esc(CUR.description)+'</p>':'')+
      (attrs?'<ul class="attrs">'+attrs+'</ul>':'')+
      (CUR.lat!=null&&CUR.lng!=null?'<div id="map" class="map"></div>':'<p class="hint">'+esc(t("l_nomap"))+'</p>')+
