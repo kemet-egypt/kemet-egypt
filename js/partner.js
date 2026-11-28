@@ -52,7 +52,7 @@ async function pdInit(){
   const status=P?P.status:"draft";
   $("stitle").textContent=t("pd_status")+": "+t("ad_st_"+status);
   $("stext").textContent=t("pd_status_"+status);
-  $("snote").textContent=P&&P.review_note&&status!=="draft"?P.review_note:"";renderBadge();
+  $("snote").textContent=P&&P.review_note&&(status==="approved"||status==="under_review")?P.review_note:"";renderBadge();
   vt.classList.toggle("hidden",!(status==="draft"||status==="rejected"||status==="changes_requested"));
   pub.classList.toggle("hidden",status!=="approved");
   if(status==="approved"){await renderListings();renderPartnerBookings();if(window.kcLoadNotifs)kcLoadNotifs("pnotif")}

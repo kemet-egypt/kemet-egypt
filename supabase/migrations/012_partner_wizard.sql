@@ -67,7 +67,7 @@ begin
     insert into public.notifications(user_id, title, body, link) values (new.user_id, 'Your partner application was sent',
       'Thank you. Your data and documents were sent to the Kemet team and will be reviewed. We will tell you here and by email as soon as there is a decision.', 'partner-dashboard.html');
     select coalesce(full_name, email, 'A partner') into nm from public.profiles where id = new.user_id;
-    for a in select id from public.profiles where role = 'admin' loop
+    for a in select p.id from public.profiles p join auth.users u on u.id = p.id where p.role = 'admin' loop
       insert into public.notifications(user_id, title, body, link) values (a.id, 'Partner application to review', nm || ' (' || coalesce(new.category,'') || ')', '/admin/#pt');
     end loop;
   elsif new.status = 'approved' then
