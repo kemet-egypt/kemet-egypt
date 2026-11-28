@@ -46,4 +46,28 @@
     .then(function(r){return r.json()}).then(function(j){var a=j.text||tx("err");hist.push({role:"bot",text:a});w.innerHTML=fmt(a)})
     .catch(function(){w.textContent=tx("err")}).then(function(){busy=false;sendB.disabled=false;m.scrollTop=m.scrollHeight})};
   window.addEventListener("storage",lab);new MutationObserver(lab).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});lab();
+
+  // voice assistant: joins a LiveKit room (token from the voice-token Edge Function) where the Kemet voice agent answers with live prices
+  var VT={en:{v:"Talk to the voice assistant",c:"Connecting...",l:"Listening... tap to stop",e:"Voice is unavailable right now. Please try again or use the chat.",m:"Please allow the microphone to talk."},
+          ar:{v:"تحدث مع المساعد الصوتي",c:"جارٍ الاتصال...",l:"أستمع إليك... اضغط للإيقاف",e:"الصوت غير متاح حالياً. حاول مرة أخرى أو استخدم الدردشة.",m:"يرجى السماح باستخدام الميكروفون."}};
+  var vs=document.createElement("style");vs.textContent="#kb-v{margin-inline-start:auto;width:34px;height:34px;border-radius:50%;border:0;cursor:pointer;background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}#kb-v svg{width:18px;height:18px}#kb-v.on{background:#d33;animation:kbpulse 1.4s infinite}#kb-v.wait{opacity:.6}@keyframes kbpulse{50%{box-shadow:0 0 0 7px rgba(211,51,51,.25)}}";document.head.appendChild(vs);
+  var vb=document.createElement("button");vb.id="kb-v";vb.type="button";
+  vb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>';
+  var hd=p.querySelector(".h");hd.insertBefore(vb,hd.querySelector("button"));
+  var room=null,audioEls=[];
+  function vt(k){return VT[L()][k]}
+  function vlab(){vb.title=vb.getAttribute("aria-label")=vt("v");vb.setAttribute("aria-label",vt("v"))}
+  function stopV(){if(room){try{room.disconnect()}catch(e){}room=null}audioEls.forEach(function(a){a.remove()});audioEls=[];vb.classList.remove("on","wait");vlab()}
+  function loadLK(){return new Promise(function(ok,no){if(window.LivekitClient)return ok();var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+  vb.onclick=function(){
+    if(room||vb.classList.contains("wait")){stopV();return}
+    vb.classList.add("wait");vb.title=vt("c");var w=add("b",esc(vt("c")));
+    loadLK().then(function(){return fetch(C.SUPABASE_URL+"/functions/v1/voice-token",{method:"POST",headers:{"Content-Type":"application/json",apikey:C.SUPABASE_ANON_KEY,Authorization:"Bearer "+C.SUPABASE_ANON_KEY},body:"{}"}).then(function(r){return r.json()})})
+    .then(function(j){if(!j.token)throw 0;var LK=window.LivekitClient;room=new LK.Room({adaptiveStream:true});
+      room.on(LK.RoomEvent.TrackSubscribed,function(t){if(t.kind==="audio"){var a=t.attach();document.body.appendChild(a);audioEls.push(a)}});
+      room.on(LK.RoomEvent.Disconnected,function(){stopV()});
+      return room.connect(j.url,j.token).then(function(){return room.localParticipant.setMicrophoneEnabled(true)}).catch(function(e){var denied=e&&/permission|denied|NotAllowed/i.test(String(e.name||e));throw denied?"mic":0})})
+    .then(function(){vb.classList.remove("wait");vb.classList.add("on");w.textContent=vt("l")})
+    .catch(function(e){stopV();w.textContent=e==="mic"?vt("m"):vt("e")})};
+  window.addEventListener("pagehide",stopV);vlab();
 })();
