@@ -148,6 +148,7 @@ async function spLoadMsgs(first){
   const ids=SPMSGS.filter(m=>!m.from_support&&!m.system&&m.body).map(m=>m.id);
   if(ids.length){const t=await sb.from("support_translations").select("message_id,body").eq("lang",SPLANG).in("message_id",ids);(t.data||[]).forEach(x=>SPTR[x.message_id+SPLANG]=x.body)}
   spRender();if(first){const l=$("spm");if(l)l.scrollTop=l.scrollHeight}
+  if(!first&&$("sst")&&!$("sbd").value&&!$("sfl").value){const t=await sb.from("support_tickets").select("status,csat").eq("id",SPT).maybeSingle();if(t.data&&(t.data.status!==$("sst").value||(t.data.csat||0)!==(SPTICKET.csat||0))){spOpen(SPT);return}}
   SPMSGS.forEach(m=>{if(!m.from_support&&!m.system&&m.body&&!SPTR[m.id+SPLANG])spTr(m)});
   if(SPMSGS.some(m=>!m.from_support&&!m.system&&!m.read_at))sb.rpc("support_mark_read",{p_ticket:SPT}).then(()=>{spBadge();spInbox()});
 }
