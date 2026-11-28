@@ -366,3 +366,12 @@ create policy "listing photos own delete" on storage.objects
 drop policy if exists "listing photos public read" on storage.objects;
 create policy "listing photos public read" on storage.objects
   for select using (bucket_id = 'listing-photos');
+
+-- ============ PUBLIC MARKETPLACE ============
+-- Approved partners' display fields, readable by anyone so listings can show who offers them.
+create or replace view public.public_partners as
+  select id, business_name, city, category
+  from public.partners
+  where status = 'approved';
+
+grant select on public.public_partners to anon, authenticated;

@@ -171,3 +171,30 @@ select.lang{width:auto;flex:0 0 auto}
 .spill.completed{background:rgba(16,25,43,.1);color:var(--ink2)}
 .card-note{background:var(--cream);border:1px solid rgba(16,25,43,.08);border-radius:16px;padding:22px;max-width:640px}
 .card-note h3{font-family:var(--serif);margin-bottom:6px}
+
+/* ---- marketplace ---- */
+.mkt{padding:112px 24px 70px;min-height:70vh}
+.mkt h1{font-family:var(--serif);font-size:2rem;margin-bottom:6px}
+.mkt .sub{color:var(--muted);margin-bottom:16px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.filters select,.filters input{flex:1 1 160px;padding:11px 14px;border:1px solid rgba(16,25,43,.15);border-radius:12px;background:var(--cream);font:inherit;color:inherit}
+.filters .btn{flex:0 0 auto}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.lcard{background:var(--cream);border:1px solid rgba(16,25,43,.08);border-radius:18px;overflow:hidden;cursor:pointer;transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+.lcard:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(16,25,43,.12)}
+.lcard img{width:100%;height:170px;object-fit:cover}
+.lcard .lph{height:170px;background:linear-gradient(135deg,#c9a24b,#14213d)}
+.lcard .lin{padding:14px 16px 18px}
+.lcard small{color:var(--muted);font-size:.78rem}
+.lcard h3{font-family:var(--serif);font-size:1.15rem;margin:4px 0 2px}
+.lcard b{display:inline-block;margin-top:8px;color:var(--nile)}
+.modal .box{background:var(--cream);border-radius:20px;padding:26px;max-width:640px;width:min(92vw,640px);max-height:86vh;overflow:auto;position:relative}
+.modal .box .x{position:absolute;inset-inline-end:14px;top:10px;border:0;background:none;font-size:1.6rem;line-height:1;cursor:pointer;color:var(--muted)}
+.modal .box h2{font-family:var(--serif);font-size:1.5rem;margin-bottom:4px}
+.attrs{margin:10px 0 12px;padding-inline-start:18px;font-size:.9rem;color:var(--ink2)}
+.shots{display:flex;gap:8px;overflow-x:auto;margin:10px 0}
+.shots img{height:120px;border-radius:12px}
+.bookform{margin-top:14px;display:grid;gap:10px}
+.bookform .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bookform label{font-size:.82rem;color:var(--muted)}
+.bookform input{width:100%;padding:10px 12px;border:1px solid rgba(16,25,43,.15);border-radius:10px;font:inherit}

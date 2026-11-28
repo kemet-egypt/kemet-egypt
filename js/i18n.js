@@ -140,6 +140,20 @@ Object.assign(I18N.ar,{
  pd_lphotos:"الصور",pd_add:"إضافة قائمة",pd_added:"تمت إضافة القائمة.",pd_mylistings:"قوائمك",
  pd_live:"منشور",pd_off:"مخفي",pd_publish:"نشر",pd_unpublish:"إخفاء",pd_delete:"حذف"
 });
+Object.assign(I18N.en,{
+ mk_title:"Services",mk_sub:"Accommodation, cars and drivers, guides, properties and restaurants from verified partners.",
+ mk_all_kinds:"All services",mk_city_ph:"City",mk_max_ph:"Max price (USD)",mk_q_ph:"Search",mk_search:"Search",
+ mk_empty:"Nothing published yet. Partners appear here once approved and their listings are live.",
+ mk_ask:"Ask for price",mk_u_booking:"per booking",mk_u_night:"per night",mk_u_hour:"per hour",mk_u_trip:"per trip",
+ mk_yes:"Yes",mk_from:"From",mk_to:"To",mk_request:"Request booking",mk_sent:"Request sent. The partner will confirm."
+});
+Object.assign(I18N.ar,{
+ mk_title:"الخدمات",mk_sub:"إقامة وسيارات وسائقون ومرشدون وعقارات ومطاعم من شركاء موثقين.",
+ mk_all_kinds:"كل الخدمات",mk_city_ph:"المدينة",mk_max_ph:"أقصى سعر (دولار)",mk_q_ph:"بحث",mk_search:"بحث",
+ mk_empty:"لا يوجد منشور بعد. يظهر الشركاء هنا بعد الاعتماد ونشر قوائمهم.",
+ mk_ask:"اطلب السعر",mk_u_booking:"لكل حجز",mk_u_night:"لكل ليلة",mk_u_hour:"لكل ساعة",mk_u_trip:"لكل رحلة",
+ mk_yes:"نعم",mk_from:"من",mk_to:"إلى",mk_request:"اطلب الحجز",mk_sent:"تم إرسال الطلب. سيؤكده الشريك."
+});
 let LANG=localStorage.getItem("lang")||((navigator.language||"en").startsWith("ar")?"ar":"en");
 function t(k){return (I18N[LANG]&&I18N[LANG][k])||I18N.en[k]||k}
 function applyI18n(){
