@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /admin.html
+Disallow: /account.html
+Disallow: /invoice.html
+Disallow: /partner-dashboard.html
+Sitemap: https://kemet-egypt.onrender.com/sitemap.xml
