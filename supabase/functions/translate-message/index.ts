@@ -24,10 +24,10 @@ Deno.serve(async (req) => {
   if (cached) return J({ text: cached.body, cached: true });
   const key = env("GROQ_API_KEY");
   if (!key) return J({ error: "translation not configured" }, 503);
-  const sys = `You translate chat messages between a tourist and a service provider in Egypt. Translate the user's message into ${NAMES[lang]}. Keep names, numbers, times, places and emojis as they are. Do not answer the message, do not add notes. If it is already in the target language, return it unchanged. Reply with JSON only: {"src":"<ISO 639-1 code of the original language>","text":"<translation>"}`;
+  const sys = `You translate chat messages between a tourist and a service provider in Egypt. Translate the user's message into ${NAMES[lang]}. Translate the meaning the way a native speaker would say it in everyday speech (for example \"pick me up\" means to collect someone by car, never a literal verb). For Arabic use simple, friendly wording that Egyptians understand. Keep names, numbers, times, places and emojis as they are. Do not answer the message, do not add notes. If it is already in the target language, return it unchanged. Reply with JSON only: {"src":"<ISO 639-1 code of the original language>","text":"<translation>"}`;
   const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
-    body: JSON.stringify({ model: "openai/gpt-oss-20b", temperature: 0, max_tokens: 900, reasoning_effort: "low", response_format: { type: "json_object" }, messages: [{ role: "system", content: sys }, { role: "user", content: m.body }] }),
+    body: JSON.stringify({ model: "openai/gpt-oss-120b", temperature: 0, max_tokens: 900, reasoning_effort: "low", response_format: { type: "json_object" }, messages: [{ role: "system", content: sys }, { role: "user", content: m.body }] }),
   });
   if (r.status === 429) return J({ error: "busy" }, 429);
   if (!r.ok) return J({ error: "model error", status: r.status }, 502);
