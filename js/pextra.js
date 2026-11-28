@@ -49,7 +49,7 @@ async function renderRv(){
   let h='<div class="pdkc" style="cursor:default;max-width:260px;margin-bottom:12px"><b style="color:#c9a24b">'+(av.cnt?stars(av.avg)+" "+Number(av.avg).toFixed(1):"-")+'</b><small>'+esc(av.cnt+" "+X("reviews","تقييم"))+'</small></div>';
   h+=rows.length?rows.map(r=>'<article class="lrev-i" style="background:#fff;border-radius:14px;padding:14px;margin-bottom:10px"><b style="color:#c9a24b">'+stars(r.rating)+'</b> <small>'+esc((r.created_at||"").slice(0,10))+' · '+esc(r.reviewer)+' · '+esc(r.listing_title)+'</small><p>'+esc(r.body||X("(no comment)","(بدون تعليق)"))+'</p>'+
      (r.partner_reply?'<p style="background:#f7f1e5;border-radius:10px;padding:8px 12px"><b>'+esc(X("Your reply","ردك"))+':</b> '+esc(r.partner_reply)+'</p>':'')+
-     '<form onsubmit="pxReply(event,\''+r.id+'\')" style="display:flex;gap:8px;flex-wrap:wrap"><input name="t" maxlength="800" style="flex:1;min-width:180px" placeholder="'+esc(X("Write a public reply","اكتب ردا علنيا"))+'" value="'+esc(r.partner_reply||"")+'"><button class="btn sm alt">'+esc(X("Reply","رد"))+'</button></form></article>').join(""):'<p class="hint">'+esc(X("No reviews yet. Guests can rate you after a service is done.","لا توجد تقييمات بعد. يمكن للضيوف تقييمك بعد انتهاء الخدمة."))+'</p>';
+     '<form onsubmit="pxReply(event,\''+r.id+'\')" style="display:flex;gap:8px;flex-wrap:wrap"><input name="t" maxlength="800" style="flex:1;min-width:180px" placeholder="'+esc(X("Write a public reply","اكتب ردا علنيا"))+'" value="'+esc(r.partner_reply||"")+'"><button class="btn sm dark">'+esc(X("Reply","رد"))+'</button></form></article>').join(""):'<p class="hint">'+esc(X("No reviews yet. Guests can rate you after a service is done.","لا توجد تقييمات بعد. يمكن للضيوف تقييمك بعد انتهاء الخدمة."))+'</p>';
   box.innerHTML=h;
 }
 window.pxReply=async function(e,id){e.preventDefault();const r=await sb.rpc("reply_review",{p_review:id,p_text:e.target.t.value});if(r.error){alert(r.error.message);return}renderRv()};
@@ -67,5 +67,6 @@ function setup(){
   return true;
 }
 let n=0;const iv=setInterval(function(){n++;if((window.P||typeof P!=="undefined")&&setup()){if(!window.__wdinit){window.__wdinit=1;if(PDCUR==="er")renderWd()}clearInterval(iv)}if(n>80)clearInterval(iv)},400);
+const dl=setInterval(function(){const r=document.getElementById("pd-rv"),w=document.getElementById("pd-wd");if(typeof P!=="undefined"&&P&&window.__wdinit){if(PDCUR==="rv"&&r&&!r.innerHTML)renderRv();if(PDCUR==="er"&&!w)renderWd()}},1500);setTimeout(function(){clearInterval(dl)},30000);
 const ok=setInterval(function(){const pp=document.getElementById("ppay");if(pp&&!document.getElementById("pd-wd")&&document.getElementById("pane_er")&&document.getElementById("pane_er").contains(pp)){renderWd();clearInterval(ok)}},800);setTimeout(function(){clearInterval(ok)},60000);
 })();
