@@ -46,7 +46,7 @@ h2{font-size:16px;margin:26px 0 10px}
 <button class="btn" id="lb">Sign in to admin</button><div class="err" id="le" role="alert"></div></form></div>
 <div id="app" class="hide"><aside><div class="br">&#9650; Kemet <span>ADMIN</span></div><nav id="nv"></nav><div class="me" id="me"></div></aside><main><div id="ct"></div></main></div>
 <div id="tt" class="toast hide"></div>
-<script src="/config.js"></script><script src="/js/supabase.js"></script>
+<script src="../js/ts.js"></script><script src="/config.js"></script><script src="/js/supabase.js"></script>
 <script>
 const C=window.APP_CONFIG;
 const sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY,{auth:{storageKey:"kemet-admin-auth",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
@@ -67,7 +67,7 @@ async function enter(user){
   show(location.hash.slice(1)||"ov");
 }
 $("lf").onsubmit=async e=>{e.preventDefault();$("le").textContent="";$("lb").disabled=true;
-  try{const {data,error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});if(error)throw new Error(error.message);await enter(data.user)}
+  try{const captchaToken=await tsToken($("lf"));const {data,error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value,options:{captchaToken}});if(error)throw new Error(error.message);await enter(data.user)}
   catch(x){$("le").textContent=x.message}$("lb").disabled=false};
 function show(t){if(!TABS.find(x=>x[0]===t))t="ov";CUR=t;location.hash=t;document.querySelectorAll("#nv button[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
   const x=VIEWS[t];$("ct").innerHTML='<h1>'+x[0]+'</h1><p class="sub">'+x[1]+'</p><div id="vw">Loading...</div>';x[2]().catch(er=>{$("vw").innerHTML='<p class="err">'+esc(er.message)+'</p>'})}

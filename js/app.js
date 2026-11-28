@@ -1,3 +1,12 @@
+// ---- Cloudflare Turnstile (free bot check). Resolves with a one-time token, or "" if it cannot load.
+window.tsToken=function(form){return new Promise(function(res){
+  var k=(window.APP_CONFIG||{}).TURNSTILE_SITE_KEY;if(!k)return res("");
+  var box=form.querySelector(".ts-box");
+  if(!box){box=document.createElement("div");box.className="ts-box";box.style.cssText="margin:12px 0;min-height:65px";form.appendChild(box)}
+  var done=false;function fin(t){if(done)return;done=true;res(t||"")}
+  function render(){if(box.dataset.wid){try{turnstile.reset(box.dataset.wid)}catch(e){}}else{box.dataset.wid=turnstile.render(box,{sitekey:k,callback:fin,"error-callback":function(){fin("")},"timeout-callback":function(){fin("")}})}}
+  if(window.turnstile)render();else{var s=document.createElement("script");s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";s.onload=render;s.onerror=function(){fin("")};document.head.appendChild(s)}
+  setTimeout(function(){fin("")},20000)})};
 // dial codes with flags; the country is taken from the code, never asked separately
 const CC=[["EG","20","🇪🇬","Egypt"],["SA","966","🇸🇦","Saudi Arabia"],["AE","971","🇦🇪","UAE"],["KW","965","🇰🇼","Kuwait"],["QA","974","🇶🇦","Qatar"],["BH","973","🇧🇭","Bahrain"],["OM","968","🇴🇲","Oman"],["JO","962","🇯🇴","Jordan"],["LB","961","🇱🇧","Lebanon"],["MA","212","🇲🇦","Morocco"],["TN","216","🇹🇳","Tunisia"],["DZ","213","🇩🇿","Algeria"],["LY","218","🇱🇾","Libya"],["SD","249","🇸🇩","Sudan"],["IQ","964","🇮🇶","Iraq"],["TR","90","🇹🇷","Turkey"],["GB","44","🇬🇧","United Kingdom"],["US","1","🇺🇸","United States"],["CA","1","🇨🇦","Canada"],["FR","33","🇫🇷","France"],["DE","49","🇩🇪","Germany"],["IT","39","🇮🇹","Italy"],["ES","34","🇪🇸","Spain"],["NL","31","🇳🇱","Netherlands"],["BE","32","🇧🇪","Belgium"],["CH","41","🇨🇭","Switzerland"],["AT","43","🇦🇹","Austria"],["SE","46","🇸🇪","Sweden"],["NO","47","🇳🇴","Norway"],["DK","45","🇩🇰","Denmark"],["FI","358","🇫🇮","Finland"],["IE","353","🇮🇪","Ireland"],["PT","351","🇵🇹","Portugal"],["GR","30","🇬🇷","Greece"],["PL","48","🇵🇱","Poland"],["RU","7","🇷🇺","Russia"],["UA","380","🇺🇦","Ukraine"],["IN","91","🇮🇳","India"],["PK","92","🇵🇰","Pakistan"],["BD","880","🇧🇩","Bangladesh"],["CN","86","🇨🇳","China"],["JP","81","🇯🇵","Japan"],["KR","82","🇰🇷","South Korea"],["SG","65","🇸🇬","Singapore"],["MY","60","🇲🇾","Malaysia"],["ID","62","🇮🇩","Indonesia"],["TH","66","🇹🇭","Thailand"],["AU","61","🇦🇺","Australia"],["NZ","64","🇳🇿","New Zealand"],["ZA","27","🇿🇦","South Africa"],["NG","234","🇳🇬","Nigeria"],["KE","254","🇰🇪","Kenya"],["BR","55","🇧🇷","Brazil"],["AR","54","🇦🇷","Argentina"],["MX","52","🇲🇽","Mexico"]];
 function fillCC(){
@@ -28,7 +37,7 @@ async function touristSignup(e){
     const [dial,iso]=(f.cc.value||"20|EG").split("|");
     const local=f.phone.value.replace(/[^0-9]/g,"").replace(/^0+/,"");
     const phone="+"+dial+local;
-    const {data,error}=await sb.auth.signUp({email,password:f.password.value,options:{data:{full_name:(f.first.value.trim()+" "+f.last.value.trim()).trim(),first_name:f.first.value.trim(),last_name:f.last.value.trim(),phone:phone,country:iso,role:"tourist"}}});
+    const captchaToken=await tsToken(f);const {data,error}=await sb.auth.signUp({email,password:f.password.value,options:{captchaToken,data:{full_name:(f.first.value.trim()+" "+f.last.value.trim()).trim(),first_name:f.first.value.trim(),last_name:f.last.value.trim(),phone:phone,country:iso,role:"tourist"}}});
     if(error)throw error;
     sessionStorage.setItem("pending_email",email);
     if(data.session){await sb.from("profiles").update({full_name:(f.first.value.trim()+" "+f.last.value.trim()).trim()}).eq("id",data.user.id);location.href="app.html";return}
@@ -49,7 +58,7 @@ async function resend(){if(!guard())return;const {error}=await sb.auth.resend({t
 // ---- login
 async function login(e){
   e.preventDefault();if(!guard())return;
-  const {error}=await sb.auth.signInWithPassword({email:e.target.email.value.trim(),password:e.target.password.value});
+  const captchaToken=await tsToken(e.target);const {error}=await sb.auth.signInWithPassword({email:e.target.email.value.trim(),password:e.target.password.value,options:{captchaToken}});
   if(error)return msg("err",error.message);
   try{const {data:{user}}=await sb.auth.getUser();const r=await sb.from("profiles").select("role").eq("id",user.id).maybeSingle();
     if(r.data&&r.data.role==="admin"){await sb.auth.signOut();location.href="/admin/";return}}catch(_){}
@@ -64,7 +73,7 @@ async function partnerSignup(e){
   e.preventDefault();if(!guard())return;
   const f=e.target,cat=f.category.value,email=f.email.value.trim();
   try{
-    const {data,error}=await sb.auth.signUp({email,password:f.password.value,options:{data:{full_name:f.full_name.value,phone:f.phone.value,role:"partner"}}});
+    const captchaToken=await tsToken(f);const {data,error}=await sb.auth.signUp({email,password:f.password.value,options:{captchaToken,data:{full_name:f.full_name.value,phone:f.phone.value,role:"partner"}}});
     if(error)throw error;
     if(!data.session){ // email confirmation on: stash form for after verification
       sessionStorage.setItem("pending_email",email);

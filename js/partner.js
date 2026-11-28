@@ -7,7 +7,7 @@ async function partnerSignupLight(e){
   e.preventDefault();if(!guard())return;
   const f=e.target,email=f.email.value.trim();
   try{
-    const {data,error}=await sb.auth.signUp({email,password:f.password.value,options:{data:{
+    const captchaToken=await window.tsToken(f);const {data,error}=await sb.auth.signUp({email,password:f.password.value,options:{captchaToken,data:{
       full_name:f.full_name.value,phone:f.phone.value,country:f.country.value,role:"partner"}}});
     if(error)throw error;
     sessionStorage.setItem("pending_email",email);
