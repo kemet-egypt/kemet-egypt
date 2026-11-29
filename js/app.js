@@ -109,7 +109,7 @@ async function loadAccount(){
   if(!user){location.href="login.html";return}
   const {data:p}=await sb.from("profiles").select("*").eq("id",user.id).single();
   const f=$("profile");
-  if(p){f.full_name.value=p.full_name||"";f.phone.value=p.phone||"";if(f.nationality)f.nationality.value=p.nationality||"";if(f.passport)f.passport.value=p.passport||"";
+  if(p){f.full_name.value=p.full_name||"";f.phone.value=p.phone||"";if(f.show_presence)f.show_presence.checked=p.show_presence!==false;if($("sp-l")&&typeof LANG!=="undefined"&&LANG==="ar")$("sp-l").textContent="إظهار حالتي (أونلاين / آخر ظهور) في المحادثات";if(f.nationality)f.nationality.value=p.nationality||"";if(f.passport)f.passport.value=p.passport||"";
     if(p.avatar_path){const {data:u}=await sb.storage.from("avatars").createSignedUrl(p.avatar_path,3600);if(u)$("av").src=u.signedUrl}}
   if($("em"))$("em").textContent=user.email;if($("pe"))$("pe").textContent=user.email;
   const {data:pr}=await sb.from("partners").select("category,status").eq("user_id",user.id).maybeSingle();
@@ -117,7 +117,7 @@ async function loadAccount(){
 }
 async function saveProfile(e){
   e.preventDefault();const f=e.target;const {data:{user}}=await sb.auth.getUser();
-  const upd={full_name:f.full_name.value,phone:f.phone.value};
+  const upd={full_name:f.full_name.value,phone:f.phone.value};if(f.show_presence)upd.show_presence=f.show_presence.checked;
   try{const file=f.photo.files[0];if(file)upd.avatar_path=await upload("avatars",user.id+"/avatar",file);
     const {error}=await sb.from("profiles").update(upd).eq("id",user.id);if(error)throw error;msg("ok",t("a_saved"));loadAccount()}
   catch(err){msg("err",err.message)}

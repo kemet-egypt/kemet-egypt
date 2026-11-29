@@ -66,7 +66,7 @@ async function kcThread(cfg){
     var lastMine=-1;if(cfg.rich)data.forEach(function(m,i){if(cfg.mine(m,user)&&!m.system)lastMine=i});
     var out=data.map(function(m,ix){return wrapTh(bubble(m,ix))}).join("");
     if(cfg.rich&&peerTyping)out+='<div class="kc-r th">'+peerAv()+'<span class="kc-typ"><i></i><i></i><i></i></span></div>';
-    function wrapTh(h){return cfg.rich&&h.indexOf('<div class="kc-m th"')===0?'<div class="kc-r th">'+peerAv()+h+'</div>':h}
+    function wrapTh(h){return cfg.rich&&h.indexOf('<div class="kc-m th')===0?'<div class="kc-r th">'+peerAv()+h+'</div>':h}
     function bubble(m,ix){
       const mine=cfg.mine(m,user),tt=tr[m.id],time=kcEsc(kcTime(m.created_at));
       if(cfg.rich&&m.kind&&m.kind!=="text"){

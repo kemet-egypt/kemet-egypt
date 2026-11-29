@@ -555,6 +555,7 @@ body:has(.pdash) #hd .nav .btn.alt{color:#10192b;background:transparent;border:1
 .kc-rec[hidden]{display:none}.kc-sp{flex:1}.kc-dot{width:10px;height:10px;border-radius:50%;background:#d33;animation:kbpulse 1s infinite}
 .kc-ib{border:0;background:none;padding:0 6px}
 .kc-chat .kc-f{gap:4px}.kc-chat .kc-send{padding:0 14px}
+.kc-chk{display:flex;gap:8px;align-items:center;font-size:.9rem;margin:10px 0}.kc-chk input{width:auto}
 </style></head><body class="appbody"><select id="lang" class="lang"></select><main class="wrap ap-main" id="apmain">
 <section id="v-home" class="ap-view">
   <div class="ap-hero"><div><p class="ap-eyebrow" data-i="ap_welcome"></p><h1 id="ap-hi"></h1><p class="ap-lead" data-i="ap_lead"></p></div>
@@ -573,7 +574,7 @@ body:has(.pdash) #hd .nav .btn.alt{color:#10192b;background:transparent;border:1
 <section id="v-orders" class="ap-view hidden"><h1 data-i="ac_orders"></h1><div id="olist"></div></section>
 <section id="v-alerts" class="ap-view hidden"><div class="ap-row"><h1 data-i="ac_notifs"></h1><button class="btn sm alt" onclick="kcMarkAllRead('nlist','nbadge')" data-i="nt_readall"></button></div><div id="nlist"></div><b id="nbadge" class="hidden"></b></section>
 <section id="v-profile" class="ap-view hidden"><h1 data-i="ac_profile"></h1><p class="hint" id="pe"></p>
-  <div class="ap-card-box" id="acc"><img id="av" class="avatar" alt=""><form id="profile" onsubmit="saveProfile(event)"><label data-i="f_name"></label><input name="full_name" type="text" required><label data-i="f_phone"></label><input name="phone" type="tel" required><label data-i="f_photo"></label><input name="photo" type="file" accept="image/*"><button class="btn" data-i="a_save"></button></form></div>
+  <div class="ap-card-box" id="acc"><img id="av" class="avatar" alt=""><form id="profile" onsubmit="saveProfile(event)"><label data-i="f_name"></label><input name="full_name" type="text" required><label data-i="f_phone"></label><input name="phone" type="tel" required><label data-i="f_photo"></label><input name="photo" type="file" accept="image/*"><label class="kc-chk"><input type="checkbox" name="show_presence" checked> <span id="sp-l">Show my online status and last seen in chats</span></label><button class="btn" data-i="a_save"></button></form></div>
   <div class="ap-card-box" style="margin-top:16px"><button type="button" class="btn dark" id="logoutbtn" onclick="logout()" data-i="a_logout"></button></div>
   <div id="pstat" class="msg ok hidden" style="display:block"></div><div id="msg" class="msg"></div></section>
 </main></body></html>
