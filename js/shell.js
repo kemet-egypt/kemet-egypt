@@ -14,11 +14,12 @@ function ic(n){
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/>',
   biz:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
   admin:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  heart:'<path d="M12 21s-7.5-4.7-9.3-9.3A5.2 5.2 0 0 1 12 8a5.2 5.2 0 0 1 9.3 3.7C19.5 16.3 12 21 12 21z"/>',
   out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'};
   return '<svg class="ap-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P[n]+'</svg>';
 }
 var ITEMS=[["home","app.html","","ap_home"],["explore","listings.html","","ap_explore"],["dest","destinations.html","","nav_dest"],["trip","trip.html","","ac_trip"],
- ["book","app.html","#bookings","ac_bookings"],["order","app.html","#orders","ac_orders"],["bell","app.html","#alerts","ac_notifs"],["user","app.html","#profile","ac_profile"]];
+ ["book","app.html","#bookings","ac_bookings"],["heart","app.html","#saved","ap_saved"],["order","app.html","#orders","ac_orders"],["bell","app.html","#alerts","ac_notifs"],["user","app.html","#profile","ac_profile"]];
 function isActive(it){
   var p=page(),h=location.hash;
   if(it[1]==="app.html"){return p==="app.html"&&((it[2]||"")===(h==="#home"?"":h))}
@@ -48,7 +49,7 @@ function build(user,role){
   document.body.insertBefore(top,document.body.firstChild);
   var sl=top.querySelector("#ap-langslot");if(sl)top.insertBefore(sb2,sl);else top.appendChild(sb2);
   var tabs=document.createElement("nav");tabs.className="ap-tabs";
-  tabs.innerHTML=[["home","app.html","","ap_home"],["explore","listings.html","","ap_explore"],["trip","trip.html","","ac_trip"],["book","app.html","#bookings","ac_bookings"],["user","app.html","#profile","ac_profile"]].map(function(it){
+  tabs.innerHTML=[["home","app.html","","ap_home"],["explore","listings.html","","ap_explore"],["trip","trip.html","","ac_trip"],["book","app.html","#bookings","ac_bookings"],["heart","app.html","#saved","ap_saved"],["user","app.html","#profile","ac_profile"]].map(function(it){
     return '<a class="ap-tab'+(isActive(it)?" on":"")+'" href="'+it[1]+it[2]+'">'+ic(it[0])+'<span data-i="'+it[3]+'">'+t(it[3])+'</span>'+(it[0]==="trip"?'<b class="ap-badge" id="ap-trip-n2"></b>':'')+'</a>'}).join("");
   document.body.appendChild(tabs);
   var lang=document.getElementById("lang");if(lang){document.getElementById("ap-langslot").appendChild(lang);lang.className="ap-lang"}

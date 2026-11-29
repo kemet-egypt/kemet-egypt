@@ -6,12 +6,34 @@ function showTab(n){
     document.getElementById("tb-"+k).classList.toggle("on",k===n);
   });
 }
+function tlHtml(x){
+  if(x.t!=="b"||!x.pk)return "";var b=x.pk,st=b.status,paid=window.__ost&&window.__ost[b.order_id]==="paid",rv=window.__rvd&&window.__rvd[b.id];
+  var bad=(st==="declined"||st==="expired"||st==="cancelled");
+  var steps=[["tl_req",1]];
+  if(bad)steps.push(["st_"+st,"bad"]);
+  else steps=steps.concat([["tl_acc",st==="confirmed"||st==="done"],["tl_paid",paid],["tl_done",st==="done"],["tl_rev",!!rv]]);
+  return '<div class="tl" role="list" aria-label="Booking progress">'+steps.map(function(p){var c=p[1]==="bad"?"bad":p[1]?"on":"";return '<div class="st '+c+'" role="listitem"><i></i><span>'+esc(t(p[0]))+'</span></div>'}).join("")+'</div>';
+}
+function payHint(x){
+  var b=x.pk||{};if(x.t!=="b"||b.status!=="confirmed"||!b.pay_by||window.__ost[b.order_id]==="paid")return "";
+  return '<p class="hint"><b>'+esc(t("ap_payby"))+' '+esc(new Date(b.pay_by).toLocaleString())+'</b>. '+esc(t("ap_payby_h"))+'</p>';
+}
+function similarBtn(x){
+  var b=x.pk||{};if(x.t!=="b"||!(b.status==="declined"||b.status==="expired"))return "";
+  var l=b.listings||{},p=[];if(l.kind)p.push("kind="+encodeURIComponent(l.kind));if(l.city)p.push("city="+encodeURIComponent(l.city));
+  if(b.starts_at)p.push("from="+b.starts_at.slice(0,10));if(b.ends_at&&b.ends_at.slice(0,10)!==b.starts_at.slice(0,10))p.push("to="+b.ends_at.slice(0,10));
+  return '<a class="btn sm" href="listings.html?'+p.join("&")+'">'+esc(t("ap_similar"))+'</a>';
+}
 function stLabel(s){return s==="requested"?t("st_wait"):(t("st_"+s)||s)}
-function apHint(x){var b=x.pk||{};if(x.t!=="b")return"";if(x.status==="requested")return '<p class="hint">'+esc(t("ap_wait_hint"))+(b.respond_by?' '+esc(t("ap_resp_by"))+' '+esc(new Date(b.respond_by).toLocaleString()):'')+'</p>';if(x.status==="declined")return '<p class="hint">'+esc(t("ap_reason"))+': '+esc(b.decline_reason||"-")+'. '+esc(t("ap_nocharge"))+'</p>';if(x.status==="expired")return '<p class="hint">'+esc(t("ap_expired_hint"))+'</p>';return""}
+function apHint(x){var b=x.pk||{};if(x.t!=="b")return"";if(x.status==="requested")return '<p class="hint">'+esc(t("ap_wait_hint"))+(b.respond_by?' '+esc(t("ap_resp_by"))+' '+esc(new Date(b.respond_by).toLocaleString()):'')+'</p>';if(x.status==="declined")return '<p class="hint">'+esc(t("ap_reason"))+': '+esc(b.decline_reason||"-")+'. '+esc(t("ap_nocharge"))+'</p>';if(x.status==="expired")return '<p class="hint">'+esc(t(b.expire_reason==="unpaid"?"ap_unpaid_exp":"ap_expired_hint"))+'</p>';return""}
 async function loadBookings(){
   const box=document.getElementById("blist");if(!box||!sb)return;
   const {data:{user}}=await sb.auth.getUser();if(!user)return;
-  const r1=await sb.from("bookings").select("id,status,order_id,respond_by,decline_reason,starts_at,ends_at,total_usd,created_at,listing_id,pickup_place,dropoff_place,pickup_time,contact_phone,driver_name,vehicle_label,listings(title,city,kind)").eq("tourist_id",user.id).order("created_at",{ascending:false});
+  const r1=await sb.from("bookings").select("id,status,order_id,pay_by,expire_reason,respond_by,decline_reason,starts_at,ends_at,total_usd,created_at,listing_id,pickup_place,dropoff_place,pickup_time,contact_phone,driver_name,vehicle_label,listings(title,city,kind)").eq("tourist_id",user.id).order("created_at",{ascending:false});
+  var oids=(r1.data||[]).map(function(b){return b.order_id}).filter(Boolean),bids=(r1.data||[]).map(function(b){return b.id});
+  window.__ost={};window.__rvd={};
+  if(oids.length){var ro=await sb.from("orders").select("id,status").in("id",oids);(ro.data||[]).forEach(function(o){window.__ost[o.id]=o.status})}
+  if(bids.length){var rr2=await sb.from("reviews").select("booking_id").in("booking_id",bids);(rr2.data||[]).forEach(function(r){window.__rvd[r.booking_id]=1})}
   const r2=await sb.from("destination_bookings").select("*").eq("tourist_id",user.id).order("created_at",{ascending:false});
   const rows=[];
   (r1.data||[]).forEach(function(b){rows.push({t:"b",id:b.id,title:(b.listings&&b.listings.title)||"",sub:((b.listings&&b.listings.city)||"")+(b.starts_at?" · "+b.starts_at.slice(0,10)+(b.ends_at?" → "+b.ends_at.slice(0,10):""):""),total:b.total_usd,status:b.status,at:b.created_at,link:"listing.html?id="+b.listing_id,pk:b})});
@@ -22,9 +44,9 @@ async function loadBookings(){
   if(!rows.length){box.innerHTML='<div class="empty"><p class="hint">'+esc(t("ac_none"))+'</p><a class="btn" href="listings.html">'+esc(t("nav_market"))+'</a> <a class="btn alt" href="destinations.html">'+esc(t("nav_dest"))+'</a></div>';return}
   box.innerHTML=rows.map(function(x){
     const can=x.status==="requested"||x.status==="confirmed";
-    return '<article class="bk"><div><b>'+esc(x.title)+'</b><p class="hint">'+esc(x.sub)+'</p>'+(x.total!=null?'<p class="hint">$'+esc(x.total)+'</p>':'')+apHint(x)+pickupBox(x)+'</div>'+
+    return '<article class="bk"><div><b>'+esc(x.title)+'</b><p class="hint">'+esc(x.sub)+'</p>'+(x.total!=null?'<p class="hint">$'+esc(x.total)+'</p>':'')+apHint(x)+payHint(x)+tlHtml(x)+pickupBox(x)+'</div>'+
       '<div class="bkr"><span class="pill s-'+esc(x.status)+'">'+esc(stLabel(x.status))+'</span>'+
-      (x.link?'<a class="small" href="'+esc(x.link)+'">'+esc(t("mk_open"))+'</a>':'')+
+      (x.link?'<a class="small" href="'+esc(x.link)+'">'+esc(t("mk_open"))+'</a>':'')+similarBtn(x)+
       (x.t==="b"&&(x.status==="confirmed"||x.status==="done")?'<button class="btn sm alt" data-kcb="'+esc(x.id)+'" onclick="kcOpenChat(\''+esc(x.id)+'\',\''+esc(x.title).replace(/'/g,'')+'\')">'+esc(t('ch_title'))+'</button>'+(x.status==="confirmed"&&x.pk.order_id?'<a class="btn sm" href="invoice.html?id='+esc(x.pk.order_id)+'">'+esc(t('ap_pay'))+'</a>':'')+(x.status==="confirmed"?'<button class="btn sm alt" onclick="kcOpenTrack(\''+esc(x.id)+'\',\''+esc(x.title).replace(/'/g,'')+'\',\'tourist\')">'+esc(t('tk_btn'))+'</button>':''):'')+(x.t==="b"&&x.status==="done"?'<button class="btn sm" onclick="kcRate({booking:\''+esc(x.id)+'\',listing:\''+esc(x.pk.listing_id)+'\',title:\''+esc(x.title).replace(/'/g,'')+'\',done:loadBookings})">&#9733; '+esc(t("rv_rate"))+'</button>':'')+(can?'<button class="btn sm alt" onclick="cancelBooking(\''+x.t+'\',\''+esc(x.id)+'\')">'+esc(t("ac_cancel"))+'</button>':'')+'</div></article>';
   }).join("");
   if(window.kcBadges)kcBadges();

@@ -3,7 +3,7 @@ const PDT=[["ov",["Overview","نظرة عامة"]],["ls",["Listings","العرو
 let PDCUR="ov";
 function pdTabs(){
   const nav=document.getElementById("pdtabs");if(!nav)return;
-  nav.innerHTML=PDT.map(t=>'<button type="button" role="tab" class="pdt'+(t[0]===PDCUR?" on":"")+'" aria-selected="'+(t[0]===PDCUR)+'" onclick="pdGo(\''+t[0]+'\')">'+esc(T2(t[1][0],t[1][1]))+(t[0]==="ms"?'<span class="kc-badge hidden" id="pdt-ms-b"></span>':'')+'</button>').join("");
+  nav.innerHTML=PDT.map(t=>'<button type="button" role="tab" class="pdt'+(t[0]===PDCUR?" on":"")+'" aria-selected="'+(t[0]===PDCUR)+'" onclick="pdGo(\''+t[0]+'\')">'+esc(T2(t[1][0],t[1][1]))+(t[0]==="ms"?'<span class="kc-badge hidden" id="pdt-ms-b"></span>':'')+(t[0]==="bk"&&window.__reqN?'<span class="nb" aria-label="new requests">'+window.__reqN+'</span>':'')+'</button>').join("");
   PDT.forEach(t=>{const p=document.getElementById("pane_"+t[0]);if(p)p.classList.toggle("hidden",t[0]!==PDCUR)})}
 function pdGo(k){PDCUR=k;history.replaceState(null,"","#"+k);pdTabs();if(k==="ov")pdOverview();if(k==="ms")pdMessages();if(k==="pr")pdProfile();window.scrollTo({top:Math.max(0,document.getElementById("pdtabs").getBoundingClientRect().top+scrollY-80),behavior:"smooth"})}
 async function pdOverview(){

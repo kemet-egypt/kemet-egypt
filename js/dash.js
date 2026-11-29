@@ -14,19 +14,46 @@ function dPrice(l){
   var v=l.price_usd*r;
   return (cur==="USD"?"$":"")+v.toLocaleString(undefined,{maximumFractionDigits:cur==="EGP"?0:2})+(cur==="USD"?"":" "+cur)+" "+t(u);
 }
+var KFAV=null;
+async function loadFavs(){
+  if(KFAV)return KFAV;KFAV=new Set();
+  try{var u=await sb.auth.getUser();if(u.data&&u.data.user){var r=await sb.from("favorites").select("listing_id");(r.data||[]).forEach(function(x){KFAV.add(x.listing_id)})}}catch(e){}
+  return KFAV;
+}
+async function kcFav(btn,id){
+  var u=await sb.auth.getUser();
+  if(!(u.data&&u.data.user)){location.href="login.html?next="+encodeURIComponent(location.pathname+location.search);return}
+  await loadFavs();var on=KFAV.has(id);
+  var r=on?await sb.from("favorites").delete().eq("listing_id",id):await sb.from("favorites").insert({listing_id:id});
+  if(r.error){alert(r.error.message);return}
+  if(on)KFAV.delete(id);else KFAV.add(id);
+  document.querySelectorAll('[data-fav="'+id+'"]').forEach(function(b){b.classList.toggle("on",!on);b.setAttribute("aria-pressed",String(!on));b.setAttribute("aria-label",t(on?"ap_save":"ap_unsave"))});
+  if(typeof loadSaved==="function"&&document.getElementById("v-saved")&&!document.getElementById("v-saved").classList.contains("hidden"))loadSaved();
+}
+function heartSvg(){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.3-9.3A5.2 5.2 0 0 1 12 8a5.2 5.2 0 0 1 9.3 3.7C19.5 16.3 12 21 12 21z"/></svg>'}
 function dCard(l){
   var img=(l.photos&&l.photos[0])||"";
   var sample=l.attributes&&(l.attributes.sample===true||l.attributes.sample==="true"||l.attributes.Sample);
-  return '<a class="ap-card" href="listing.html?id='+dEsc(l.id)+'"><div class="ap-ph">'+(img?'<img src="'+dEsc(img)+'" alt="" loading="lazy">':'')+'<span class="ap-kind">'+dEsc(t("kn_"+l.kind))+'</span>'+(sample?'<span class="ap-sample">'+dEsc(t("ap_sample"))+'</span>':'')+'</div>'+
+  var on=KFAV&&KFAV.has(l.id);
+  var bd=(l.p_verified?'<span class="ap-bd">&#10003; '+dEsc(t("bd_verified"))+'</span>':'')+(l.fast_reply?'<span class="ap-bd fast">&#9889; '+dEsc(t("bd_fast"))+'</span>':'');
+  return '<a class="ap-card" href="listing.html?id='+dEsc(l.id)+'"><div class="ap-ph">'+(img?'<img src="'+dEsc(img)+'" alt="" loading="lazy">':'')+'<span class="ap-kind">'+dEsc(t("kn_"+l.kind))+'</span>'+(sample?'<span class="ap-sample">'+dEsc(t("ap_sample"))+'</span>':'')+
+   '<button type="button" class="ap-fav'+(on?" on":"")+'" data-fav="'+dEsc(l.id)+'" aria-pressed="'+(on?"true":"false")+'" aria-label="'+dEsc(t(on?"ap_unsave":"ap_save"))+'" onclick="event.preventDefault();event.stopPropagation();kcFav(this,\''+dEsc(l.id)+'\')">'+heartSvg()+'</button>'+(bd?'<div class="ap-badges">'+bd+'</div>':'')+'</div>'+
    '<div class="ap-cb"><h3>'+dEsc(l.title)+'</h3><p class="ap-loc">'+dEsc(l.city||"")+'</p><div class="ap-meta"><span class="ap-rate">'+(l.rating_count?'★ '+(+l.rating_avg).toFixed(1)+' <small>('+l.rating_count+')</small>':'<small>'+dEsc(t("l_norating"))+'</small>')+'</span><b>'+dEsc(dPrice(l))+'</b></div></div></a>';
 }
+async function loadSaved(){
+  var box=document.getElementById("saved-list");if(!box)return;
+  await loadFavs();var ids=Array.from(KFAV);
+  if(!ids.length){box.innerHTML='<div class="empty"><p class="hint">'+dEsc(t("ap_saved_none"))+'</p><a class="btn" href="listings.html">'+dEsc(t("nav_market"))+'</a></div>';return}
+  var r=await sb.from("listings_ranked").select("*").in("id",ids);
+  box.innerHTML='<div class="ap-grid">'+((r.data||[]).map(dCard).join("")||'<p class="hint">'+dEsc(t("ap_saved_none"))+'</p>')+'</div>';
+}
 function showView(n){
-  ["home","bookings","orders","alerts","profile"].forEach(function(k){var e=document.getElementById("v-"+k);if(e)e.classList.toggle("hidden",k!==n)});
-  window.scrollTo(0,0);if(n==="profile"&&typeof loadAccount==="function")loadAccount();
+  ["home","bookings","orders","alerts","profile","saved"].forEach(function(k){var e=document.getElementById("v-"+k);if(e)e.classList.toggle("hidden",k!==n)});
+  window.scrollTo(0,0);if(n==="profile"&&typeof loadAccount==="function")loadAccount();if(n==="saved")loadSaved();
 }
 function routeView(){
   var h=(location.hash||"#home").slice(1);
-  if(["home","bookings","orders","alerts","profile"].indexOf(h)<0)h="home";
+  if(["home","bookings","orders","alerts","profile","saved"].indexOf(h)<0)h="home";
   showView(h);
 }
 async function dashInit(){
@@ -47,7 +74,8 @@ async function dashInit(){
   };
   await loadFxRates();
   // featured
-  var fr=await sb.from("listings").select("*").eq("active",true).order("rating_avg",{ascending:false}).order("created_at",{ascending:false}).limit(8);
+  await loadFavs();
+  var fr=await sb.from("listings_ranked").select("*").order("rank_score",{ascending:false}).order("created_at",{ascending:false}).limit(8);
   var fe=document.getElementById("ap-feat");
   fe.innerHTML=(fr.data&&fr.data.length)?fr.data.map(dCard).join(""):'<div class="ap-empty"><p>'+dEsc(t("mk_empty"))+'</p></div>';
   // next bookings

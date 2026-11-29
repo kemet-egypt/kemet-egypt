@@ -7,7 +7,7 @@ async function pvInit(){
   if(!id||typeof sb==="undefined"||!sb){d.innerHTML='<p class="hint">'+esc(t("l_missing"))+'</p>';return}
   const {data:p}=await sb.from("public_partners").select("id,business_name,city,photo_path,verified").eq("id",id).maybeSingle();
   if(!p){d.innerHTML='<p class="msg err">'+esc(t("l_missing"))+'</p>';return}
-  const [a,rv,ls]=await Promise.all([sb.rpc("partner_rating",{p_partner:id}),sb.rpc("partner_reviews",{p_partner:id}),sb.from("listings").select("id,title,kind,city,price_usd,price_unit,photos,rating_avg,rating_count").eq("partner_id",id).eq("active",true).order("created_at",{ascending:false})]);
+  const [a,rv,ls]=await Promise.all([sb.rpc("partner_rating",{p_partner:id}),sb.rpc("partner_reviews",{p_partner:id}),sb.from("listings").select("id,title,kind,city,price_usd,price_unit,photos,rating_avg,rating_count").eq("partner_id",id).eq("active",true).order("sort_order",{ascending:false}).order("created_at",{ascending:false})]);
   const av=a.data&&a.data[0]?a.data[0]:{avg:0,cnt:0},R=rv.data||[],L=ls.data||[];
   document.title=(p.business_name||"")+" | Kemet";
   d.innerHTML='<div style="display:flex;align-items:center;gap:16px;margin:96px 0 8px;flex-wrap:wrap">'+(p.photo_path?'<img alt="" style="width:88px;height:88px;border-radius:50%;object-fit:cover" src="'+esc(APP_CONFIG.SUPABASE_URL+"/storage/v1/object/public/listing-photos/"+p.photo_path)+'">':'')+

@@ -19,7 +19,8 @@ async function loadListings(){
   if(!sb){mmsg("err",t("e_cfg"));return}
   const f=document.getElementById("filters");
   const sort=f.sort.value;
-  let q=sb.from("listings").select("*").eq("active",true).limit(PAGE);
+  if(typeof loadFavs==="function")await loadFavs();
+  let q=sb.from("listings_ranked").select("*").limit(PAGE);
   if(f.kind.value)q=q.eq("kind",f.kind.value);
   if(f.city.value.trim())q=q.ilike("city","%"+f.city.value.trim()+"%");
   if(f.min.value)q=q.gte("price_usd",+f.min.value);
@@ -32,7 +33,9 @@ async function loadListings(){
   else if(sort==="price_desc")q=q.order("price_usd",{ascending:false,nullsFirst:false});
   else if(sort==="rating")q=q.order("rating_avg",{ascending:false});
   else if(sort==="pop")q=q.order("rating_count",{ascending:false,nullsFirst:false});
-  else q=q.order("created_at",{ascending:false});
+  else if(sort==="new")q=q.order("created_at",{ascending:false});
+  else if(sort==="fast")q=q.order("reply_hours",{ascending:true,nullsFirst:false}).order("rank_score",{ascending:false});
+  else q=q.order("rank_score",{ascending:false}).order("created_at",{ascending:false});
   const {data,error}=await q;
   if(error){mmsg("err",error.message);return}
   MK=data||[];
@@ -42,6 +45,8 @@ async function loadListings(){
     const {data:ok,error:ae}=await sb.rpc("available_listing_ids",{p_from:f.from.value,p_to:to<f.from.value?f.from.value:to});
     if(!ae&&Array.isArray(ok)){const set=new Set(ok.map(function(x){return typeof x==="string"?x:Object.values(x)[0]}));MK=MK.filter(function(l){return set.has(l.id)})}
   }
+  var an=document.getElementById("avnote");
+  if(an){if(f.from.value){var hid=(window.__avAll||0);an.className="avnote";an.textContent=t("mk_avail_on");an.style.display=""}else{an.style.display="none"}}
   const ids=MK.map(function(l){return l.partner_id});
   if(ids.length){
     const {data:pp}=await sb.from("public_partners").select("id,business_name,city").in("id",ids);
@@ -79,6 +84,6 @@ function drawMap(){
 document.addEventListener("DOMContentLoaded",function(){
   if(!document.getElementById("grid"))return;
   var P=new URLSearchParams(location.search),f=document.getElementById("filters");
-  ["kind","city","q"].forEach(function(k){if(P.get(k)&&f[k])f[k].value=P.get(k)});
+  ["kind","city","q","from","to","guests"].forEach(function(k){if(P.get(k)&&f[k])f[k].value=P.get(k)});
   setTimeout(loadListings,150);
 });

@@ -29,6 +29,18 @@ async function init(){
     }
   }
   render(rv||[],!!user);
+  try{if(!sessionStorage.getItem("v_"+CUR.id)){sessionStorage.setItem("v_"+CUR.id,"1");sb.rpc("track_listing_view",{p_listing:CUR.id})}}catch(e){}
+  CUR.__fav=false;
+  if(user){const {data:fv}=await sb.from("favorites").select("listing_id").eq("listing_id",CUR.id).maybeSingle();CUR.__fav=!!fv}
+  favBtn();
+}
+function favBtn(){var b=document.getElementById("lfav");if(!b)return;b.textContent=(CUR.__fav?"\u2665 ":"\u2661 ")+t(CUR.__fav?"ap_unsave":"ap_save");b.setAttribute("aria-pressed",String(!!CUR.__fav))}
+async function toggleFav(){
+  const {data:{user}}=await sb.auth.getUser();
+  if(!user){location.href="login.html?next="+encodeURIComponent(location.pathname+location.search);return}
+  const r=CUR.__fav?await sb.from("favorites").delete().eq("listing_id",CUR.id):await sb.from("favorites").insert({listing_id:CUR.id});
+  if(r.error){setMsg("err",r.error.message);return}
+  CUR.__fav=!CUR.__fav;favBtn();
 }
 function render(reviews,logged){
   const d=document.getElementById("detail");
@@ -41,7 +53,7 @@ function render(reviews,logged){
    '<p class="lrate">'+avg+'</p>'+
    (photos?'<div class="shots big">'+photos+'</div>':'')+
    '<div class="lcols"><div>'+
-     '<p><b class="lprice">'+esc(priceLabel(CUR))+'</b></p>'+
+     '<p><b class="lprice">'+esc(priceLabel(CUR))+'</b><button type="button" class="btn sm alt lfav" id="lfav" onclick="toggleFav()"></button></p>'+
      (CUR.description?'<p>'+esc(CUR.description)+'</p>':'')+
      (attrs?'<ul class="attrs">'+attrs+'</ul>':'')+
      (CUR.lat!=null&&CUR.lng!=null?'<div id="map" class="map"></div>':'<p class="hint">'+esc(t("l_nomap"))+'</p>')+

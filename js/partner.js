@@ -127,14 +127,39 @@ async function addListing(e){
     pmsg("ok",t("pd_added"));f.reset();await renderListings();
   }catch(err){pmsg("err",err.message||t("e_gen"))}
 }
+function lsMode(){return localStorage.getItem("pl_sort")||"status"}
+function lsSetMode(v){localStorage.setItem("pl_sort",v);renderListings()}
+async function lsMove(id,dir){
+  const {data}=await sb.from("listings").select("id").eq("partner_id",P.id).order("sort_order",{ascending:false}).order("created_at",{ascending:false});
+  var ids=(data||[]).map(function(x){return x.id}),i=ids.indexOf(id),j=i+dir;if(i<0||j<0||j>=ids.length)return;
+  var tmp=ids[i];ids[i]=ids[j];ids[j]=tmp;
+  const rs=await Promise.all(ids.map(function(x,k){return sb.from("listings").update({sort_order:ids.length-k}).eq("id",x)}));
+  var er=rs.find(function(r){return r.error});if(er)return pmsg("err",er.error.message);
+  renderListings();
+}
 async function renderListings(){
   const w=$("listings");if(!w||!P)return;
-  const {data,error}=await sb.from("listings").select("id,kind,title,city,price_usd,price_unit,active,photos,attributes,price_locked").eq("partner_id",P.id).order("created_at",{ascending:false});
+  const [{data,error},{data:bks}]=await Promise.all([
+    sb.from("listings").select("id,kind,title,city,price_usd,price_unit,active,photos,attributes,price_locked,views,sort_order,rating_avg,rating_count,created_at").eq("partner_id",P.id),
+    sb.from("bookings").select("listing_id,status")]);
   if(error){w.innerHTML='<p class="msg err">'+esc(error.message)+'</p>';return}
   if(!data||!data.length){w.innerHTML='<p class="hint">'+esc(t("ad_none"))+'</p>';return}
-  w.innerHTML='<div class="lcards">'+data.map(l=>'<article class="lcard"><div class="lc-img" style="background-image:url('+esc((l.photos&&l.photos[0])||"")+')"></div><div class="lc-b"><div class="lc-t"><b>'+esc(l.title)+'</b> <span class="spill '+(l.active?"approved":"declined")+'">'+esc(l.active?t("pd_live"):t("pd_off"))+'</span></div><p class="hint">'+esc(t("kn_"+l.kind)||l.kind)+(l.city?" · "+esc(l.city):"")+' · <b>'+(l.price_usd!=null?'$'+esc(l.price_usd)+' '+esc(l.price_unit||""):esc(T2("No price yet","لا يوجد سعر بعد")))+'</b></p>'+
-      '<div class="acts">'+'<button class="btn sm" onclick="lfEdit(\''+l.id+'\')">'+esc(T2("Edit","تعديل"))+'</button>'+(l.price_locked?'<span class="spill approved" title="'+esc(T2("Price fixed by Kemet","السعر محدد من كيميت"))+'">'+esc(T2("Price fixed","السعر ثابت"))+'</span> ':'<button class="btn sm alt" onclick="editPrice(\''+l.id+'\','+(l.price_usd==null?'null':l.price_usd)+')">'+esc(T2("Change price","غيّر السعر"))+'</button>')+'<button class="btn sm alt" onclick="toggleListing(\''+l.id+'\','+(!l.active)+')">'+esc(l.active?t("pd_unpublish"):t("pd_publish"))+'</button>'+
-      '<button class="btn sm alt" onclick="openAvail(\''+l.id+'\')">'+esc(T2("Availability","التوافر"))+'</button><button class="btn sm alt" onclick="deleteListing(\''+l.id+'\')">'+esc(t("pd_delete"))+'</button></div></div></article>').join("")+'</div>';
+  var st={};(bks||[]).forEach(function(b){var o=st[b.listing_id]||(st[b.listing_id]={req:0,acc:0});o.req++;if(b.status==="confirmed"||b.status==="done")o.acc++});
+  data.forEach(function(l){l.__s=st[l.id]||{req:0,acc:0};l.__attn=(!l.active?1:0)+(l.price_usd==null?1:0)+(!(l.photos&&l.photos.length)?1:0)});
+  var mode=lsMode(),byNew=function(a,b){return String(b.created_at).localeCompare(String(a.created_at))};
+  var cmp={status:function(a,b){return (b.__attn>0)-(a.__attn>0)||(a.active-b.active)||byNew(a,b)},
+    new:byNew,req:function(a,b){return b.__s.req-a.__s.req||byNew(a,b)},rate:function(a,b){return (+b.rating_avg||0)-(+a.rating_avg||0)||(b.rating_count||0)-(a.rating_count||0)||byNew(a,b)},
+    views:function(a,b){return (b.views||0)-(a.views||0)||byNew(a,b)},feat:function(a,b){return (b.sort_order||0)-(a.sort_order||0)||byNew(a,b)}}[mode]||byNew;
+  data.sort(cmp);
+  var ctl='<div class="mbar"><label>'+esc(t("ls_sort"))+' <select id="lsort" onchange="lsSetMode(this.value)">'+[["status","ls_s_status"],["new","ls_s_new"],["req","ls_s_req"],["rate","ls_s_rate"],["views","ls_s_views"],["feat","ls_s_feat"]].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===mode?" selected":"")+'>'+esc(t(o[1]))+'</option>'}).join("")+'</select></label>'+(mode==="feat"?'<span class="hint">'+esc(t("ls_feat"))+'</span>':'')+'</div>';
+  w.innerHTML=ctl+'<div class="lcards">'+data.map(function(l,i){
+    var attn=[];if(!l.active)attn.push(t("ls_attn_off"));if(l.price_usd==null)attn.push(t("ls_attn_np"));if(!(l.photos&&l.photos.length))attn.push(t("ls_attn_nf"));
+    var mv=mode==="feat"?'<button class="btn sm alt" aria-label="'+esc(t("ls_up"))+'" onclick="lsMove(\''+l.id+'\',-1)"'+(i===0?" disabled":"")+'>&uarr;</button><button class="btn sm alt" aria-label="'+esc(t("ls_down"))+'" onclick="lsMove(\''+l.id+'\',1)"'+(i===data.length-1?" disabled":"")+'>&darr;</button>':'';
+    return '<article class="lcard"><div class="lc-img" style="background-image:url('+esc((l.photos&&l.photos[0])||"")+')"></div><div class="lc-b"><div class="lc-t"><b>'+esc(l.title)+'</b> <span class="spill '+(l.active?"approved":"declined")+'">'+esc(l.active?t("pd_live"):t("pd_off"))+'</span></div><p class="hint">'+esc(t("kn_"+l.kind)||l.kind)+(l.city?" · "+esc(l.city):"")+' · <b>'+(l.price_usd!=null?'$'+esc(l.price_usd)+' '+esc(l.price_unit||""):esc(T2("No price yet","لا يوجد سعر بعد")))+'</b></p>'+
+      '<p class="lstat"><span>'+esc(t("ls_views"))+' <b>'+(l.views||0)+'</b></span><span>'+esc(t("ls_req"))+' <b>'+l.__s.req+'</b></span><span>'+esc(t("ls_acc"))+' <b>'+l.__s.acc+'</b></span><span>&#9733; <b>'+(l.rating_count?(+l.rating_avg).toFixed(1)+' ('+l.rating_count+')':'-')+'</b></span></p>'+
+      (attn.length?'<p class="hint" style="color:#a33"><b>'+esc(t("ls_attn"))+':</b> '+esc(attn.join(", "))+'</p>':'')+
+      '<div class="acts">'+mv+'<button class="btn sm" onclick="lfEdit(\''+l.id+'\')">'+esc(T2("Edit","تعديل"))+'</button>'+(l.price_locked?'<span class="spill approved" title="'+esc(T2("Price fixed by Kemet","السعر محدد من كيميت"))+'">'+esc(T2("Price fixed","السعر ثابت"))+'</span> ':'<button class="btn sm alt" onclick="editPrice(\''+l.id+'\','+(l.price_usd==null?'null':l.price_usd)+')">'+esc(T2("Change price","غيّر السعر"))+'</button>')+'<button class="btn sm alt" onclick="toggleListing(\''+l.id+'\','+(!l.active)+')">'+esc(l.active?t("pd_unpublish"):t("pd_publish"))+'</button>'+
+      '<button class="btn sm alt" onclick="openAvail(\''+l.id+'\')">'+esc(T2("Availability","التوافر"))+'</button><button class="btn sm alt" onclick="deleteListing(\''+l.id+'\')">'+esc(t("pd_delete"))+'</button></div></div></article>'}).join("")+'</div>';
 }
 async function editPrice(id,cur){const v=prompt(T2("New price in USD","السعر الجديد بالدولار"),cur==null?"":cur);if(v===null)return;const n=+v;if(!(n>0))return pmsg("err",T2("Enter a valid price","أدخل سعرًا صحيحًا"));const {error}=await sb.from("listings").update({price_usd:n}).eq("id",id);if(error)return pmsg("err",error.message);pmsg("ok",T2("Price updated","تم تحديث السعر"));await renderListings()}
 async function toggleListing(id,active){
@@ -154,6 +179,10 @@ async function renderPartnerBookings(){
   const {data,error}=await sb.from("bookings").select("id,status,respond_by,decline_reason,starts_at,ends_at,total_usd,platform_fee_usd,guests,created_at,pickup_place,dropoff_place,pickup_time,contact_phone,driver_name,vehicle_label,listings(title,kind)").order("created_at",{ascending:false}).limit(200);
   if(error){w.innerHTML='<p class="msg err">'+esc(error.message)+'</p>';return}
   if(!data.length){w.innerHTML='<p class="hint">'+esc(t("pb_none"))+'</p>';return}
+  window.__bkKind={};data.forEach(function(b){window.__bkKind[b.id]=b.listings&&b.listings.kind});
+  var rank=function(b){return b.status==="requested"?0:b.status==="confirmed"?1:2};
+  data.sort(function(a,b){return rank(a)-rank(b)||(rank(a)===0?String(a.respond_by||"").localeCompare(String(b.respond_by||"")):rank(a)===1?String(a.starts_at||"").localeCompare(String(b.starts_at||"")):String(b.created_at).localeCompare(String(a.created_at)))});
+  window.__reqN=data.filter(function(b){return b.status==="requested"}).length;if(typeof pdTabs==="function")pdTabs();
   w.innerHTML=data.map(function(b){
     const st=b.status,btn=[];
     if(st==="requested")btn.push('<button class="btn sm" onclick="pRespond(\''+b.id+'\',\'confirm\')">'+esc(t("pb_confirm"))+'</button>');
@@ -162,15 +191,19 @@ async function renderPartnerBookings(){
     if(st==="confirmed"||st==="done")btn.push('<button class="btn sm alt" data-kcb="'+b.id+'" onclick="kcOpenChat(\''+b.id+'\',\''+esc(((b.listings&&b.listings.title)||"").replace(/'/g,""))+'\')">'+esc(t("ch_title"))+'</button>');
     if(st==="confirmed")btn.push('<button class="btn sm alt" onclick="kcOpenTrack(\''+b.id+'\',\''+esc(((b.listings&&b.listings.title)||"").replace(/'/g,""))+'\',\'partner\')">'+esc(t("tk_share"))+'</button>');
     const net=(b.total_usd||0)-(b.platform_fee_usd||0);
-    return '<article class="bk"><div><b>'+esc(b.listings&&b.listings.title||"")+'</b><p class="hint">'+esc((b.starts_at||"").slice(0,10))+(b.ends_at&&b.ends_at!==b.starts_at?' → '+esc(b.ends_at.slice(0,10)):'')+' · '+esc(b.guests||1)+' '+esc(t("d_guests"))+'</p><p class="hint">$'+esc(b.total_usd)+' · '+esc(t("pb_net"))+' $'+net.toFixed(2)+'</p>'+(st==="requested"&&b.respond_by?'<p class="hint"><b>'+esc(t("ap_resp_by"))+' '+esc(new Date(b.respond_by).toLocaleString())+'</b></p>':'')+(st==="declined"&&b.decline_reason?'<p class="hint">'+esc(t("ap_reason"))+': '+esc(b.decline_reason)+'</p>':'')+pDetails(b)+'</div><div class="bkr"><span class="pill s-'+esc(st)+'">'+esc(t("st_"+st)||st)+'</span>'+btn.join("")+'</div></article>';
+    return '<article class="bk"><div><b>'+esc(b.listings&&b.listings.title||"")+'</b><p class="hint">'+esc((b.starts_at||"").slice(0,10))+(b.ends_at&&b.ends_at!==b.starts_at?' → '+esc(b.ends_at.slice(0,10)):'')+' · '+esc(b.guests||1)+' '+esc(t("d_guests"))+'</p><p class="hint">$'+esc(b.total_usd)+' · '+esc(t("pb_net"))+' $'+net.toFixed(2)+'</p>'+(st==="requested"&&b.respond_by?'<p class="hint"><span class="nr-b'+(new Date(b.respond_by)-Date.now()<6*3600e3?' soon':'')+'">'+esc(t("pn_needs"))+' · '+esc(leftTxt(b.respond_by))+'</span> <b>'+esc(t("ap_resp_by"))+' '+esc(new Date(b.respond_by).toLocaleString())+'</b></p>':'')+(st==="declined"&&b.decline_reason?'<p class="hint">'+esc(t("ap_reason"))+': '+esc(b.decline_reason)+'</p>':'')+pDetails(b)+'</div><div class="bkr"><span class="pill s-'+esc(st)+'">'+esc(t("st_"+st)||st)+'</span>'+btn.join("")+'</div></article>';
   }).join("");
   if(window.kcBadges)kcBadges();
 }
+function leftTxt(iso){var ms=new Date(iso)-Date.now();if(ms<=0)return t("pn_late");var h=Math.floor(ms/3600e3),m=Math.floor(ms%3600e3/60e3);return (h>=24?Math.floor(h/24)+"d "+(h%24)+"h":h>0?h+"h "+m+"m":m+"m")+" "+t("pn_left")}
+function reasonPh(k){return {car:T2("For example: the car is not available on this date","مثال: السيارة غير متاحة في هذا التاريخ"),room:T2("For example: the room is not available on these dates","مثال: الغرفة غير متاحة في هذه التواريخ"),property:T2("For example: the apartment is not available on these dates","مثال: الشقة غير متاحة في هذه التواريخ"),guide_service:T2("For example: the guide is busy on this date","مثال: المرشد مشغول في هذا التاريخ"),restaurant:T2("For example: no tables left at that time","مثال: لا توجد طاولات في هذا الوقت"),activity:T2("For example: the activity is full on this date","مثال: النشاط ممتلئ في هذا التاريخ")}[k]||t("ap_reason_ph")}
+Object.defineProperty(window,"KC_QUICK",{get:function(){return [1,2,3,4,5].map(function(i){return t("qr_c"+i)})},configurable:true});
 function pDecline(id){
   var m=document.createElement("div");m.className="modal";m.id="declm";
-  m.innerHTML='<div class="form" style="padding:22px;max-width:420px;width:100%"><h3>'+esc(t("pb_decline"))+'</h3><p class="hint">'+esc(t("ap_decline_p"))+'</p><textarea id="decr" rows="3" maxlength="300" placeholder="'+esc(t("ap_reason_ph"))+'" style="width:100%;padding:10px;border:1px solid rgba(16,25,43,.2);border-radius:12px;font:inherit"></textarea><p class="msg err" id="decerr" style="display:none"></p><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="decgo">'+esc(t("pb_decline"))+'</button><button class="btn alt" id="decno" style="color:var(--ink);border-color:rgba(16,25,43,.35)">'+esc(t("ap_back"))+'</button></div></div>';
+  m.innerHTML='<div class="form" style="padding:22px;max-width:420px;width:100%"><h3>'+esc(t("pb_decline"))+'</h3><p class="hint">'+esc(t("ap_decline_p"))+'</p><textarea id="decr" rows="3" maxlength="300" placeholder="'+esc(reasonPh(window.__bkKind&&window.__bkKind[id]))+'" style="width:100%;padding:10px;border:1px solid rgba(16,25,43,.2);border-radius:12px;font:inherit"></textarea><div class="chips" id="decchips">'+[1,2,3,4,5].map(function(i){return '<button type="button" data-r="'+i+'">'+esc(t("qr_d"+i))+'</button>'}).join("")+'</div><p class="msg err" id="decerr" style="display:none"></p><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="decgo">'+esc(t("pb_decline"))+'</button><button class="btn alt" id="decno" style="color:var(--ink);border-color:rgba(16,25,43,.35)">'+esc(t("ap_back"))+'</button></div></div>';
   document.body.appendChild(m);
   document.getElementById("decno").onclick=function(){m.remove()};
+  document.getElementById("decchips").onclick=function(e){var b=e.target.closest("button[data-r]");if(!b)return;document.getElementById("decr").value=t("qr_d"+b.getAttribute("data-r"));document.getElementById("decr").focus()};
   document.getElementById("decgo").onclick=async function(){
     var r=document.getElementById("decr").value.trim();
     if(r.length<3){var e=document.getElementById("decerr");e.textContent=t("ap_reason_req");e.style.display="block";return}
@@ -212,10 +245,46 @@ async function openAvail(id){
   const stock=["room","property","car","guide_service"].indexOf(l.kind)>-1;
   w.innerHTML='<div class="card" style="margin-top:18px;padding:18px"><h3>'+esc(T2("Availability","التوافر"))+': '+esc(l.title)+'</h3>'+
    (stock?'<form class="asg" onsubmit="return saveInventory(event,\''+id+'\')"><label>'+esc(T2("Units available (rooms, cars or guides of this type)","عدد الوحدات المتاحة"))+'</label><input name="n" type="number" min="1" max="500" value="'+esc(inv)+'"><button class="btn sm">'+esc(T2("Save","حفظ"))+'</button></form>':'')+
+   '<div id="pcal" class="pcal"></div>'+
    '<p class="hint">'+esc(T2("Block dates when this is not available. Guests cannot book blocked dates.","احجب التواريخ التي لا يتوفر فيها هذا العرض. لا يمكن للضيوف الحجز فيها."))+'</p>'+
    '<form class="asg" onsubmit="return addBlock(event,\''+id+'\')"><input name="s" type="date" required><input name="e" type="date" required><input name="r" maxlength="80" placeholder="'+esc(T2("Reason (optional)","السبب (اختياري)"))+'"><button class="btn sm">'+esc(T2("Block dates","حجب التواريخ"))+'</button></form>'+
    '<div>'+((bl||[]).map(function(b){return '<p class="hint">'+esc(b.start_date)+' → '+esc(b.end_date)+(b.reason?' · '+esc(b.reason):'')+' <button class="btn sm alt" onclick="delBlock(\''+b.id+'\',\''+id+'\')">'+esc(T2("Remove","إزالة"))+'</button></p>'}).join("")||'<p class="hint">'+esc(T2("No blocked dates.","لا توجد تواريخ محجوبة."))+'</p>')+'</div></div>';
+  if(!window.__cal||window.__cal.id!==id){var n=new Date();window.__cal={id:id,y:n.getFullYear(),m:n.getMonth()}}
+  calRender();
   w.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function dkey(y,m,d){return y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0")}
+async function calRender(){
+  var C=window.__cal,box=$("pcal");if(!C||!box)return;
+  var first=dkey(C.y,C.m,1),last=dkey(C.y,C.m,new Date(C.y,C.m+1,0).getDate());
+  const [{data:bl},{data:bk}]=await Promise.all([
+    sb.from("availability_blocks").select("id,start_date,end_date").eq("listing_id",C.id).lte("start_date",last).gte("end_date",first),
+    sb.from("bookings").select("status,starts_at,ends_at").eq("listing_id",C.id).in("status",["requested","confirmed","done"])]);
+  var blocked={},booked={},reqd={};
+  (bl||[]).forEach(function(b){for(var d=new Date(b.start_date+"T00:00:00Z");d<=new Date(b.end_date+"T00:00:00Z");d=new Date(d.getTime()+864e5))blocked[d.toISOString().slice(0,10)]=b.id});
+  (bk||[]).forEach(function(b){var s0=(b.starts_at||"").slice(0,10),e0=(b.ends_at||b.starts_at||"").slice(0,10);if(!s0)return;for(var d=new Date(s0+"T00:00:00Z");d<=new Date(e0+"T00:00:00Z");d=new Date(d.getTime()+864e5)){var k=d.toISOString().slice(0,10);if(b.status==="requested")reqd[k]=1;else booked[k]=1}});
+  var today=new Date().toISOString().slice(0,10),lead=(new Date(C.y,C.m,1).getDay()+6)%7,days=new Date(C.y,C.m+1,0).getDate();
+  var mn=new Date(C.y,C.m,1).toLocaleDateString(undefined,{month:"long",year:"numeric"});
+  var wk=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(function(x,i){return '<small>'+new Date(2024,0,1+i).toLocaleDateString(undefined,{weekday:"short"})+'</small>'}).join("");
+  var cells="";for(var i=0;i<lead;i++)cells+='<span class="pcal-d empty"></span>';
+  for(var d=1;d<=days;d++){var k=dkey(C.y,C.m,d),cl=k<today?"past":booked[k]?"bk":blocked[k]?"bl":reqd[k]?"rq":"";
+    cells+='<button type="button" class="pcal-d '+cl+'" data-d="'+k+'" aria-label="'+k+(blocked[k]?" blocked":booked[k]?" booked":reqd[k]?" request":"")+'"'+(cl==="past"||cl==="bk"||cl==="rq"?" disabled":"")+'>'+d+'</button>'}
+  box.innerHTML='<div class="pcal-h"><button type="button" class="btn sm alt" id="cprev">&lsaquo; '+esc(t("cal_prev"))+'</button><b>'+esc(mn)+'</b><button type="button" class="btn sm alt" id="cnext">'+esc(t("cal_next"))+' &rsaquo;</button></div><div class="pcal-g">'+wk+cells+'</div><div class="pcal-lg"><span><i style="background:#f3d9d7"></i>'+esc(t("cal_bl"))+'</span><span><i style="background:#d9ecf4"></i>'+esc(t("cal_bk"))+'</span><span><i style="background:#fff3cf"></i>'+esc(t("cal_rq"))+'</span></div><p class="hint">'+esc(t("cal_free"))+'</p>';
+  $("cprev").onclick=function(){C.m--;if(C.m<0){C.m=11;C.y--}calRender()};
+  $("cnext").onclick=function(){C.m++;if(C.m>11){C.m=0;C.y++}calRender()};
+  box.querySelector(".pcal-g").onclick=async function(e){
+    var b=e.target.closest("button[data-d]");if(!b||b.disabled)return;var k=b.getAttribute("data-d");
+    if(blocked[k]){
+      var row=(bl||[]).find(function(x){return x.start_date<=k&&x.end_date>=k});if(!row)return;
+      var r=await sb.from("availability_blocks").delete().eq("id",row.id);if(r.error)return pmsg("err",r.error.message);
+      var prev=new Date(new Date(k+"T00:00:00Z").getTime()-864e5).toISOString().slice(0,10),next=new Date(new Date(k+"T00:00:00Z").getTime()+864e5).toISOString().slice(0,10);
+      if(row.start_date<k)await sb.from("availability_blocks").insert({listing_id:C.id,start_date:row.start_date,end_date:prev});
+      if(row.end_date>k)await sb.from("availability_blocks").insert({listing_id:C.id,start_date:next,end_date:row.end_date});
+    }else{
+      var r2=await sb.from("availability_blocks").insert({listing_id:C.id,start_date:k,end_date:k});if(r2.error)return pmsg("err",r2.error.message);
+    }
+    openAvail(C.id);
+  };
 }
 async function addBlock(e,id){
   e.preventDefault();const f=e.target;
@@ -241,7 +310,18 @@ async function loadPayouts(){
   const {data,error}=await sb.rpc("my_partner_payouts");const b=document.getElementById("ppay");
   if(error||!data||!data.length){b.innerHTML='<p class="hint">'+esc(L3("No bookings yet.","لا توجد حجوزات بعد."))+'</p>';return}
   var pay=0,pend=0;data.forEach(function(x){if(x.order_status==="paid"&&x.booking_status==="done")pay+=Number(x.net_usd);else if(x.order_status==="paid"&&(x.booking_status==="confirmed"||x.booking_status==="requested"))pend+=Number(x.net_usd)});
-  b.innerHTML='<div class="kpis" style="display:flex;gap:12px;flex-wrap:wrap;margin:8px 0"><div class="kpi"><b>$'+pay.toFixed(2)+'</b><small>'+esc(L3("Earned from done bookings","أرباح الحجوزات المكتملة"))+'</small></div><div class="kpi"><b>$'+pend.toFixed(2)+'</b><small>'+esc(L3("Paid by guest, service pending","مدفوع من الضيف والخدمة قادمة"))+'</small></div></div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:14px"><tr><th>'+esc(L3("Service","الخدمة"))+'</th><th style="padding:10px 12px">'+esc(L3("Date","التاريخ"))+'</th><th style="padding:10px 12px">'+esc(L3("Net","الصافي"))+'</th><th style="padding:10px 12px">'+esc(L3("Status","الحالة"))+'</th></tr>'+data.map(function(x){return "<tr style=\"border-top:1px solid #eee\"><td style=\"padding:10px 12px\">"+esc(x.title)+"</td><td style=\"padding:10px 12px\">"+esc((x.starts_at||"").slice(0,10))+"</td><td style=\"padding:10px 12px\">$"+Number(x.net_usd).toFixed(2)+"</td><td style=\"padding:10px 12px\">"+esc(x.booking_status+(x.order_status?" / "+x.order_status:""))+"</td></tr>"}).join("")+"</table></div>";
+  b.innerHTML=peHtml(data,pay,pend);
+}
+function peHtml(data,pay,pend){
+  var live=data.filter(function(x){return x.order_status==="paid"&&(x.booking_status==="confirmed"||x.booking_status==="done")});
+  var mo={};live.forEach(function(x){var k=(x.starts_at||"").slice(0,7)||"-",o=mo[k]||(mo[k]={n:0,g:0,f:0,net:0});o.n++;o.g+=+x.gross_usd;o.f+=+x.fee_usd;o.net+=+x.net_usd});
+  var $2=function(v){return "$"+(+v).toFixed(2)},td='style="padding:10px 12px"';
+  var ks=Object.keys(mo).sort().reverse();
+  var next='<div class="card" style="padding:16px;margin:8px 0"><small>'+esc(t("pe_next"))+'</small><div style="font-size:26px;font-weight:700">'+$2(pay)+'</div><p class="hint">'+esc(pay>0?t("pe_next_h"):t("pe_next_none"))+'</p></div>';
+  var kp='<div class="kpis" style="display:flex;gap:12px;flex-wrap:wrap;margin:8px 0"><div class="kpi"><b>'+$2(pay)+'</b><small>'+esc(L3("Earned from done bookings","أرباح الحجوزات المكتملة"))+'</small></div><div class="kpi"><b>'+$2(pend)+'</b><small>'+esc(t("pe_paid_wait"))+'</small></div></div>';
+  var mt='<h3 class="mt">'+esc(t("pe_month"))+'</h3><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:14px"><tr><th '+td+'>'+esc(L3("Month","الشهر"))+'</th><th '+td+'>'+esc(t("pe_bk"))+'</th><th '+td+'>'+esc(t("pe_gross"))+'</th><th '+td+'>'+esc(t("pe_fee"))+'</th><th '+td+'>'+esc(t("pe_net"))+'</th></tr>'+(ks.map(function(k){var o=mo[k];return '<tr style="border-top:1px solid #eee"><td '+td+'>'+esc(k)+'</td><td '+td+'>'+o.n+'</td><td '+td+'>'+$2(o.g)+'</td><td '+td+'>-'+$2(o.f)+'</td><td '+td+'><b>'+$2(o.net)+'</b></td></tr>'}).join("")||'<tr><td '+td+' colspan="5" class="hint">-</td></tr>')+'</table></div>';
+  var bd='<h3 class="mt">'+esc(t("pe_all"))+'</h3><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:14px"><tr><th '+td+'>'+esc(L3("Service","الخدمة"))+'</th><th '+td+'>'+esc(L3("Date","التاريخ"))+'</th><th '+td+'>'+esc(t("pe_gross"))+'</th><th '+td+'>'+esc(t("pe_fee"))+'</th><th '+td+'>'+esc(t("pe_net"))+'</th><th '+td+'>'+esc(L3("Status","الحالة"))+'</th></tr>'+data.map(function(x){var on=x.booking_status==="confirmed"||x.booking_status==="done";return '<tr style="border-top:1px solid #eee"><td '+td+'>'+esc(x.title)+'</td><td '+td+'>'+esc((x.starts_at||"").slice(0,10))+'</td><td '+td+'>'+(on?$2(x.gross_usd):'-')+'</td><td '+td+'>'+(on?'-'+$2(x.fee_usd):'-')+'</td><td '+td+'>'+(on?$2(x.net_usd):'-')+'</td><td '+td+'>'+esc(t("st_"+x.booking_status)||x.booking_status)+(x.order_status==="paid"?' · '+esc(t("tl_paid")):'')+'</td></tr>'}).join("")+'</table></div>';
+  return next+kp+mt+bd;
 }
 function L3(en,ar){return (localStorage.getItem("lang")||document.documentElement.lang||"en").slice(0,2)==="ar"?ar:en}
 document.addEventListener("DOMContentLoaded",function(){setTimeout(loadPayouts,900)});
