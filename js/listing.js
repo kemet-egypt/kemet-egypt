@@ -50,13 +50,14 @@ function render(reviews,logged){
        '<div class="row"><div><label>'+esc(t("mk_from"))+'</label><input name="from" type="date" required></div>'+
        '<div><label>'+esc(t("mk_to"))+'</label><input name="to" type="date"></div></div>'+
        '<label>'+esc(t("d_guests"))+'</label><input name="guests" type="number" min="1" value="1">'+
-       '<button class="btn">'+esc(t("tr_book_now"))+'</button><button type="button" class="btn alt" onclick="requestBooking(null,false)">'+esc(t("tr_add"))+'</button>'+
+       '<div id="bprev" class="hint" style="margin:10px 0"></div><button class="btn">'+esc(t("tr_book_now"))+'</button><button type="button" class="btn alt" onclick="requestBooking(null,false)">'+esc(t("tr_add"))+'</button>'+
      '</form><div id="bmsg" class="msg"></div><p style="margin-top:10px"><button type="button" class="linkbtn" onclick="kcReport(\'listing\',CUR.id)">'+esc(t("rp_link"))+'</button></p>'+
    '</aside></div>'+
    '<section class="lrev"><h2>'+esc(t("l_reviews"))+'</h2>'+
      (reviews.length?reviews.map(function(r){return '<article><b>'+stars(r.rating)+'</b> <small>'+esc(r.reviewer||"")+' · '+esc((r.created_at||"").slice(0,10))+'</small><p>'+esc(r.body||"")+'</p>'+(r.partner_reply?'<p class="hint" style="background:#f7f1e5;border-radius:10px;padding:8px 12px"><b>'+esc(t("l_reply"))+':</b> '+esc(r.partner_reply)+'</p>':'')+'</article>'}).join(""):'<p class="hint">'+esc(t("l_noreviews"))+'</p>')+
      (MYBOOK?'<p><button type="button" class="btn" onclick="kcRate({booking:\''+MYBOOK.id+'\',listing:CUR.id,title:CUR.title,done:init})">'+esc(t(MYBOOK.rev?"rv_yours":"l_write"))+'</button></p>':'<p class="hint">'+esc(t("l_after"))+'</p>')+
    '</section>';
+  var bf=document.getElementById("bf");if(bf){["from","to","guests"].forEach(function(n){bf[n].addEventListener("input",bookPreview)});bookPreview()}
   const f=document.querySelector('#bf [name=from]');if(f)f.min=new Date().toISOString().slice(0,10);
   if(CUR.lat!=null&&CUR.lng!=null&&window.L){
     try{
@@ -69,6 +70,16 @@ function LeafletMap(lat,lng,title){
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(m);
   L.marker([lat,lng]).addTo(m).bindPopup(String(title));
   return m;
+}
+var FEEPCT=null;
+async function bookPreview(){
+  var el=document.getElementById("bprev"),f=document.getElementById("bf");if(!el||!f)return;
+  if(CUR.price_usd==null){el.textContent=t("mk_ask");return}
+  if(FEEPCT==null){FEEPCT=10;try{var r=await sb.from("platform_settings").select("value").eq("key","fees").maybeSingle();if(r.data&&r.data.value&&r.data.value.platform_fee_pct!=null)FEEPCT=+r.data.value.platform_fee_pct}catch(e){}}
+  var nights=(f.to.value&&f.from.value)?Math.max(1,Math.round((new Date(f.to.value)-new Date(f.from.value))/86400000)):1;
+  var sub=+CUR.price_usd*(CUR.price_unit==="per_night"?nights:1),fee=sub*FEEPCT/100;
+  var m=function(x){return "$"+x.toFixed(2)};
+  el.innerHTML='<div class="sumrow"><span>'+esc(t("tr_sub"))+(CUR.price_unit==="per_night"?' ('+nights+' × $'+CUR.price_usd+')':'')+'</span><b>'+esc(m(sub))+'</b></div><div class="sumrow"><span>'+esc(t("tr_fee"))+' ('+FEEPCT+'%)</span><b>'+esc(m(fee))+'</b></div><div class="sumrow tot"><span>'+esc(t("tr_total"))+'</span><b>'+esc(m(sub+fee))+'</b></div>';
 }
 async function requestBooking(e,go){
   if(e&&e.preventDefault)e.preventDefault();if(!guard())return;
