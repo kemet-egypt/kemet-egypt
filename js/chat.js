@@ -32,7 +32,7 @@ async function kcThread(cfg){
   var bookingId=cfg.val,title=cfg.title;
   var lang=kcLang(),tr={},busy={},fail=0,shown={};
   const opts=Object.keys(KC_LANGS).map(function(k){return '<option value="'+k+'"'+(k===lang?" selected":"")+'>'+kcEsc(KC_LANGS[k])+'</option>'}).join("");
-  kcOverlay('<div class="kc-h">'+(cfg.rich?'<span id="kc-av" class="kc-av"></span>':'')+(cfg.back?'<button class="kc-x kc-back" onclick="kcOpenSupport()" aria-label="Back">‹</button>':'')+'<div><b>'+kcEsc(title||t("ch_title"))+'</b><small id="kc-sub">'+kcEsc(cfg.sub)+'</small></div><button class="kc-x" onclick="kcClose()" aria-label="Close">×</button></div>'+
+  kcOverlay('<div class="kc-h">'+(cfg.rich?'<span id="kc-av" class="kc-av"></span>':'')+(cfg.back?'<button class="kc-x kc-back" onclick="kcOpenSupport()" aria-label="Back">‹</button>':'')+'<div><b>'+kcEsc(title||t("ch_title"))+'</b><small id="kc-sub">'+kcEsc(cfg.sub)+'</small></div>'+(cfg.rich?'<button class="kc-x kc-sos" title="'+kcEsc(kcL("Safety and emergency","الأمان والطوارئ"))+'" aria-label="'+kcEsc(kcL("Safety and emergency","الأمان والطوارئ"))+'" onclick="kcSafety(\''+bookingId+'\')">🛟</button>':'')+'<button class="kc-x" onclick="kcClose()" aria-label="Close">×</button></div>'+
     '<label class="kc-lg"><span>'+kcEsc(t("ch_lang"))+'</span><select id="kc-lang" aria-label="'+kcEsc(t("ch_lang"))+'">'+opts+'</select></label>'+
     '<div id="kc-list" class="kc-list"></div><div id="kc-bar"></div>'+(cfg.tbl==="messages"&&window.KC_QUICK?'<div class="kc-quick">'+window.KC_QUICK.map(function(q,i){return '<button type="button" data-q="'+i+'">'+kcEsc(q)+'</button>'}).join("")+'</div>':'')+'<div id="kc-rec" class="kc-rec" hidden></div><form id="kc-form" class="kc-f">'+(cfg.rich?'<label class="kc-clip" title="'+kcEsc(kcL("Photo","صورة"))+'">📷<input type="file" id="kc-img" accept="image/jpeg,image/png,image/webp" hidden></label><button type="button" class="kc-clip kc-ib" id="kc-loc" title="'+kcEsc(kcL("Share my location","مشاركة موقعي"))+'">📍</button><button type="button" class="kc-clip kc-ib" id="kc-mic" title="'+kcEsc(kcL("Voice note","رسالة صوتية"))+'">🎤</button>':'')+(cfg.attach?'<label class="kc-clip" title="'+kcEsc(t("sp_attach"))+'">📎<input type="file" id="kc-file" accept="image/jpeg,image/png,image/webp,application/pdf" hidden></label>':'')+'<input id="kc-in" maxlength="2000" autocomplete="off" placeholder="'+kcEsc(cfg.ph)+'"><button class="kc-send">'+kcEsc(t("ch_send"))+'</button></form>',"kc-chat");
   var qk=document.querySelector('.kc-quick');if(qk)qk.onclick=function(e){var b=e.target.closest('button[data-q]');if(!b)return;var inp=document.getElementById('kc-in');inp.value=window.KC_QUICK[+b.getAttribute('data-q')];inp.focus()};
@@ -365,3 +365,40 @@ async function kcOpenTicket(row){
     }});
 }
 if(location.hash==="#support"&&!document.querySelector(".ap-side")){setTimeout(function(){window.kcOpenSupport&&kcOpenSupport()},900)}
+
+// ---- safety sheet: emergency numbers, share the trip with family, support
+async function kcSafety(bid){
+  var title="",when="";
+  try{const r=await sb.from("bookings").select("starts_at,listings(title)").eq("id",bid).maybeSingle();if(r.data){title=(r.data.listings&&r.data.listings.title)||"";when=String(r.data.starts_at||"").slice(0,10)}}catch(e){}
+  var nums=[["🚑",kcL("Ambulance","إسعاف"),"123"],["👮",kcL("Police","شرطة"),"122"],["🧭",kcL("Tourist police","شرطة السياحة"),"126"],["🔥",kcL("Civil defense / fire","الدفاع المدني / الحريق"),"180"]];
+  kcOverlay('<div class="kc-h"><button class="kc-x kc-back" aria-label="Back" onclick="kcOpenChat(\''+bid+'\',\''+kcEsc(title).replace(/\'/g,"")+'\')">‹</button><div><b>'+kcEsc(kcL("Safety and emergency","الأمان والطوارئ"))+'</b><small>'+kcEsc(title)+'</small></div><button class="kc-x" onclick="kcClose()" aria-label="Close">×</button></div>'+
+   '<div class="kc-body"><p class="hint">'+kcEsc(kcL("In danger? Call now. These are Egypt\'s official emergency numbers.","في خطر؟ اتصل فورًا. دي أرقام الطوارئ الرسمية في مصر."))+'</p>'+
+   nums.map(function(n){return '<a class="kc-sosrow" href="tel:'+n[2]+'"><span>'+n[0]+' '+kcEsc(n[1])+'</span><b>'+n[2]+'</b></a>'}).join("")+
+   '<button class="btn alt" id="kc-shtrip">'+kcEsc(kcL("Share this trip with family (WhatsApp)","شارك الرحلة مع أهلك (واتساب)"))+'</button>'+
+   '<button class="btn alt" id="kc-shloc">'+kcEsc(kcL("Share my current location (WhatsApp)","شارك موقعي الحالي (واتساب)"))+'</button>'+
+   '<button class="btn alt" onclick="kcClose();window.kcOpenSupport&&kcOpenSupport()">'+kcEsc(kcL("Report a problem to Kemet support","بلّغ دعم كيميت عن مشكلة"))+'</button></div>',"kc-chat");
+  var wa=function(txt){window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank")};
+  document.getElementById("kc-shtrip").onclick=function(){wa(kcL("I booked on Kemet: ","حجزت على كيميت: ")+title+(when?" ("+when+")":"")+" - https://kemet-egypt.onrender.com")};
+  document.getElementById("kc-shloc").onclick=function(){if(!navigator.geolocation){alert(t("tk_nogeo"));return}navigator.geolocation.getCurrentPosition(function(p){wa(kcL("My location now: ","موقعي دلوقتي: ")+"https://www.openstreetmap.org/?mlat="+p.coords.latitude+"&mlon="+p.coords.longitude+"#map=17/"+p.coords.latitude+"/"+p.coords.longitude)},function(){alert(t("tk_denied"))},{enableHighAccuracy:true,timeout:15000})};
+}
+// ---- install as an app + device notifications while Kemet is open (no paid push service)
+var KC_INST=null;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();KC_INST=e;document.querySelectorAll("[data-kcinstall]").forEach(function(b){b.hidden=false})});
+async function kcInstall(){if(KC_INST){KC_INST.prompt();try{await KC_INST.userChoice}catch(e){}KC_INST=null;document.querySelectorAll("[data-kcinstall]").forEach(function(b){b.hidden=true})}else alert(kcL("On iPhone: tap Share, then Add to Home Screen. On Android: browser menu, then Install app.","على الآيفون: اضغط مشاركة ثم Add to Home Screen. على الأندرويد: قايمة المتصفح ثم Install app."))}
+async function kcEnableNotify(){
+  if(!("Notification" in window)){alert(kcL("This browser does not support notifications","المتصفح ده مش بيدعم الإشعارات"));return}
+  var p=await Notification.requestPermission();if(p==="granted")kcNotifyStart(true);
+  var el=document.getElementById("kc-nstate");if(el)el.textContent=p==="granted"?kcL("Notifications are on","الإشعارات شغالة"):kcL("Notifications are blocked in the browser settings","الإشعارات مقفولة من إعدادات المتصفح");
+}
+var KC_NCH=null;
+async function kcNotifyStart(force){
+  if(KC_NCH||typeof sb==="undefined"||!sb||!("Notification" in window)||Notification.permission!=="granted")return;
+  const {data:{user}}=await sb.auth.getUser();if(!user)return;
+  KC_NCH=sb.channel("kc-notif-"+user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"user_id=eq."+user.id},function(p){
+    var n=p.new||{};if(document.visibilityState==="visible"&&!force)return;
+    var o={body:n.body||"",icon:"img/icon-192.png",tag:"kc-"+n.id,data:{link:n.link||"app.html"}};
+    if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(function(r){r.showNotification(n.title||"Kemet",o)}).catch(function(){try{new Notification(n.title||"Kemet",o)}catch(e){}});else try{new Notification(n.title||"Kemet",o)}catch(e){}
+    if(window.kcBadges)kcBadges();
+  }).subscribe();
+}
+setTimeout(function(){kcNotifyStart(false)},3000);
