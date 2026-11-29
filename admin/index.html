@@ -77,7 +77,7 @@ const m2=n=>Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maxim
 const pill=s=>'<span class="pill '+esc(s)+'">'+esc(String(s||"").replace(/_/g," "))+'</span>';
 const dt=s=>s?String(s).slice(0,10):"";
 function toast(t,bad){const e=$("tt");e.textContent=t;e.style.borderColor=bad?"#b4313f":"#324466";e.classList.remove("hide");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.add("hide"),3500)}
-const TABS=[["ov","Overview"],["sp","Support"],["bk","Bookings"],["pt","Partners"],["od","Orders"],["fn","Finance"],["wd","Withdrawals"],["rv","Reviews"],["ls","Listings"],["us","Users"],["rp","Reports"],["au","Audit and errors"],["st","Settings"]];
+const TABS=[["ov","Overview"],["gr","Growth"],["sp","Support"],["bk","Bookings"],["pt","Partners"],["od","Orders"],["fn","Finance"],["wd","Withdrawals"],["rv","Reviews"],["ls","Listings"],["us","Users"],["rp","Reports"],["au","Audit and errors"],["st","Settings"]];
 let ME=null,CUR="ov";
 async function enter(user){
   const {data:p}=await sb.from("profiles").select("role,full_name").eq("id",user.id).maybeSingle();
@@ -199,6 +199,19 @@ async function spView(){
 
 const VIEWS={
 sp:["Support","Tickets from tourists and partners. Reply as Support, decide disputes, or start a message to any user.",spView],
+gr:["Growth","How guests move from visit to paid trip, and where to improve.",async()=>{
+  const days=+(window.GRD||30);const {data:g,error}=await sb.rpc("admin_growth",{p_days:days});if(error)throw error;
+  const pc=(a,b)=>b?Math.round(a*100/b)+"%":"-";
+  const kp=[["Sign-ups",g.signups],["New partners",g.new_partners],["Listing views",g.views],["Booking requests",g.requests],["Accepted",g.accepted],["Paid orders",g.paid_orders],["Trips done",g.done],["Booked value","$"+m2(g.gross_usd)],["Avg partner reply (h)",g.avg_reply_hours==null?"-":g.avg_reply_hours]];
+  const fun=[["Requests",g.requests],["Accepted",g.accepted],["Paid orders",g.paid_orders],["Done",g.done]],mx=Math.max(1,g.requests);
+  const dly=g.daily||[],dm=Math.max(1,...dly.map(x=>Math.max(x.requests,x.views))),W=Math.max(300,dly.length*14);
+  const bars=dly.map((x,i)=>'<rect x="'+(i*14+2)+'" y="'+(90-x.views*80/dm)+'" width="5" height="'+(x.views*80/dm)+'" fill="#3b82f6"><title>'+x.day+': '+x.views+' views</title></rect><rect x="'+(i*14+7)+'" y="'+(90-x.requests*80/dm)+'" width="5" height="'+(x.requests*80/dm)+'" fill="#e0b24a"><title>'+x.day+': '+x.requests+' requests</title></rect>').join("");
+  $("vw").innerHTML='<div class="bar"><label>Period<select onchange="window.GRD=+this.value;show(\'gr\')">'+[7,30,90].map(d=>'<option value="'+d+'"'+(d===days?" selected":"")+'>Last '+d+' days</option>').join("")+'</select></label></div><div class="kp">'+kp.map(k=>'<div><b>'+k[1]+'</b><small>'+k[0]+'</small></div>').join("")+'</div>'+
+  '<h2>Funnel</h2>'+fun.map(f=>'<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><span style="width:110px">'+f[0]+'</span><div style="flex:1;background:#1b2740;border-radius:6px;height:18px"><div style="width:'+Math.round(f[1]*100/mx)+'%;background:#3b82f6;height:100%;border-radius:6px;min-width:2px"></div></div><b style="width:90px;text-align:right">'+f[1]+' ('+pc(f[1],g.requests)+')</b></div>').join("")+
+  '<p class="sub">Declined '+g.declined+' · Expired '+g.expired+' · Accepted-to-paid '+pc(g.paid_orders,g.accepted)+'</p>'+
+  '<h2>Last '+Math.min(days,30)+' days</h2><div class="tw"><svg viewBox="0 0 '+W+' 100" style="width:100%;min-width:300px;height:120px">'+bars+'</svg></div><p class="sub"><span style="color:#3b82f6">&#9632;</span> views &nbsp; <span style="color:#e0b24a">&#9632;</span> booking requests</p>'+
+  '<h2>Top cities</h2>'+tbl(["City","Requests"],(g.top_cities||[]).map(x=>'<tr><td>'+esc(x.city||"-")+'</td><td>'+x.n+'</td></tr>'))+
+  '<h2>Most viewed listings</h2>'+tbl(["Listing","Views"],(g.top_listings||[]).map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+x.views+'</td></tr>'))}],
 ov:["Overview","Live numbers across the platform.",async()=>{
   const [u,l,b,pp,o,op]=await Promise.all([cnt("profiles"),cnt("listings"),cnt("bookings"),cnt("partners",q=>q.in("status",["under_review","pending"])),cnt("orders"),cnt("orders",q=>q.eq("status","awaiting_payment"))]);
   const {data:ords}=await sb.from("orders").select("total_usd,fee_usd,status");const paid=(ords||[]).filter(x=>x.status==="paid");

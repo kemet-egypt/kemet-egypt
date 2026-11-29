@@ -140,7 +140,7 @@ async function lsMove(id,dir){
 async function renderListings(){
   const w=$("listings");if(!w||!P)return;
   const [{data,error},{data:bks}]=await Promise.all([
-    sb.from("listings").select("id,kind,title,city,price_usd,price_unit,active,photos,attributes,price_locked,views,sort_order,rating_avg,rating_count,created_at").eq("partner_id",P.id),
+    sb.from("listings").select("id,description,kind,title,city,price_usd,price_unit,active,photos,attributes,price_locked,views,sort_order,rating_avg,rating_count,created_at").eq("partner_id",P.id),
     sb.from("bookings").select("listing_id,status")]);
   if(error){w.innerHTML='<p class="msg err">'+esc(error.message)+'</p>';return}
   if(!data||!data.length){w.innerHTML='<p class="hint">'+esc(t("ad_none"))+'</p>';return}
@@ -157,10 +157,42 @@ async function renderListings(){
     var mv=mode==="feat"?'<button class="btn sm alt" aria-label="'+esc(t("ls_up"))+'" onclick="lsMove(\''+l.id+'\',-1)"'+(i===0?" disabled":"")+'>&uarr;</button><button class="btn sm alt" aria-label="'+esc(t("ls_down"))+'" onclick="lsMove(\''+l.id+'\',1)"'+(i===data.length-1?" disabled":"")+'>&darr;</button>':'';
     return '<article class="lcard"><div class="lc-img" style="background-image:url('+esc((l.photos&&l.photos[0])||"")+')"></div><div class="lc-b"><div class="lc-t"><b>'+esc(l.title)+'</b> <span class="spill '+(l.active?"approved":"declined")+'">'+esc(l.active?t("pd_live"):t("pd_off"))+'</span></div><p class="hint">'+esc(t("kn_"+l.kind)||l.kind)+(l.city?" · "+esc(l.city):"")+' · <b>'+(l.price_usd!=null?'$'+esc(l.price_usd)+' '+esc(l.price_unit||""):esc(T2("No price yet","لا يوجد سعر بعد")))+'</b></p>'+
       '<p class="lstat"><span>'+esc(t("ls_views"))+' <b>'+(l.views||0)+'</b></span><span>'+esc(t("ls_req"))+' <b>'+l.__s.req+'</b></span><span>'+esc(t("ls_acc"))+' <b>'+l.__s.acc+'</b></span><span>&#9733; <b>'+(l.rating_count?(+l.rating_avg).toFixed(1)+' ('+l.rating_count+')':'-')+'</b></span></p>'+
+      scoreHtml(l)+
       (attn.length?'<p class="hint" style="color:#a33"><b>'+esc(t("ls_attn"))+':</b> '+esc(attn.join(", "))+'</p>':'')+
       '<div class="acts">'+mv+'<button class="btn sm" onclick="lfEdit(\''+l.id+'\')">'+esc(T2("Edit","تعديل"))+'</button>'+(l.price_locked?'<span class="spill approved" title="'+esc(T2("Price fixed by Kemet","السعر محدد من كيميت"))+'">'+esc(T2("Price fixed","السعر ثابت"))+'</span> ':'<button class="btn sm alt" onclick="editPrice(\''+l.id+'\','+(l.price_usd==null?'null':l.price_usd)+')">'+esc(T2("Change price","غيّر السعر"))+'</button>')+'<button class="btn sm alt" onclick="toggleListing(\''+l.id+'\','+(!l.active)+')">'+esc(l.active?t("pd_unpublish"):t("pd_publish"))+'</button>'+
-      '<button class="btn sm alt" onclick="openAvail(\''+l.id+'\')">'+esc(T2("Availability","التوافر"))+'</button><button class="btn sm alt" onclick="deleteListing(\''+l.id+'\')">'+esc(t("pd_delete"))+'</button></div></div></article>'}).join("")+'</div>';
+      '<button class="btn sm alt" onclick="openRules(\''+l.id+'\')">'+esc(T2("Special prices","أسعار خاصة"))+'</button><button class="btn sm alt" onclick="openAvail(\''+l.id+'\')">'+esc(T2("Availability","التوافر"))+'</button><button class="btn sm alt" onclick="deleteListing(\''+l.id+'\')">'+esc(t("pd_delete"))+'</button></div></div></article>'}).join("")+'</div>';
 }
+function listingScore(l){
+  var ph=(l.photos||[]).length,d=(l.description||"").trim().length,sc=0,tips=[];
+  if(ph>=1)sc+=20;else tips.push(T2("Add photos. Listings with photos rank much higher.","ضيف صور. الإعلانات اللي فيها صور بتظهر أعلى بكتير."));
+  if(ph>=4)sc+=15;else if(ph>=1)tips.push(T2("Add at least 4 photos.","ضيف 4 صور على الأقل."));
+  if(d>=80)sc+=20;else tips.push(T2("Write a longer description (80+ characters).","اكتب وصف أطول (80 حرف أو أكتر)."));
+  if(l.price_usd!=null)sc+=20;else tips.push(T2("Set a price so guests can book.","حدد سعر عشان الضيوف يقدروا يحجزوا."));
+  if(l.city)sc+=5;if(l.active)sc+=10;else tips.push(T2("Publish the listing.","انشر الإعلان."));
+  if(l.rating_count>0)sc+=10;else tips.push(T2("Ask happy guests for a review after the trip.","اطلب تقييم من الضيوف بعد الرحلة."));
+  return {sc:Math.min(sc,100),tip:tips[0]||T2("Great listing. Keep replying fast.","إعلان ممتاز. كمّل ردود سريعة.")};
+}
+function scoreHtml(l){var r=listingScore(l),c=r.sc>=80?"#1a7a3a":r.sc>=50?"#c98a00":"#c0392b";return '<div class="lscore"><div class="lsbar"><i style="width:'+r.sc+'%;background:'+c+'"></i></div><span><b>'+r.sc+'%</b> '+esc(T2("quality","جودة الإعلان"))+' · '+esc(r.tip)+'</span></div>'}
+async function openRules(id){
+  const {data,error}=await sb.from("price_rules").select("*").eq("listing_id",id).order("created_at");
+  if(error)return pmsg("err",error.message);
+  var row=function(r){var p=(r.pct>0?"+":"")+(+r.pct)+"%",lab=r.kind==="weekend"?T2("Weekends (Fri, Sat)","الويك إند (جمعة، سبت)"):r.kind==="season"?(r.date_from+" → "+r.date_to):T2("Booked within "+r.days_ahead+" days of the trip","حجز قبل الرحلة بـ "+r.days_ahead+" أيام");return '<li><span><b>'+esc(p)+'</b> '+esc(lab)+'</span><button class="btn sm alt" onclick="delRule(\''+r.id+'\',\''+id+'\')">'+esc(T2("Remove","حذف"))+'</button></li>'};
+  kcOverlay('<div class="kc-h"><b>'+esc(T2("Special prices","أسعار خاصة"))+'</b><button class="kc-x" onclick="kcClose()" aria-label="Close">×</button></div><p class="hint">'+esc(T2("Change the price for weekends, a season or last-minute bookings. The guest sees the final price before booking. Rules add up (max -60% / +100%).","غيّر السعر للويك إند أو موسم أو الحجز في آخر لحظة. الضيف يشوف السعر النهائي قبل الحجز. القواعد بتتجمع (أقصى خصم 60% وزيادة 100%)."))+'</p><ul class="rules">'+((data||[]).map(row).join("")||'<li class="hint">'+esc(T2("No special prices yet","لسه مفيش أسعار خاصة"))+'</li>')+'</ul>'+
+   '<form id="rf" class="rf" onsubmit="addRule(event,\''+id+'\')"><select name="kind" onchange="ruleKind(this.value)"><option value="weekend">'+esc(T2("Weekend (Fri, Sat)","ويك إند (جمعة، سبت)"))+'</option><option value="season">'+esc(T2("Season (dates)","موسم (تواريخ)"))+'</option><option value="last_minute">'+esc(T2("Last minute","آخر لحظة"))+'</option></select>'+
+   '<div class="row"><select name="dir"><option value="1">'+esc(T2("Increase","زيادة"))+'</option><option value="-1">'+esc(T2("Discount","خصم"))+'</option></select><input name="pct" type="number" min="1" max="100" required placeholder="%"></div>'+
+   '<div class="row" id="r-season" hidden><input name="from" type="date"><input name="to" type="date"></div><div id="r-lm" hidden><input name="days" type="number" min="0" max="30" placeholder="'+esc(T2("Days before the trip (0-30)","عدد الأيام قبل الرحلة (0-30)"))+'"></div><button class="btn">'+esc(T2("Add","إضافة"))+'</button></form><div id="rmsg" class="msg"></div>');
+}
+function ruleKind(k){document.getElementById("r-season").hidden=k!=="season";document.getElementById("r-lm").hidden=k!=="last_minute"}
+async function addRule(e,id){
+  e.preventDefault();var f=e.target,k=f.kind.value,pct=(+f.pct.value)*(+f.dir.value),m=document.getElementById("rmsg");
+  if(!pct||pct<-60||pct>100){m.className="msg err";m.textContent=T2("Discount up to 60%, increase up to 100%","الخصم لحد 60% والزيادة لحد 100%");return}
+  var row={listing_id:id,kind:k,pct:pct};
+  if(k==="season"){if(!f.from.value||!f.to.value||f.to.value<f.from.value){m.className="msg err";m.textContent=T2("Choose valid dates","اختار تواريخ صحيحة");return}row.date_from=f.from.value;row.date_to=f.to.value}
+  if(k==="last_minute"){if(f.days.value===""){m.className="msg err";m.textContent=T2("Enter the number of days","اكتب عدد الأيام");return}row.days_ahead=+f.days.value}
+  const {error}=await sb.from("price_rules").insert(row);if(error){m.className="msg err";m.textContent=error.message;return}
+  openRules(id)
+}
+async function delRule(rid,id){const {error}=await sb.from("price_rules").delete().eq("id",rid);if(error)return pmsg("err",error.message);openRules(id)}
 async function editPrice(id,cur){const v=prompt(T2("New price in USD","السعر الجديد بالدولار"),cur==null?"":cur);if(v===null)return;const n=+v;if(!(n>0))return pmsg("err",T2("Enter a valid price","أدخل سعرًا صحيحًا"));const {error}=await sb.from("listings").update({price_usd:n}).eq("id",id);if(error)return pmsg("err",error.message);pmsg("ok",T2("Price updated","تم تحديث السعر"));await renderListings()}
 async function toggleListing(id,active){
   const {error}=await sb.from("listings").update({active:active}).eq("id",id);

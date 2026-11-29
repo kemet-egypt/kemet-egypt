@@ -20,7 +20,10 @@ async function loadListings(){
   const f=document.getElementById("filters");
   const sort=f.sort.value;
   if(typeof loadFavs==="function")await loadFavs();
+  var qtxt=f.q.value.trim(),qIds=null;
+  if(qtxt){const sr=await sb.rpc("search_listings",{p_q:qtxt,p_limit:100});if(!sr.error)qIds=(sr.data||[]).map(function(x){return x.id})}
   let q=sb.from("listings_ranked").select("*").limit(PAGE);
+  if(qIds&&!qIds.length){MK=[];drawMap();g.innerHTML='<div class="empty"><p class="hint">'+esc(t("mk_empty"))+'</p></div>';return}
   if(f.kind.value)q=q.eq("kind",f.kind.value);
   if(f.city.value.trim())q=q.ilike("city","%"+f.city.value.trim()+"%");
   if(f.min.value)q=q.gte("price_usd",+f.min.value);
@@ -28,7 +31,7 @@ async function loadListings(){
   if(f.rating.value)q=q.gte("rating_avg",+f.rating.value);
   if(f.guests.value)q=q.gte("attributes->>guests",+f.guests.value);
   if(f.amenity&&f.amenity.value)q=q.not("attributes->>"+f.amenity.value,"is",null);
-  if(f.q.value.trim())q=q.or("title.ilike.%"+f.q.value.trim()+"%,description.ilike.%"+f.q.value.trim()+"%");
+  if(qIds)q=q.in("id",qIds);else if(qtxt)q=q.or("title.ilike.%"+qtxt+"%,description.ilike.%"+qtxt+"%");
   if(sort==="price_asc")q=q.order("price_usd",{ascending:true,nullsFirst:false});
   else if(sort==="price_desc")q=q.order("price_usd",{ascending:false,nullsFirst:false});
   else if(sort==="rating")q=q.order("rating_avg",{ascending:false});
@@ -39,6 +42,7 @@ async function loadListings(){
   const {data,error}=await q;
   if(error){mmsg("err",error.message);return}
   MK=data||[];
+  if(qIds&&(!sort||sort==="rank"||sort==="rec"))MK.sort(function(a,b){return qIds.indexOf(a.id)-qIds.indexOf(b.id)});
   // availability-aware: the database drops listings that are blocked or fully booked on the chosen dates
   if(f.from.value&&MK.length){
     const to=f.to.value||f.from.value;

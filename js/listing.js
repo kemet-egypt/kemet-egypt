@@ -29,6 +29,7 @@ async function init(){
     }
   }
   render(rv||[],!!user);
+  trustBlock();
   try{if(!sessionStorage.getItem("v_"+CUR.id)){sessionStorage.setItem("v_"+CUR.id,"1");sb.rpc("track_listing_view",{p_listing:CUR.id})}}catch(e){}
   CUR.__fav=false;
   if(user){const {data:fv}=await sb.from("favorites").select("listing_id").eq("listing_id",CUR.id).maybeSingle();CUR.__fav=!!fv}
@@ -83,15 +84,34 @@ function LeafletMap(lat,lng,title){
   L.marker([lat,lng]).addTo(m).bindPopup(String(title));
   return m;
 }
+var L2=function(en,ar){return (typeof LANG!=="undefined"&&LANG==="ar")?ar:en};
+async function trustBlock(){
+  var d=document.getElementById("detail"),anchor=d&&d.querySelector(".lrate");if(!anchor||document.getElementById("ltrust"))return;
+  var [so,rk,ru]=await Promise.all([sb.rpc("listing_social",{p_listing:CUR.id}),sb.from("listings_ranked").select("p_verified,fast_reply,top_rated,trips_done").eq("id",CUR.id).maybeSingle(),sb.from("price_rules").select("kind,pct,date_from,date_to,days_ahead").eq("listing_id",CUR.id).eq("active",true)]);
+  var s=so.data||{},r=rk.data||{},bits=[];
+  if(r.p_verified)bits.push('<span class="ap-bd">&#10003; '+esc(t("bd_verified"))+'</span>');
+  if(r.fast_reply)bits.push('<span class="ap-bd fast">&#9889; '+esc(t("bd_fast"))+'</span>');
+  if(r.top_rated)bits.push('<span class="ap-bd">&#9733; '+esc(L2("Top rated","الأعلى تقييماً"))+'</span>');
+  if(r.trips_done>0)bits.push('<span class="ap-bd">'+r.trips_done+' '+esc(L2("trips done","رحلة تمت"))+'</span>');
+  var live=[];
+  if(+s.views_today>=3)live.push(s.views_today+" "+L2("people viewed this today","شخص شاهدوا ده النهاردة"));
+  if(+s.saves>=2)live.push(s.saves+" "+L2("saved it","حفظوه"));
+  if(+s.booked_week>=1)live.push(L2("requested ","اتطلب ")+s.booked_week+L2(" times this week"," مرات الأسبوع ده"));
+  var rules=(ru.data||[]).map(function(x){var p=(x.pct>0?"+":"")+(+x.pct)+"%";return x.kind==="weekend"?L2("Fri/Sat ","الجمعة والسبت ")+p:x.kind==="season"?x.date_from+" → "+x.date_to+" "+p:L2("Within "+x.days_ahead+" days ","خلال "+x.days_ahead+" أيام ")+p});
+  anchor.insertAdjacentHTML("afterend",'<div id="ltrust" class="ltrust">'+(bits.length?'<div class="ap-badges st">'+bits.join("")+'</div>':'')+(live.length?'<p class="lt-live">'+esc(live.join(" · "))+'</p>':'')+(rules.length?'<p class="lt-rules">'+esc(L2("Special prices: ","أسعار خاصة: "))+esc(rules.join(" · "))+'</p>':'')+
+   '<p class="lt-pro"><b>'+esc(L2("Kemet protection","حماية كيميت"))+'</b> '+esc(L2("The partner must accept before you pay. Free cancellation refunds 100% at 48 hours or more, 50% at 24 to 48 hours.","الشريك لازم يقبل قبل ما تدفع. الإلغاء يرجّع 100% قبل 48 ساعة أو أكتر، و50% من 24 لـ 48 ساعة."))+'</p></div>');
+}
 var FEEPCT=null;
 async function bookPreview(){
   var el=document.getElementById("bprev"),f=document.getElementById("bf");if(!el||!f)return;
   if(CUR.price_usd==null){el.textContent=t("mk_ask");return}
   if(FEEPCT==null){FEEPCT=10;try{var r=await sb.from("platform_settings").select("value").eq("key","fees").maybeSingle();if(r.data&&r.data.value&&r.data.value.platform_fee_pct!=null)FEEPCT=+r.data.value.platform_fee_pct}catch(e){}}
   var nights=(f.to.value&&f.from.value)?Math.max(1,Math.round((new Date(f.to.value)-new Date(f.from.value))/86400000)):1;
-  var sub=+CUR.price_usd*(CUR.price_unit==="per_night"?nights:1),fee=sub*FEEPCT/100;
+  var unitP=+CUR.price_usd,note="";
+  if(f.from.value){try{var ep=await sb.rpc("eff_price",{p_listing:CUR.id,p_day:f.from.value,p_base:CUR.price_usd});if(ep.data!=null&&+ep.data!==unitP){var pc=Math.round((+ep.data/unitP-1)*100);note=' <small>('+(pc>0?"+":"")+pc+'% '+esc(L2("for these dates","للتواريخ دي"))+')</small>';unitP=+ep.data}}catch(e){}}
+  var sub=unitP*(CUR.price_unit==="per_night"?nights:1),fee=sub*FEEPCT/100;
   var m=function(x){return "$"+x.toFixed(2)};
-  el.innerHTML='<div class="sumrow"><span>'+esc(t("tr_sub"))+(CUR.price_unit==="per_night"?' ('+nights+' × $'+CUR.price_usd+')':'')+'</span><b>'+esc(m(sub))+'</b></div><div class="sumrow"><span>'+esc(t("tr_fee"))+' ('+FEEPCT+'%)</span><b>'+esc(m(fee))+'</b></div><div class="sumrow tot"><span>'+esc(t("tr_total"))+'</span><b>'+esc(m(sub+fee))+'</b></div>';
+  el.innerHTML='<div class="sumrow"><span>'+esc(t("tr_sub"))+(CUR.price_unit==="per_night"?' ('+nights+' × $'+unitP+')':'')+note+'</span><b>'+esc(m(sub))+'</b></div><div class="sumrow"><span>'+esc(t("tr_fee"))+' ('+FEEPCT+'%)</span><b>'+esc(m(fee))+'</b></div><div class="sumrow tot"><span>'+esc(t("tr_total"))+'</span><b>'+esc(m(sub+fee))+'</b></div>';
 }
 async function requestBooking(e,go){
   if(e&&e.preventDefault)e.preventDefault();if(!guard())return;

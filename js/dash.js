@@ -35,7 +35,7 @@ function dCard(l){
   var img=(l.photos&&l.photos[0])||"";
   var sample=l.attributes&&(l.attributes.sample===true||l.attributes.sample==="true"||l.attributes.Sample);
   var on=KFAV&&KFAV.has(l.id);
-  var bd=(l.p_verified?'<span class="ap-bd">&#10003; '+dEsc(t("bd_verified"))+'</span>':'')+(l.fast_reply?'<span class="ap-bd fast">&#9889; '+dEsc(t("bd_fast"))+'</span>':'');
+  var bd=(l.p_verified?'<span class="ap-bd">&#10003; '+dEsc(t("bd_verified"))+'</span>':'')+(l.fast_reply?'<span class="ap-bd fast">&#9889; '+dEsc(t("bd_fast"))+'</span>':'')+(l.top_rated?'<span class="ap-bd">&#9733; '+((typeof LANG!=="undefined"&&LANG==="ar")?"الأعلى تقييماً":"Top rated")+'</span>':'')+(l.trips_done>=3?'<span class="ap-bd">'+l.trips_done+' '+((typeof LANG!=="undefined"&&LANG==="ar")?"رحلة":"trips")+'</span>':'');
   return '<a class="ap-card" href="listing.html?id='+dEsc(l.id)+'"><div class="ap-ph">'+(img?'<img src="'+dEsc(img)+'" alt="" loading="lazy">':'')+'<span class="ap-kind">'+dEsc(t("kn_"+l.kind))+'</span>'+(sample?'<span class="ap-sample">'+dEsc(t("ap_sample"))+'</span>':'')+
    '<button type="button" class="ap-fav'+(on?" on":"")+'" data-fav="'+dEsc(l.id)+'" aria-pressed="'+(on?"true":"false")+'" aria-label="'+dEsc(t(on?"ap_unsave":"ap_save"))+'" onclick="event.preventDefault();event.stopPropagation();kcFav(this,\''+dEsc(l.id)+'\')">'+heartSvg()+'</button>'+(bd?'<div class="ap-badges">'+bd+'</div>':'')+'</div>'+
    '<div class="ap-cb"><h3>'+dEsc(l.title)+'</h3><p class="ap-loc">'+dEsc(l.city||"")+'</p><div class="ap-meta"><span class="ap-rate">'+(l.rating_count?'★ '+(+l.rating_avg).toFixed(1)+' <small>('+l.rating_count+')</small>':'<small>'+dEsc(t("l_norating"))+'</small>')+'</span><b>'+dEsc(dPrice(l))+'</b></div></div></a>';
