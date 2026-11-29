@@ -40,7 +40,8 @@ async function kcThread(cfg){
   function peerAv(sz){var a=peer&&peer.url?'<img class="kc-pa" alt="" src="'+kcEsc(peer.url)+'">':'<span class="kc-pa kc-pi">'+kcEsc(((peer&&peer.name)||"?").trim().charAt(0).toUpperCase())+'</span>';return a}
   function tickState(m){if(m.read_at)return "s";if(peer&&peer.last_seen&&new Date(peer.last_seen)>=new Date(m.created_at))return "d";return "n"}
   function tick(m){var k=tickState(m);return k==="s"?' <span class="kc-tk s" title="'+kcEsc(kcL("Seen","اتشافت"))+'">✓✓</span>':k==="d"?' <span class="kc-tk" title="'+kcEsc(kcL("Delivered","وصلت"))+'">✓✓</span>':' <span class="kc-tk" title="'+kcEsc(kcL("Sent","اتبعت"))+'">✓</span>'}
-  function paintSub(){var el=document.getElementById("kc-sub");if(!el||!cfg.rich||!peer)return;var t2,cl="";
+  var KC_PRES_ON=false;
+  function paintSub(){var el=document.getElementById("kc-sub");if(!el||!cfg.rich||!peer)return;var t2,cl="";if(!KC_PRES_ON){el.className="kc-sub";el.textContent=cfg.sub;var av0=document.getElementById("kc-av");if(av0){av0.innerHTML=peerAv();av0.className="kc-av"}return}
     if(peerTyping){t2=kcL("typing…","بيكتب…");cl="on"}else if(peerOpen){t2=kcL("Has this chat open now","فاتح المحادثة دلوقتي");cl="on"}else if(peer.online){t2=kcL("Online","أونلاين");cl="on"}else if(peer.last_seen){t2=kcL("Last seen ","آخر ظهور ")+kcSeen(peer.last_seen)}else t2=cfg.sub;
     el.className="kc-sub "+cl;el.textContent=t2;var av=document.getElementById("kc-av");if(av){av.innerHTML=peerAv();av.className="kc-av"+((peer.online||peerOpen)?" on":"")}}
   async function loadPeer(){if(!cfg.rich)return;var r=await sb.rpc("chat_peer",{b:bookingId});var p=r.data&&r.data[0];if(!p)return;
@@ -161,7 +162,7 @@ async function kcThread(cfg){
   await load();const l0=document.getElementById("kc-list");if(l0)l0.scrollTop=l0.scrollHeight;
   kcStop();
   if(cfg.rich)KC_PT=setInterval(loadPeer,20000);
-  if(cfg.rich){try{kcBeat();KC_PR=sb.channel("kcp-"+bookingId,{config:{presence:{key:user.id}}});
+  if(cfg.rich&&KC_PRES_ON){try{kcBeat();KC_PR=sb.channel("kcp-"+bookingId,{config:{presence:{key:user.id}}});
     KC_PR.on("presence",{event:"sync"},syncPres).subscribe(function(s2){if(s2==="SUBSCRIBED")track(false)})}catch(e){}}
   try{KC_CH=sb.channel("kc-"+cfg.tbl+bookingId).on("postgres_changes",{event:"*",schema:"public",table:cfg.tbl,filter:cfg.col+"=eq."+bookingId},load).on("postgres_changes",{event:"INSERT",schema:"public",table:cfg.trTbl},load).subscribe()}catch(e){}
   KC_TIMER=setInterval(load,10000);
