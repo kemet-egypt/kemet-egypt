@@ -151,23 +151,34 @@ document.addEventListener("DOMContentLoaded",()=>{
 
 async function renderPartnerBookings(){
   const w=$("pbook");if(!w||!P)return;
-  const {data,error}=await sb.from("bookings").select("id,status,starts_at,ends_at,total_usd,platform_fee_usd,guests,created_at,pickup_place,dropoff_place,pickup_time,contact_phone,driver_name,vehicle_label,listings(title,kind)").order("created_at",{ascending:false}).limit(200);
+  const {data,error}=await sb.from("bookings").select("id,status,respond_by,decline_reason,starts_at,ends_at,total_usd,platform_fee_usd,guests,created_at,pickup_place,dropoff_place,pickup_time,contact_phone,driver_name,vehicle_label,listings(title,kind)").order("created_at",{ascending:false}).limit(200);
   if(error){w.innerHTML='<p class="msg err">'+esc(error.message)+'</p>';return}
   if(!data.length){w.innerHTML='<p class="hint">'+esc(t("pb_none"))+'</p>';return}
   w.innerHTML=data.map(function(b){
     const st=b.status,btn=[];
     if(st==="requested")btn.push('<button class="btn sm" onclick="pRespond(\''+b.id+'\',\'confirm\')">'+esc(t("pb_confirm"))+'</button>');
-    if(st==="requested"||st==="confirmed")btn.push('<button class="btn sm alt" onclick="pRespond(\''+b.id+'\',\'decline\')">'+esc(t("pb_decline"))+'</button>');
+    if(st==="requested"||st==="confirmed")btn.push('<button class="btn sm alt" onclick="pDecline(\''+b.id+'\')">'+esc(t("pb_decline"))+'</button>');
     if(st==="confirmed"&&b.starts_at&&b.starts_at.slice(0,10)<=new Date().toISOString().slice(0,10))btn.push('<button class="btn sm alt" onclick="pRespond(\''+b.id+'\',\'complete\')">'+esc(t("pb_complete"))+'</button>');
-    btn.push('<button class="btn sm alt" data-kcb="'+b.id+'" onclick="kcOpenChat(\''+b.id+'\',\''+esc(((b.listings&&b.listings.title)||"").replace(/'/g,""))+'\')">'+esc(t("ch_title"))+'</button>');
+    if(st==="confirmed"||st==="done")btn.push('<button class="btn sm alt" data-kcb="'+b.id+'" onclick="kcOpenChat(\''+b.id+'\',\''+esc(((b.listings&&b.listings.title)||"").replace(/'/g,""))+'\')">'+esc(t("ch_title"))+'</button>');
     if(st==="confirmed")btn.push('<button class="btn sm alt" onclick="kcOpenTrack(\''+b.id+'\',\''+esc(((b.listings&&b.listings.title)||"").replace(/'/g,""))+'\',\'partner\')">'+esc(t("tk_share"))+'</button>');
     const net=(b.total_usd||0)-(b.platform_fee_usd||0);
-    return '<article class="bk"><div><b>'+esc(b.listings&&b.listings.title||"")+'</b><p class="hint">'+esc((b.starts_at||"").slice(0,10))+(b.ends_at&&b.ends_at!==b.starts_at?' → '+esc(b.ends_at.slice(0,10)):'')+' · '+esc(b.guests||1)+' '+esc(t("d_guests"))+'</p><p class="hint">$'+esc(b.total_usd)+' · '+esc(t("pb_net"))+' $'+net.toFixed(2)+'</p>'+pDetails(b)+'</div><div class="bkr"><span class="pill s-'+esc(st)+'">'+esc(t("st_"+st)||st)+'</span>'+btn.join("")+'</div></article>';
+    return '<article class="bk"><div><b>'+esc(b.listings&&b.listings.title||"")+'</b><p class="hint">'+esc((b.starts_at||"").slice(0,10))+(b.ends_at&&b.ends_at!==b.starts_at?' → '+esc(b.ends_at.slice(0,10)):'')+' · '+esc(b.guests||1)+' '+esc(t("d_guests"))+'</p><p class="hint">$'+esc(b.total_usd)+' · '+esc(t("pb_net"))+' $'+net.toFixed(2)+'</p>'+(st==="requested"&&b.respond_by?'<p class="hint"><b>'+esc(t("ap_resp_by"))+' '+esc(new Date(b.respond_by).toLocaleString())+'</b></p>':'')+(st==="declined"&&b.decline_reason?'<p class="hint">'+esc(t("ap_reason"))+': '+esc(b.decline_reason)+'</p>':'')+pDetails(b)+'</div><div class="bkr"><span class="pill s-'+esc(st)+'">'+esc(t("st_"+st)||st)+'</span>'+btn.join("")+'</div></article>';
   }).join("");
   if(window.kcBadges)kcBadges();
 }
+function pDecline(id){
+  var m=document.createElement("div");m.className="modal";m.id="declm";
+  m.innerHTML='<div class="form" style="padding:22px;max-width:420px;width:100%"><h3>'+esc(t("pb_decline"))+'</h3><p class="hint">'+esc(t("ap_decline_p"))+'</p><textarea id="decr" rows="3" maxlength="300" placeholder="'+esc(t("ap_reason_ph"))+'" style="width:100%;padding:10px;border:1px solid rgba(16,25,43,.2);border-radius:12px;font:inherit"></textarea><p class="msg err" id="decerr" style="display:none"></p><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="decgo">'+esc(t("pb_decline"))+'</button><button class="btn alt" id="decno" style="color:var(--ink);border-color:rgba(16,25,43,.35)">'+esc(t("ap_back"))+'</button></div></div>';
+  document.body.appendChild(m);
+  document.getElementById("decno").onclick=function(){m.remove()};
+  document.getElementById("decgo").onclick=async function(){
+    var r=document.getElementById("decr").value.trim();
+    if(r.length<3){var e=document.getElementById("decerr");e.textContent=t("ap_reason_req");e.style.display="block";return}
+    var {error}=await sb.rpc("partner_respond",{p_booking:id,p_action:"decline",p_reason:r});
+    m.remove();if(error)return pmsg("err",error.message);pmsg("ok",t("pb_done"));renderPartnerBookings();
+  };
+}
 async function pRespond(id,action){
-  if(action==="decline"&&!confirm(t("pb_confirm_decline")))return;
   const {error}=await sb.rpc("partner_respond",{p_booking:id,p_action:action});
   if(error)return pmsg("err",error.message);
   pmsg("ok",t("pb_done"));renderPartnerBookings();
