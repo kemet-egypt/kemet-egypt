@@ -190,7 +190,7 @@ function pDetails(b){
   const k=b.listings&&b.listings.kind,out=[];
   if(b.pickup_place||b.dropoff_place||b.pickup_time||b.contact_phone)
     out.push('<p class="hint">'+esc(T2("Pickup","الاستلام"))+': '+esc(b.pickup_place||"-")+(b.pickup_time?' · '+esc(b.pickup_time):'')+' · '+esc(T2("Drop-off","التوصيل"))+': '+esc(b.dropoff_place||"-")+(b.contact_phone?' · '+esc(b.contact_phone):'')+'</p>');
-  if((k==="car"||k==="guide_service")&&(b.status==="requested"||b.status==="confirmed"))
+  if((k==="car"||k==="guide_service")&&b.status==="confirmed")
     out.push('<form class="asg" onsubmit="return assignDriver(event,\''+b.id+'\')"><input name="d" maxlength="80" placeholder="'+esc(T2("Driver or guide","السائق أو المرشد"))+'" value="'+esc(b.driver_name||"")+'"><input name="v" maxlength="80" placeholder="'+esc(T2("Vehicle plate or name","رقم المركبة أو اسمها"))+'" value="'+esc(b.vehicle_label||"")+'"><button class="btn sm alt">'+esc(T2("Assign","تعيين"))+'</button></form>');
   else if(b.driver_name||b.vehicle_label)out.push('<p class="hint">'+esc(b.driver_name||"")+' '+esc(b.vehicle_label||"")+'</p>');
   return out.join("");

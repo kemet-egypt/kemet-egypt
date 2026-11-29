@@ -64,7 +64,7 @@ async function checkout(req: Request) {
   const cents = Math.round(Number(o.total_usd) * rate * 100);
   const ins = await db("payment_attempts", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ order_id: o.id, tourist_id: user.id, amount_cents: cents, currency: cur }) });
   const att = (await ins.json())[0]; if (!att) return J({ error: "Could not start payment" }, 500);
-  const back = SITE + "/invoice.html?id=" + o.id + "&paid=1";
+  const back = SITE + "/invoice.html?oid=" + o.id + "&paid=1";
   if (mock) return J({ configured: true, mock: true, attempt: att.id, amount_cents: cents, currency: cur, checkout_url: back });
   const prof = (await (await db("profiles?id=eq." + user.id + "&select=full_name,phone")).json())[0] || {};
   const nm = String(prof.full_name || user.email || "Guest").split(" ");

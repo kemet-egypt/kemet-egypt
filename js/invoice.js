@@ -1,7 +1,15 @@
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]})}
+var INV_ID=null;
+// Paymob appends its own id= (transaction id) to the return URL, so the order is found via oid, or via the payment attempt it echoes back
+async function invId(){
+  if(INV_ID)return INV_ID;
+  var q=new URLSearchParams(location.search),id=q.get("oid")||q.get("id");
+  if(q.get("merchant_order_id")&&!q.get("oid")){var r=await sb.from("payment_attempts").select("order_id").eq("id",q.get("merchant_order_id")).maybeSingle();if(r.data&&r.data.order_id)id=r.data.order_id}
+  INV_ID=id;return id;
+}
 async function loadInvoice(){
   const box=document.getElementById("inv");if(!box||!sb)return;
-  const id=new URLSearchParams(location.search).get("id");
+  const id=await invId();
   const {data:{user}}=await sb.auth.getUser();if(!user){location.href="login.html";return}
   const {data:o}=await sb.from("orders").select("*").eq("id",id).maybeSingle();
   if(!o){box.innerHTML='<p class="msg err" style="display:block">'+esc(t("l_missing"))+'</p>';return}
@@ -37,6 +45,6 @@ async function afterPay(id){
   payMsg("pay_pending",true);
 }
 document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){loadInvoice().then(function(){
-  var id=new URLSearchParams(location.search).get("id"),b=document.getElementById("paybtn");
+  var id=INV_ID,b=document.getElementById("paybtn");
   if(b){b.addEventListener("click",function(){startPay(id)});if(new URLSearchParams(location.search).get("paid"))afterPay(id)}
 })},80)});
