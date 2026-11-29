@@ -40,7 +40,7 @@ async function kcThread(cfg){
   function peerAv(sz){var a=peer&&peer.url?'<img class="kc-pa" alt="" src="'+kcEsc(peer.url)+'">':'<span class="kc-pa kc-pi">'+kcEsc(((peer&&peer.name)||"?").trim().charAt(0).toUpperCase())+'</span>';return a}
   function tickState(m){if(m.read_at)return "s";if(peer&&peer.last_seen&&new Date(peer.last_seen)>=new Date(m.created_at))return "d";return "n"}
   function tick(m){var k=tickState(m);return k==="s"?' <span class="kc-tk s" title="'+kcEsc(kcL("Seen","اتشافت"))+'">✓✓</span>':k==="d"?' <span class="kc-tk" title="'+kcEsc(kcL("Delivered","وصلت"))+'">✓✓</span>':' <span class="kc-tk" title="'+kcEsc(kcL("Sent","اتبعت"))+'">✓</span>'}
-  var KC_PRES_ON=false;
+  var KC_PRES_ON=false,KC_ME_SHOW=true;
   function paintSub(){var el=document.getElementById("kc-sub");if(!el||!cfg.rich||!peer)return;var t2,cl="";if(!KC_PRES_ON){el.className="kc-sub";el.textContent=cfg.sub;var av0=document.getElementById("kc-av");if(av0){av0.innerHTML=peerAv();av0.className="kc-av"}return}
     if(peerTyping){t2=kcL("typing…","بيكتب…");cl="on"}else if(peerOpen){t2=kcL("Has this chat open now","فاتح المحادثة دلوقتي");cl="on"}else if(peer.online){t2=kcL("Online","أونلاين");cl="on"}else if(peer.last_seen){t2=kcL("Last seen ","آخر ظهور ")+kcSeen(peer.last_seen)}else t2=cfg.sub;
     el.className="kc-sub "+cl;el.textContent=t2;var av=document.getElementById("kc-av");if(av){av.innerHTML=peerAv();av.className="kc-av"+((peer.online||peerOpen)?" on":"")}}
@@ -48,7 +48,7 @@ async function kcThread(cfg){
     if(!peer||peer.avatar!==p.avatar){p.url=null;if(p.avatar){if(p.bucket==="avatars"){var q=await sb.storage.from("avatars").createSignedUrl(p.avatar,3600);if(q.data)p.url=q.data.signedUrl}else p.url=APP_CONFIG.SUPABASE_URL+"/storage/v1/object/public/listing-photos/"+p.avatar}}else p.url=peer.url;
     peer=p;paintSub();syncPres();render()}
   function syncPres(){if(!KC_PR)return;var stt=KC_PR.presenceState(),pk=peer&&peer.peer_id,ps=pk&&stt[pk];peerOpen=!!(ps&&ps.length);peerTyping=!!(ps&&ps.some(function(x){return x.typing}));paintSub();render()}
-  function track(ty){if(KC_PR&&KC_PR.state==="joined"){try{KC_PR.track({typing:!!ty,at:Date.now()})}catch(e){}}}
+  function track(ty){if(KC_ME_SHOW&&KC_PR&&KC_PR.state==="joined"){try{KC_PR.track({typing:!!ty,at:Date.now()})}catch(e){}}}
   async function fetchTr(m){
     if(busy[m.id]||fail>=3)return;busy[m.id]=1;
     try{
@@ -162,8 +162,13 @@ async function kcThread(cfg){
   await load();const l0=document.getElementById("kc-list");if(l0)l0.scrollTop=l0.scrollHeight;
   kcStop();
   if(cfg.rich)KC_PT=setInterval(loadPeer,20000);
-  if(cfg.rich&&KC_PRES_ON){try{kcBeat();KC_PR=sb.channel("kcp-"+bookingId,{config:{presence:{key:user.id}}});
-    KC_PR.on("presence",{event:"sync"},syncPres).subscribe(function(s2){if(s2==="SUBSCRIBED")track(false)})}catch(e){}}
+  if(cfg.rich){try{kcBeat();
+    var mp=await sb.from("profiles").select("show_presence").eq("id",user.id).maybeSingle();KC_ME_SHOW=!(mp.data&&mp.data.show_presence===false);
+    await sb.realtime.setAuth();
+    KC_PR=sb.channel("kcp-"+bookingId,{config:{private:true,presence:{key:user.id}}});
+    KC_PR.on("presence",{event:"sync"},syncPres).subscribe(function(s2){
+      if(s2==="SUBSCRIBED"){KC_PRES_ON=true;if(KC_ME_SHOW)track(false);paintSub()}
+      else if(s2==="CHANNEL_ERROR"||s2==="TIMED_OUT"||s2==="CLOSED"){KC_PRES_ON=false;peerOpen=false;peerTyping=false;paintSub()}})}catch(e){KC_PRES_ON=false}}
   try{KC_CH=sb.channel("kc-"+cfg.tbl+bookingId).on("postgres_changes",{event:"*",schema:"public",table:cfg.tbl,filter:cfg.col+"=eq."+bookingId},load).on("postgres_changes",{event:"INSERT",schema:"public",table:cfg.trTbl},load).subscribe()}catch(e){}
   KC_TIMER=setInterval(load,10000);
 }

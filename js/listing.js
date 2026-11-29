@@ -92,14 +92,14 @@ async function trustBlock(){
   if(r.p_verified)bits.push('<span class="ap-bd">&#10003; '+esc(t("bd_verified"))+'</span>');
   if(r.fast_reply)bits.push('<span class="ap-bd fast">&#9889; '+esc(t("bd_fast"))+'</span>');
   if(r.top_rated)bits.push('<span class="ap-bd">&#9733; '+esc(L2("Top rated","الأعلى تقييماً"))+'</span>');
-  if(r.trips_done>0)bits.push('<span class="ap-bd">'+r.trips_done+' '+esc(L2("trips done","رحلة تمت"))+'</span>');
+  if(r.trips_done>0)bits.push('<span class="ap-bd">'+r.trips_done+' '+esc(L2(r.trips_done===1?"trip done":"trips done","رحلة تمت"))+'</span>');
   var live=[];
   if(+s.views_today>=3)live.push(s.views_today+" "+L2("people viewed this today","شخص شاهدوا ده النهاردة"));
   if(+s.saves>=2)live.push(s.saves+" "+L2("saved it","حفظوه"));
   if(+s.booked_week>=1)live.push(L2("requested ","اتطلب ")+s.booked_week+L2(" times this week"," مرات الأسبوع ده"));
   var rules=(ru.data||[]).map(function(x){var p=(x.pct>0?"+":"")+(+x.pct)+"%";return x.kind==="weekend"?L2("Fri/Sat ","الجمعة والسبت ")+p:x.kind==="season"?x.date_from+" → "+x.date_to+" "+p:L2("Within "+x.days_ahead+" days ","خلال "+x.days_ahead+" أيام ")+p});
   anchor.insertAdjacentHTML("afterend",'<div id="ltrust" class="ltrust">'+(bits.length?'<div class="ap-badges st">'+bits.join("")+'</div>':'')+(live.length?'<p class="lt-live">'+esc(live.join(" · "))+'</p>':'')+(rules.length?'<p class="lt-rules">'+esc(L2("Special prices: ","أسعار خاصة: "))+esc(rules.join(" · "))+'</p>':'')+
-   '<p class="lt-pro"><b>'+esc(L2("Kemet protection","حماية كيميت"))+'</b> '+esc(L2("The partner must accept before you pay. Free cancellation refunds 100% at 48 hours or more, 50% at 24 to 48 hours.","الشريك لازم يقبل قبل ما تدفع. الإلغاء يرجّع 100% قبل 48 ساعة أو أكتر، و50% من 24 لـ 48 ساعة."))+'</p></div>');
+   '<p class="lt-pro"><b>'+esc(L2("Kemet protection","حماية كيميت"))+'</b> '+esc(L2("The partner must accept before you pay. Cancel 48 hours or more ahead for a full refund, 24 to 48 hours for 50% of the service price, under 24 hours no refund. Kemet reviews and processes refunds.","الشريك لازم يقبل قبل ما تدفع. الإلغاء قبل 48 ساعة أو أكتر: استرداد كامل. من 24 لـ 48 ساعة: 50% من سعر الخدمة. أقل من 24 ساعة: مفيش استرداد. كيميت بتراجع الاسترداد وتنفذه."))+'</p></div>');
 }
 var FEEPCT=null;
 async function bookPreview(){
