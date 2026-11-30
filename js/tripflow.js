@@ -20,11 +20,11 @@ async function tfHydrate(){
     h.innerHTML=r.status==="pending"?'<p class="hint">'+tl("Date change requested: ","طلب تغيير الموعد: ")+te(r.new_starts_at.slice(0,10))+' · '+tl("waiting for the partner","في انتظار الشريك")+'</p>':(r.status==="declined"?'<p class="hint">'+tl("Date change declined. ","تم رفض تغيير الموعد. ")+te(r.reason||"")+'</p>':"")})}
 }
 async function tfShare(b){
-  var r=await sb.rpc("create_trip_share",{p_booking:b}),m=document.querySelector('[data-tfm="'+b+'"]');
+  var loc=confirm(tl("Also show your approximate live location (about 100 m) on the link? Cancel = status only.","تعرض موقعك التقريبي المباشر (حوالي 100 متر) على الرابط؟ إلغاء = الحالة فقط.")),r=await sb.rpc("create_trip_share",{p_booking:b,p_location:loc}),m=document.querySelector('[data-tfm="'+b+'"]');
   if(r.error){if(m){m.className="msg err";m.textContent=r.error.message}return}
   var url=location.origin+location.pathname.replace(/[^\/]*$/,"")+"share.html?t="+r.data;
   try{navigator.clipboard.writeText(url).catch(function(){})}catch(e){}
-  if(m){m.className="msg ok";m.innerHTML=tl("Link copied. Anyone with it can see your live trip until it ends. ","تم نسخ الرابط. أي شخص معه الرابط يشوف رحلتك مباشرة لحد ما تنتهي. ")+'<a href="'+te(url)+'" target="_blank" rel="noopener">'+tl("Open","فتح")+'</a> · <a href="#" onclick="tfStopShare(\''+b+'\');return false">'+tl("Stop sharing","إيقاف المشاركة")+'</a>'}
+  if(m){m.className="msg ok";m.innerHTML=tl("Link copied. Anyone with it can see your trip status until a few hours after it ends. ","تم نسخ الرابط. أي شخص معه الرابط يشوف حالة رحلتك لحد ساعات بعد ما تنتهي. ")+'<a href="'+te(url)+'" target="_blank" rel="noopener">'+tl("Open","فتح")+'</a> · <a href="#" onclick="tfStopShare(\''+b+'\');return false">'+tl("Stop sharing","إيقاف المشاركة")+'</a>'}
 }
 async function tfStopShare(b){await sb.rpc("stop_trip_share",{p_booking:b});var m=document.querySelector('[data-tfm="'+b+'"]');if(m){m.className="msg ok";m.textContent=tl("Sharing stopped.","تم إيقاف المشاركة.")}}
 function tfResched(b){
