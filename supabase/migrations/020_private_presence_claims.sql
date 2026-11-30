@@ -58,3 +58,6 @@ SELECT l.id, l.partner_id, l.kind, l.title, l.description, l.city, l.price_usd, 
  ((COALESCE(l.rating_count, 0) >= 3) AND (l.rating_avg >= 4.7) AND coalesce(l.attributes->>'sample','') <> 'true') AS top_rated
 FROM (((listings l LEFT JOIN public_partners pp ON ((pp.id = l.partner_id))) LEFT JOIN partner_reply_stats rs ON ((rs.partner_id = l.partner_id))) LEFT JOIN partner_trips pt ON ((pt.partner_id = l.partner_id)))
 WHERE l.active;
+
+-- Fix: views and rpcs that call is_real_booking run for anon/authenticated, so they need execute (returns only a boolean).
+grant execute on function public.is_real_booking(uuid) to anon, authenticated;

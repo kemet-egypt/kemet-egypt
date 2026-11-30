@@ -140,14 +140,28 @@ const DEST=[
 ["dahab","Dahab","دهب","South Sinai","#e07a5f,#14213d"]];
 const DDESC={en:{giza:"The Great Pyramids, the Sphinx and the Grand Egyptian Museum.",sharm:"Red Sea reefs, diving and resorts.",sinai:"Mount Sinai, Saint Catherine and desert camps.",siwa:"Palm groves, salt lakes and desert springs.",capital:"Egypt's modern capital with the Iconic Tower and the Cathedral.",alamein:"White-sand beaches and a new Mediterranean promenade.",aswan:"Nile cruises, Philae Temple and Nubian villages.",luxor:"Karnak, Valley of the Kings and hot-air balloons.",cairo:"Islamic Cairo, Khan el-Khalili and the Egyptian Museum.",hurghada:"Diving, snorkelling and desert safaris.",alex:"Bibliotheca Alexandrina, Qaitbay Citadel and the Corniche.",dahab:"Blue Hole, windsurfing and a relaxed seaside town."},
 ar:{giza:"الأهرامات وأبو الهول والمتحف المصري الكبير.",sharm:"شعاب البحر الأحمر والغوص والمنتجعات.",sinai:"جبل سيناء ودير سانت كاترين ومخيمات الصحراء.",siwa:"بساتين النخيل والبحيرات المالحة والعيون.",capital:"العاصمة الحديثة مع البرج الأيقوني والكاتدرائية.",alamein:"شواطئ بيضاء وممشى جديد على المتوسط.",aswan:"رحلات النيل ومعبد فيلة والقرى النوبية.",luxor:"الكرنك ووادي الملوك والبالون.",cairo:"القاهرة الإسلامية وخان الخليلي والمتحف المصري.",hurghada:"الغوص والسنوركلينج وسفاري الصحراء.",alex:"مكتبة الإسكندرية وقلعة قايتباي والكورنيش.",dahab:"البلو هول وركوب الأمواج وبلدة هادئة على البحر."}};
-function dcard(d,i){return `<div class="pcard dest rv" style="--d:${(i%4)*.08}s"><img src="img/${d[0]}.webp" alt="" loading="lazy" width="800" height="500"><div class="in"><small>${d[3]}</small><h3>${LANG==="ar"?d[2]:d[1]}</h3><p>${DDESC[LANG][d[0]]}</p><button class="btn sm" onclick="openBook('${d[0]}')">${t("d_book")}</button></div></div>`}
+// per-destination guide: [months best, days suggested, city match for listings, region group]
+const DINFO={giza:["Oct-Apr",1,"Giza","cairo"],cairo:["Oct-Apr",3,"Cairo","cairo"],capital:["Oct-Apr",1,"Capital","cairo"],luxor:["Oct-Apr",3,"Luxor","upper"],aswan:["Oct-Apr",3,"Aswan","upper"],alex:["Jun-Sep",2,"Alexandria","coast"],alamein:["Jun-Sep",3,"Alamein","coast"],sharm:["All year",4,"Sharm","sinai"],dahab:["Mar-Nov",3,"Dahab","sinai"],sinai:["Mar-May, Sep-Nov",2,"Sinai","sinai"],hurghada:["All year",4,"Hurghada","sea"],siwa:["Oct-Apr",3,"Siwa","desert"]};
+const DGROUPS=[["all","All","الكل"],["cairo","Cairo & Giza","القاهرة والجيزة"],["upper","Upper Egypt","الصعيد"],["coast","Mediterranean","الساحل الشمالي"],["sinai","Sinai","سيناء"],["sea","Red Sea","البحر الأحمر"],["desert","Desert","الصحراء"]];
+let DCOUNT={},DGRP="all",DQ="";
+const AR_M={"Oct-Apr":"أكتوبر – أبريل","Jun-Sep":"يونيو – سبتمبر","All year":"طوال السنة","Mar-Nov":"مارس – نوفمبر","Mar-May, Sep-Nov":"مارس–مايو وسبتمبر–نوفمبر"};
+function dcard(d,i,full){
+  const x=DINFO[d[0]]||[],n=DCOUNT[d[0]]||0,ar=LANG==="ar";
+  const info=full?`<ul class="dinfo"><li><b>${ar?"أفضل وقت":"Best time"}</b> ${ar?(AR_M[x[0]]||x[0]):x[0]}</li><li><b>${ar?"المدة المقترحة":"Suggested"}</b> ${x[1]} ${ar?(x[1]>2?"أيام":"يوم/يومان"):(x[1]>1?"days":"day")}</li></ul>`:"";
+  const lk=full?`<a class="btn sm alt dlink" href="listings.html?city=${encodeURIComponent(x[2]||d[1])}">${n?(ar?`تصفح ${n} خدمات`:`Browse ${n} services`):(ar?"تصفح الخدمات":"Browse services")}</a>`:"";
+  return `<div class="pcard dest rv" id="${d[0]}" data-g="${x[3]||""}" style="--d:${(i%4)*.08}s"><img src="img/${d[0]}.webp" alt="${ar?d[2]:d[1]}" loading="lazy" width="800" height="500"><div class="in"><small>${d[3]}</small><h3>${ar?d[2]:d[1]}</h3><p>${DDESC[LANG][d[0]]}</p>${info}<div class="dact"><button class="btn sm" onclick="openBook('${d[0]}')">${t("d_book")}</button>${lk}</div></div></div>`}
+function dFiltered(){const q=DQ.trim().toLowerCase();return DEST.filter(d=>(DGRP==="all"||(DINFO[d[0]]||[])[3]===DGRP)&&(!q||(d[1]+" "+d[2]+" "+d[3]).toLowerCase().includes(q)))}
 function renderDest(){
   const g=$("dgrid"),r=$("drail");
-  if(g)g.innerHTML=DEST.map(dcard).join("");
-  if(r)r.innerHTML=DEST.slice(0,8).map(dcard).join("");
+  if(g){const L=dFiltered();g.innerHTML=L.length?L.map((d,i)=>dcard(d,i,true)).join(""):`<p class="hint">${LANG==="ar"?"لا توجد وجهة مطابقة.":"No matching destination."}</p>`;
+    const c=$("dchips");if(c)c.innerHTML=DGROUPS.map(x=>`<button type="button" class="chip${DGRP===x[0]?" on":""}" onclick="DGRP='${x[0]}';renderDest()">${LANG==="ar"?x[2]:x[1]}</button>`).join("")}
+  if(r)r.innerHTML=DEST.slice(0,8).map(d=>dcard(d,0,false)).join("");
   if(window.fxObserve)window.fxObserve();
 }
-document.addEventListener("DOMContentLoaded",()=>{renderDest();const s=$("lang");if(s)s.addEventListener("change",renderDest)});
+async function loadDCount(){try{if(typeof sb==="undefined"||!sb)return;const {data}=await sb.from("listings_ranked").select("city").limit(500);if(!data)return;
+  DEST.forEach(d=>{const m=(DINFO[d[0]]||[])[2];if(!m)return;DCOUNT[d[0]]=data.filter(r=>(r.city||"").toLowerCase().includes(m.toLowerCase())).length});renderDest()}catch(e){}}
+function dHash(){const h=location.hash.slice(1);if(!h)return;const e=document.getElementById(h);if(e){e.scrollIntoView({behavior:"smooth",block:"center"});e.classList.add("dhi");setTimeout(()=>e.classList.remove("dhi"),2600)}}
+document.addEventListener("DOMContentLoaded",()=>{renderDest();dHash();loadDCount();const s=$("lang");if(s)s.addEventListener("change",renderDest);const q=$("dq");if(q)q.addEventListener("input",()=>{DQ=q.value;renderDest()})});
 let curDest=null;
 async function openBook(id){
   curDest=id;const d=DEST.find(x=>x[0]===id);$("mtitle").textContent=LANG==="ar"?d[2]:d[1];
