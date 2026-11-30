@@ -148,8 +148,8 @@ const AR_M={"Oct-Apr":"أكتوبر – أبريل","Jun-Sep":"يونيو – س
 function dcard(d,i,full){
   const x=DINFO[d[0]]||[],n=DCOUNT[d[0]]||0,ar=LANG==="ar";
   const info=full?`<ul class="dinfo"><li><b>${ar?"أفضل وقت":"Best time"}</b> ${ar?(AR_M[x[0]]||x[0]):x[0]}</li><li><b>${ar?"المدة المقترحة":"Suggested"}</b> ${x[1]} ${ar?(x[1]>2?"أيام":"يوم/يومان"):(x[1]>1?"days":"day")}</li></ul>`:"";
-  const lk=full?`<a class="btn sm alt dlink" href="listings.html?city=${encodeURIComponent(x[2]||d[1])}">${n?(ar?(n===1?"تصفح خدمة واحدة":`تصفح ${n} خدمات`):(n===1?"Browse 1 service":`Browse ${n} services`)):(ar?"تصفح الخدمات":"Browse services")}</a>`:"";
-  return `<div class="pcard dest rv" id="${d[0]}" data-g="${x[3]||""}" style="--d:${(i%4)*.08}s"><img src="img/${d[0]}.webp" alt="${ar?d[2]:d[1]}" loading="lazy" width="800" height="500"><div class="in"><small>${d[3]}</small><h3>${ar?d[2]:d[1]}</h3><p>${DDESC[LANG][d[0]]}</p>${info}<div class="dact"><button class="btn sm" onclick="openBook('${d[0]}')">${t("d_book")}</button>${lk}</div></div></div>`}
+  const lk=full?`<a class="btn sm alt dlink" href="destination.html?d=${d[0]}#services">${n?(ar?(n===1?"تصفح خدمة واحدة":`تصفح ${n} خدمات`):(n===1?"Browse 1 service":`Browse ${n} services`)):(ar?"تصفح الخدمات":"Browse services")}</a>`:"";
+  return `<div class="pcard dest rv" id="${d[0]}" data-g="${x[3]||""}" style="--d:${(i%4)*.08}s"><img src="img/${d[0]}.webp" alt="${ar?d[2]:d[1]}" loading="lazy" width="800" height="500"><div class="in"><small>${d[3]}</small><h3>${ar?d[2]:d[1]}</h3><p>${DDESC[LANG][d[0]]}</p>${info}<div class="dact"><a class="btn sm" href="destination.html?d=${d[0]}">${ar?"دليل الوجهة":"Guide"}</a><button class="btn sm alt dlink" onclick="openBook('${d[0]}')">${t("d_book")}</button>${lk}</div></div></div>`}
 function dFiltered(){const q=DQ.trim().toLowerCase();return DEST.filter(d=>(DGRP==="all"||(DINFO[d[0]]||[])[3]===DGRP)&&(!q||(d[1]+" "+d[2]+" "+d[3]).toLowerCase().includes(q)))}
 function renderDest(){
   const g=$("dgrid"),r=$("drail");
