@@ -307,4 +307,4 @@ async function docs(id){const p=PT.find(x=>x.id===id);if(!p)return;const need=["
   out.push('</div>');$("dg").innerHTML=out.join("")}
 function csv(){const r=[["month","service","bookings","gross_usd","fees_usd"]].concat(FIN.map(x=>[x.month,x.kind,x.bookings,x.gross_usd,x.fees_usd]));const b=new Blob([r.map(x=>x.join(",")).join("\n")],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="kemet-finance.csv";a.click()}
 sb.auth.getSession().then(async({data})=>{if(data.session){try{await enter(data.session.user)}catch(x){$("le").textContent=x.message}}});
-</script></body></html>
+</script><script>(function(){var n=0,iv=setInterval(function(){var nv=document.getElementById("nv");if(nv&&nv.children.length){clearInterval(iv);var f=nv.children[0],a=document.createElement("a");a.href="/admin-analytics.html";a.textContent="Analytics";a.className=f.className.replace(/\bon\b|active/g,"").trim();nv.appendChild(a)}else if(++n>60)clearInterval(iv)},250)})()</script></body></html>
