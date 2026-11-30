@@ -63,7 +63,7 @@ function tfBufferForm(l){return '<form class="asg" onsubmit="return tfBuf(event,
 async function tfBuf(e,id){e.preventDefault();var r=await sb.rpc("set_buffer",{p_listing:id,p_hours:+e.target.h.value});alert(r.error?r.error.message:tl("Saved","تم الحفظ"));return false}
 // notification settings (account > notifications)
 async function tfPrefs(){
-  var host=document.getElementById("v-alerts");if(!host||typeof sb==="undefined"||!sb||document.getElementById("tf-prefs"))return;
+  var host=document.getElementById("v-alerts");if(!host||typeof sb==="undefined"||!sb||document.getElementById("tf-prefs")||window.__tfpBusy)return;window.__tfpBusy=1;
   var u=(await sb.auth.getUser()).data.user;if(!u)return;
   var r=await sb.from("notif_prefs").select("*").eq("user_id",u.id).maybeSingle(),p=r.data||{email_enabled:true,push_enabled:true,quiet_from:null,quiet_to:null};window.__np=p;
   var hrs=function(sel){var o='<option value="">'+tl("Off","بدون")+'</option>';for(var i=0;i<24;i++)o+='<option value="'+i+'"'+(sel===i?" selected":"")+'>'+(i<10?"0":"")+i+':00</option>';return o};
