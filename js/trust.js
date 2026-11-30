@@ -47,3 +47,5 @@ function trA11y(){
   if(m&&!document.querySelector(".skip-link")){var s=document.createElement("a");s.className="skip-link";s.href="#"+m.id;s.textContent=trl("Skip to content","تخطى إلى المحتوى");s.addEventListener("click",function(){m.setAttribute("tabindex","-1");m.focus()});document.body.insertBefore(s,document.body.firstChild)}
 }
 document.addEventListener("DOMContentLoaded",function(){setTimeout(trA11y,900);setTimeout(trA11y,3500)});
+// Offline ticket copies are removed when the user signs out.
+document.addEventListener("DOMContentLoaded",function(){var n=0,iv=setInterval(function(){if(typeof sb!=="undefined"&&sb&&sb.auth){clearInterval(iv);sb.auth.onAuthStateChange(function(ev){if(ev==="SIGNED_OUT")Object.keys(localStorage).filter(function(k){return k.indexOf("kc_tk_")===0}).forEach(function(k){localStorage.removeItem(k)})})}else if(++n>40)clearInterval(iv)},250)});
