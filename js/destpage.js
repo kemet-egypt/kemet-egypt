@@ -28,7 +28,7 @@ async function dgInit(){
   h+='<div><h2>'+(ar?"خطة مقترحة":"Sample plan")+'</h2><ol class="dglist">'+g.p.map(function(x){return '<li>'+esc(dgL(x))+'</li>'}).join("")+'</ol><p class="hint">'+(ar?"الخطة إرشادية. الأسعار والتوافر من الشركاء.":"Plan is a guide only. Prices and availability come from partners.")+'</p></div></div>';
   h+='<h2>'+(ar?"الخريطة":"Map")+'</h2><div id="dgmap" class="dgmap"></div>';
   h+='<h2 id="services">'+(ar?"الخدمات في ":"Services in ")+esc(ar?d[2]:d[1])+'</h2><div id="dgsv" class="dgsv"><p class="hint">…</p></div><div id="dgmsg" class="msg"></div>';
-  h+='<p><button class="btn" onclick="openBook(\''+id+'\')">'+t("d_book")+'</button> <a class="btn alt" href="destinations.html">'+(ar?"كل الوجهات":"All destinations")+'</a></p>';
+  h+='<p><button class="btn" onclick="openBook(\''+id+'\')">'+t("d_book")+'</button> <a class="btn" style="background:#14213d;color:#fff" href="destinations.html">'+(ar?"كل الوجهات":"All destinations")+'</a></p>';
   root.innerHTML=h;
   var rows=[];try{await loadSettings();var r=await sb.from("listings_ranked").select("id,title,kind,city,price_usd,price_unit,photos,lat,lng,rating_avg,rating_count").ilike("city","%"+inf[2]+"%").order("rank_score",{ascending:false}).limit(24);rows=r.data||[]}catch(e){}
   document.getElementById("dgsv").innerHTML=rows.length?rows.map(dgSvc).join(""):'<p class="hint">'+(ar?"لا توجد خدمات منشورة هنا بعد.":"No services published here yet.")+' <a href="listings.html">'+(ar?"تصفح السوق":"Browse the marketplace")+'</a></p>';
