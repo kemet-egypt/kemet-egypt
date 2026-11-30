@@ -607,3 +607,4 @@ body:has(.pdash) #hd .nav .btn.alt{color:#10192b;background:transparent;border:1
 .tr-demo{position:relative;background:#10192b;color:#fff;font-size:.8rem;padding:7px 44px 7px 14px;text-align:center}.tr-demo a{color:var(--gold2);text-decoration:underline}.tr-demo button{position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;font-size:1.1rem;cursor:pointer}
 .howto ol{margin:8px 0 18px 22px}[dir=rtl] .howto ol{margin:8px 22px 18px 0}.howto li{margin:6px 0}.howto code{background:#fff;padding:2px 8px;border-radius:6px;border:1px solid rgba(16,25,43,.12)}
 .tk-h .pill{background:#e6f5ea;color:#17602d}.tk-code{font-family:var(--sans)!important;font-variant-numeric:lining-nums;font-weight:700}
+.howto h1{font-size:2rem}.howto h2{font-size:1.3rem;margin-top:20px}
