@@ -64,7 +64,7 @@ async function tfBuf(e,id){e.preventDefault();var r=await sb.rpc("set_buffer",{p
 // notification settings (account > notifications)
 async function tfPrefs(){
   var host=document.getElementById("v-alerts");if(!host||typeof sb==="undefined"||!sb||document.getElementById("tf-prefs")||window.__tfpBusy)return;window.__tfpBusy=1;
-  var u=(await sb.auth.getUser()).data.user;if(!u)return;
+  var u=(await sb.auth.getUser()).data.user;if(!u){window.__tfpBusy=0;return}
   var r=await sb.from("notif_prefs").select("*").eq("user_id",u.id).maybeSingle(),p=r.data||{email_enabled:true,push_enabled:true,quiet_from:null,quiet_to:null};window.__np=p;
   var hrs=function(sel){var o='<option value="">'+tl("Off","بدون")+'</option>';for(var i=0;i<24;i++)o+='<option value="'+i+'"'+(sel===i?" selected":"")+'>'+(i<10?"0":"")+i+':00</option>';return o};
   var d=document.createElement("div");d.id="tf-prefs";d.className="tf-prefs";
