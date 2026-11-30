@@ -23,7 +23,7 @@ async function tfShare(b){
   var r=await sb.rpc("create_trip_share",{p_booking:b}),m=document.querySelector('[data-tfm="'+b+'"]');
   if(r.error){if(m){m.className="msg err";m.textContent=r.error.message}return}
   var url=location.origin+location.pathname.replace(/[^\/]*$/,"")+"share.html?t="+r.data;
-  try{await navigator.clipboard.writeText(url)}catch(e){}
+  try{navigator.clipboard.writeText(url).catch(function(){})}catch(e){}
   if(m){m.className="msg ok";m.innerHTML=tl("Link copied. Anyone with it can see your live trip until it ends. ","تم نسخ الرابط. أي شخص معه الرابط يشوف رحلتك مباشرة لحد ما تنتهي. ")+'<a href="'+te(url)+'" target="_blank" rel="noopener">'+tl("Open","فتح")+'</a> · <a href="#" onclick="tfStopShare(\''+b+'\');return false">'+tl("Stop sharing","إيقاف المشاركة")+'</a>'}
 }
 async function tfStopShare(b){await sb.rpc("stop_trip_share",{p_booking:b});var m=document.querySelector('[data-tfm="'+b+'"]');if(m){m.className="msg ok";m.textContent=tl("Sharing stopped.","تم إيقاف المشاركة.")}}

@@ -183,7 +183,7 @@ begin
   if new.status <> 'confirmed' or new.starts_at is null then return new; end if;
   select buffer_hours into buf from public.listings where id = new.listing_id;
   if coalesce(buf,0) > 0 and exists (select 1 from public.bookings x where x.listing_id = new.listing_id and x.id <> new.id and x.status = 'confirmed' and x.starts_at is not null
-      and tstzrange(x.starts_at - buf * interval '1 hour', coalesce(x.ends_at, x.starts_at + interval '1 hour') + buf * interval '1 hour') && tstzrange(new.starts_at, coalesce(new.ends_at, new.starts_at + interval '1 hour')))
+      and tstzrange(x.starts_at - buf * interval '1 hour', greatest(x.ends_at, x.starts_at + interval '1 hour') + buf * interval '1 hour') && tstzrange(new.starts_at, greatest(new.ends_at, new.starts_at + interval '1 hour')))
   then raise exception 'Too close to another confirmed booking (buffer of % hours)', buf; end if;
   return new;
 end $$;
