@@ -30,3 +30,20 @@ document.addEventListener("DOMContentLoaded",function(){
   var d=document.createElement("div");d.className="tr-demo";d.innerHTML=tre(trl("Test mode: payments are simulated, no real money is taken. ","وضع تجريبي: الدفع تجريبي ولا يتم خصم أي أموال حقيقية. "))+'<a href="howto.html">'+tre(trl("How to test Kemet","إزاي تجرّب كيميت"))+'</a><button aria-label="close">&times;</button>';
   d.querySelector("button").onclick=function(){sessionStorage.setItem("trdemo","1");d.remove()};var ft=document.querySelector("footer");if(ft)ft.parentNode.insertBefore(d,ft);else document.body.appendChild(d);
 });
+// Accessibility fixes applied on every page: names for unlabeled controls, a main landmark, a skip link.
+function trA11y(){
+  document.querySelectorAll("select#lang").forEach(function(s){if(!s.getAttribute("aria-label"))s.setAttribute("aria-label",trl("Language","اللغة"))});
+  document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea,select").forEach(function(e){
+    if(e.getAttribute("aria-label")||e.getAttribute("aria-labelledby")||(e.id&&document.querySelector('label[for="'+e.id+'"]'))||e.closest("label"))return;
+    var p=e.previousElementSibling;if(p&&p.tagName==="LABEL"&&p.textContent.trim()){e.setAttribute("aria-label",p.textContent.trim());return}
+    e.setAttribute("aria-label",e.getAttribute("placeholder")||e.getAttribute("title")||({email:"Email",password:"Password",tel:"Phone",date:"Date",search:"Search"}[e.type])||e.name||"Field")});
+  document.querySelectorAll("a").forEach(function(a){
+    if(a.getAttribute("aria-label")||a.textContent.trim()||a.querySelector("img[alt]:not([alt=''])"))return;
+    var c=a.closest("article,li,.card,div"),h=c&&c.querySelector("h1,h2,h3,h4,b");a.setAttribute("aria-label",(h&&h.textContent.trim())||trl("Open","فتح"))});
+  document.querySelectorAll("button").forEach(function(b){if(!b.textContent.trim()&&!b.getAttribute("aria-label")&&!b.getAttribute("title"))b.setAttribute("aria-label",trl("Button","زر"))});
+  var m=document.querySelector("main,[role=main]");
+  if(!m){var h=document.querySelector("header"),n=h&&h.nextElementSibling;while(n&&/^(SCRIPT|STYLE|NAV)$/.test(n.tagName))n=n.nextElementSibling;if(n&&n.tagName!=="FOOTER"){n.setAttribute("role","main");m=n}}
+  if(m&&!m.id)m.id="main-content";
+  if(m&&!document.querySelector(".skip-link")){var s=document.createElement("a");s.className="skip-link";s.href="#"+m.id;s.textContent=trl("Skip to content","تخطى إلى المحتوى");s.addEventListener("click",function(){m.setAttribute("tabindex","-1");m.focus()});document.body.insertBefore(s,document.body.firstChild)}
+}
+document.addEventListener("DOMContentLoaded",function(){setTimeout(trA11y,900);setTimeout(trA11y,3500)});
