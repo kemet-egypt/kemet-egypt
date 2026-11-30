@@ -24,4 +24,4 @@ async function tkLoad(){
    '<p class="hint tk-f">'+tkl("Test mode: no real payment is taken on this site.","وضع تجريبي: لا يتم خصم أي أموال حقيقية على هذا الموقع.")+'</p></article>'+
    '<div class="payrow tk-a"><button class="btn" onclick="window.print()">'+tkl("Print / Save as PDF","طباعة / حفظ PDF")+'</button>'+(live&&window.kcCalBtn?kcCalBtn(L.title||"Kemet",b.starts_at,b.ends_at,meet,b.id):"")+'<a class="btn alt" href="app.html#bookings">'+tkl("My bookings","حجوزاتي")+'</a></div>';
 }
-document.addEventListener("DOMContentLoaded",function(){setTimeout(tkLoad,150)});
+document.addEventListener("DOMContentLoaded",function(){var n=0,iv=setInterval(function(){if((typeof sb!=="undefined"&&sb&&window.qrcode)||++n>40){clearInterval(iv);tkLoad()}},150)});

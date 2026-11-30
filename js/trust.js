@@ -28,5 +28,5 @@ document.addEventListener("DOMContentLoaded",function(){if(!document.getElementB
 document.addEventListener("DOMContentLoaded",function(){
   if(sessionStorage.getItem("trdemo")||/\/(admin|share)/.test(location.pathname))return;
   var d=document.createElement("div");d.className="tr-demo";d.innerHTML=tre(trl("Test mode: payments are simulated, no real money is taken. ","وضع تجريبي: الدفع تجريبي ولا يتم خصم أي أموال حقيقية. "))+'<a href="howto.html">'+tre(trl("How to test Kemet","إزاي تجرّب كيميت"))+'</a><button aria-label="close">&times;</button>';
-  d.querySelector("button").onclick=function(){sessionStorage.setItem("trdemo","1");d.remove()};document.body.appendChild(d);
+  d.querySelector("button").onclick=function(){sessionStorage.setItem("trdemo","1");d.remove()};var ft=document.querySelector("footer");if(ft)ft.parentNode.insertBefore(d,ft);else document.body.appendChild(d);
 });
