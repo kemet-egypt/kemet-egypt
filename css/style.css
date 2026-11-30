@@ -573,3 +573,4 @@ body:has(.pdash) #hd .nav .btn.alt{color:#10192b;background:transparent;border:1
 .dinfo{list-style:none;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.85rem;opacity:.95}.dinfo b{color:var(--gold2);margin-inline-end:4px}
 .dact{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.dlink{background:rgba(255,255,255,.16)!important;color:#fff!important;border:1px solid rgba(255,255,255,.4)!important}
 .pcard.dhi{outline:3px solid var(--gold2);outline-offset:3px}
+.pcard.dest{min-height:460px}.pcard.dest:after{background:linear-gradient(180deg,rgba(8,14,28,.25) 0%,rgba(8,14,28,.6) 40%,rgba(8,14,28,.92))}.pcard.dest .in{width:100%;text-shadow:0 1px 6px rgba(0,0,0,.6)}
