@@ -23,7 +23,7 @@ async function dgInit(){
   document.title=(ar?d[2]:d[1])+" | Kemet";
   document.getElementById("dgbg").style.backgroundImage="url(img/"+id+".webp)";
   document.getElementById("dgh").textContent=ar?d[2]:d[1];document.getElementById("dgp").textContent=DDESC[LANG][id];
-  var h='<div class="dgfacts"><div><b>'+(ar?"أفضل وقت":"Best time")+'</b>'+esc(ar?(AR_M[inf[0]]||inf[0]):inf[0])+'</div><div><b>'+(ar?"المدة المقترحة":"Suggested stay")+'</b>'+inf[1]+' '+(ar?"يوم":(inf[1]>1?"days":"day"))+'</div><div><b>'+(ar?"المنطقة":"Region")+'</b>'+esc(d[3])+'</div></div>';
+  var h='<div class="dgfacts"><div><b>'+(ar?"أفضل وقت":"Best time")+'</b>'+esc(ar?(AR_M[inf[0]]||inf[0]):inf[0])+'</div><div><b>'+(ar?"المدة المقترحة":"Suggested stay")+'</b>'+inf[1]+' '+(ar?"يوم":(inf[1]>1?"days":"day"))+'</div><div><b>'+(ar?"المنطقة":"Region")+'</b>'+esc(dReg(d))+'</div></div>';
   h+='<div class="dgcols"><div><h2>'+(ar?"أهم الأماكن":"Top sights")+'</h2><ul class="dglist">'+g.s.map(function(x){return '<li>'+esc(dgL(x))+'</li>'}).join("")+'</ul><p class="dgtip"><b>'+(ar?"نصيحة":"Tip")+':</b> '+esc(dgL(g.tip))+'</p></div>';
   h+='<div><h2>'+(ar?"خطة مقترحة":"Sample plan")+'</h2><ol class="dglist">'+g.p.map(function(x){return '<li>'+esc(dgL(x))+'</li>'}).join("")+'</ol><p class="hint">'+(ar?"الخطة إرشادية. الأسعار والتوافر من الشركاء.":"Plan is a guide only. Prices and availability come from partners.")+'</p></div></div>';
   h+='<h2>'+(ar?"الخريطة":"Map")+'</h2><div id="dgmap" class="dgmap"></div>';
