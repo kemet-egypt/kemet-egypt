@@ -41,7 +41,7 @@ async function dgInit(){
   if(pts.length>1)m.fitBounds(pts,{padding:[30,30],maxZoom:13});
 }
 async function dAllMap(){var el=document.getElementById("dmap");if(!el||el.dataset.on)return;el.dataset.on=1;await kcLeaflet();var ar=LANG==="ar";
-  var m=L.map("dmap",{scrollWheelZoom:false}).setView([26.8,30.8],5);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap"}).addTo(m);
+  var m=L.map("dmap",{scrollWheelZoom:false}).setView([27.5,30.5],6);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap"}).addTo(m);
   DEST.forEach(function(d){var g=DG[d[0]];if(!g)return;L.marker(g.ll).addTo(m).bindPopup('<b>'+esc(ar?d[2]:d[1])+'</b><br><a href="destination.html?d='+d[0]+'">'+(ar?"دليل الوجهة":"Open guide")+'</a>')});setTimeout(function(){m.invalidateSize()},200)}
 function dToggleMap(){var w=document.getElementById("dmapw");w.classList.toggle("hidden");if(!w.classList.contains("hidden"))dAllMap().then(function(){})}
 document.addEventListener("DOMContentLoaded",function(){if(document.getElementById("dg"))setTimeout(dgInit,150)});
