@@ -29,7 +29,7 @@ function apHint(x){var b=x.pk||{};if(x.t!=="b")return"";if(x.status==="requested
 async function loadBookings(){
   const box=document.getElementById("blist");if(!box||!sb)return;
   const {data:{user}}=await sb.auth.getUser();if(!user)return;
-  const r1=await sb.from("bookings").select("id,status,order_id,pay_by,expire_reason,respond_by,decline_reason,starts_at,ends_at,total_usd,created_at,listing_id,pickup_place,dropoff_place,pickup_time,contact_phone,driver_name,vehicle_label,listings(title,city,kind)").eq("tourist_id",user.id).order("created_at",{ascending:false});
+  const r1=await sb.from("bookings").select("id,status,order_id,pay_by,expire_reason,respond_by,decline_reason,starts_at,ends_at,total_usd,created_at,listing_id,pickup_place,dropoff_place,pickup_time,contact_phone,driver_name,vehicle_label,trip_stage,code_verified,listings(title,city,kind)").eq("tourist_id",user.id).order("created_at",{ascending:false});
   var oids=(r1.data||[]).map(function(b){return b.order_id}).filter(Boolean),bids=(r1.data||[]).map(function(b){return b.id});
   window.__ost={};window.__rvd={};
   if(oids.length){var ro=await sb.from("orders").select("id,status").in("id",oids);(ro.data||[]).forEach(function(o){window.__ost[o.id]=o.status})}
@@ -44,7 +44,7 @@ async function loadBookings(){
   if(!rows.length){box.innerHTML='<div class="empty"><p class="hint">'+esc(t("ac_none"))+'</p><a class="btn" href="listings.html">'+esc(t("nav_market"))+'</a> <a class="btn alt" href="destinations.html">'+esc(t("nav_dest"))+'</a></div>';return}
   box.innerHTML=rows.map(function(x){
     const can=x.status==="requested"||x.status==="confirmed";
-    return '<article class="bk"><div><b>'+esc(x.title)+'</b><p class="hint">'+esc(x.sub)+'</p>'+(x.total!=null?'<p class="hint">$'+esc(x.total)+'</p>':'')+apHint(x)+payHint(x)+tlHtml(x)+pickupBox(x)+'</div>'+
+    return '<article class="bk"><div><b>'+esc(x.title)+'</b><p class="hint">'+esc(x.sub)+'</p>'+(x.total!=null?'<p class="hint">$'+esc(x.total)+'</p>':'')+apHint(x)+payHint(x)+tlHtml(x)+pickupBox(x)+(window.tfTouristBox?tfTouristBox(x):"")+'</div>'+
       '<div class="bkr"><span class="pill s-'+esc(x.status)+'">'+esc(stLabel(x.status))+'</span>'+
       (x.link?'<a class="small" href="'+esc(x.link)+'">'+esc(t("mk_open"))+'</a>':'')+similarBtn(x)+(x.t==='b'&&x.pk&&x.pk.starts_at&&(x.status==='confirmed'||x.status==='requested')&&window.kcCalBtn?kcCalBtn(x.title,x.pk.starts_at,x.pk.ends_at,x.sub,x.id):'')+
       (x.t==="b"&&(x.status==="confirmed"||x.status==="done")?'<button class="btn sm alt" data-kcb="'+esc(x.id)+'" onclick="kcOpenChat(\''+esc(x.id)+'\',\''+esc(x.title).replace(/'/g,'')+'\')">'+esc(t('ch_title'))+'</button>'+(x.status==="confirmed"&&x.pk.order_id?'<a class="btn sm" href="invoice.html?id='+esc(x.pk.order_id)+'">'+esc(t('ap_pay'))+'</a>':'')+(x.status==="confirmed"?'<button class="btn sm alt" onclick="kcOpenTrack(\''+esc(x.id)+'\',\''+esc(x.title).replace(/'/g,'')+'\',\'tourist\')">'+esc(t('tk_btn'))+'</button>':''):'')+(x.t==="b"&&x.status==="done"?'<button class="btn sm" onclick="kcRate({booking:\''+esc(x.id)+'\',listing:\''+esc(x.pk.listing_id)+'\',title:\''+esc(x.title).replace(/'/g,'')+'\',done:loadBookings})">&#9733; '+esc(t("rv_rate"))+'</button>':'')+(can?'<button class="btn sm alt" onclick="cancelBooking(\''+x.t+'\',\''+esc(x.id)+'\')">'+esc(t("ac_cancel"))+'</button>':'')+'</div></article>';

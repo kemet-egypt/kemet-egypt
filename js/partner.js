@@ -208,7 +208,7 @@ document.addEventListener("DOMContentLoaded",()=>{
 
 async function renderPartnerBookings(){
   const w=$("pbook");if(!w||!P)return;
-  const {data,error}=await sb.from("bookings").select("id,status,respond_by,decline_reason,starts_at,ends_at,total_usd,platform_fee_usd,guests,created_at,pickup_place,dropoff_place,pickup_time,contact_phone,driver_name,vehicle_label,listings(title,kind)").order("created_at",{ascending:false}).limit(200);
+  const {data,error}=await sb.from("bookings").select("id,status,respond_by,decline_reason,starts_at,ends_at,total_usd,platform_fee_usd,guests,created_at,pickup_place,dropoff_place,pickup_time,contact_phone,driver_name,vehicle_label,trip_stage,code_verified,listings(title,kind)").order("created_at",{ascending:false}).limit(200);
   if(error){w.innerHTML='<p class="msg err">'+esc(error.message)+'</p>';return}
   if(!data.length){w.innerHTML='<p class="hint">'+esc(t("pb_none"))+'</p>';return}
   window.__bkKind={};data.forEach(function(b){window.__bkKind[b.id]=b.listings&&b.listings.kind});
@@ -222,8 +222,9 @@ async function renderPartnerBookings(){
     if(st==="confirmed"&&b.starts_at&&b.starts_at.slice(0,10)<=new Date().toISOString().slice(0,10))btn.push('<button class="btn sm alt" onclick="pRespond(\''+b.id+'\',\'complete\')">'+esc(t("pb_complete"))+'</button>');
     if(st==="confirmed"||st==="done")btn.push('<button class="btn sm alt" data-kcb="'+b.id+'" onclick="kcOpenChat(\''+b.id+'\',\''+esc(((b.listings&&b.listings.title)||"").replace(/'/g,""))+'\')">'+esc(t("ch_title"))+'</button>');
     if(st==="confirmed")btn.push('<button class="btn sm alt" onclick="kcOpenTrack(\''+b.id+'\',\''+esc(((b.listings&&b.listings.title)||"").replace(/'/g,""))+'\',\'partner\')">'+esc(t("tk_share"))+'</button>');
+    if(st==="confirmed"&&window.tfPartnerBtns)btn.push(tfPartnerBtns(b));
     const net=(b.total_usd||0)-(b.platform_fee_usd||0);
-    return '<article class="bk"><div><b>'+esc(b.listings&&b.listings.title||"")+'</b><p class="hint">'+esc((b.starts_at||"").slice(0,10))+(b.ends_at&&b.ends_at!==b.starts_at?' → '+esc(b.ends_at.slice(0,10)):'')+' · '+esc(b.guests||1)+' '+esc(t("d_guests"))+'</p><p class="hint">$'+esc(b.total_usd)+' · '+esc(t("pb_net"))+' $'+net.toFixed(2)+'</p>'+(st==="requested"&&b.respond_by?'<p class="hint"><span class="nr-b'+(new Date(b.respond_by)-Date.now()<6*3600e3?' soon':'')+'">'+esc(t("pn_needs"))+' · '+esc(leftTxt(b.respond_by))+'</span> <b>'+esc(t("ap_resp_by"))+' '+esc(new Date(b.respond_by).toLocaleString())+'</b></p>':'')+(st==="declined"&&b.decline_reason?'<p class="hint">'+esc(t("ap_reason"))+': '+esc(b.decline_reason)+'</p>':'')+pDetails(b)+'</div><div class="bkr"><span class="pill s-'+esc(st)+'">'+esc(t("st_"+st)||st)+'</span>'+btn.join("")+'</div></article>';
+    return '<article class="bk" data-tfp="'+b.id+'"><div><b>'+esc(b.listings&&b.listings.title||"")+'</b><p class="hint">'+esc((b.starts_at||"").slice(0,10))+(b.ends_at&&b.ends_at!==b.starts_at?' → '+esc(b.ends_at.slice(0,10)):'')+' · '+esc(b.guests||1)+' '+esc(t("d_guests"))+'</p><p class="hint">$'+esc(b.total_usd)+' · '+esc(t("pb_net"))+' $'+net.toFixed(2)+'</p>'+(st==="requested"&&b.respond_by?'<p class="hint"><span class="nr-b'+(new Date(b.respond_by)-Date.now()<6*3600e3?' soon':'')+'">'+esc(t("pn_needs"))+' · '+esc(leftTxt(b.respond_by))+'</span> <b>'+esc(t("ap_resp_by"))+' '+esc(new Date(b.respond_by).toLocaleString())+'</b></p>':'')+(st==="declined"&&b.decline_reason?'<p class="hint">'+esc(t("ap_reason"))+': '+esc(b.decline_reason)+'</p>':'')+pDetails(b)+'</div><div class="bkr"><span class="pill s-'+esc(st)+'">'+esc(t("st_"+st)||st)+'</span>'+btn.join("")+'</div></article>';
   }).join("");
   if(window.kcBadges)kcBadges();
 }
@@ -270,14 +271,14 @@ async function assignDriver(e,id){
 async function openAvail(id){
   const w=$("pavail");if(!w)return;
   const [{data:l},{data:bl}]=await Promise.all([
-    sb.from("listings").select("id,title,kind,attributes").eq("id",id).single(),
+    sb.from("listings").select("id,title,kind,attributes,buffer_hours").eq("id",id).single(),
     sb.from("availability_blocks").select("id,start_date,end_date,reason").eq("listing_id",id).order("start_date")]);
   if(!l)return;
   const inv=(l.attributes&&l.attributes.inventory)||1;
   const stock=["room","property","car","guide_service"].indexOf(l.kind)>-1;
   w.innerHTML='<div class="card" style="margin-top:18px;padding:18px"><h3>'+esc(T2("Availability","التوافر"))+': '+esc(l.title)+'</h3>'+
    (stock?'<form class="asg" onsubmit="return saveInventory(event,\''+id+'\')"><label>'+esc(T2("Units available (rooms, cars or guides of this type)","عدد الوحدات المتاحة"))+'</label><input name="n" type="number" min="1" max="500" value="'+esc(inv)+'"><button class="btn sm">'+esc(T2("Save","حفظ"))+'</button></form>':'')+
-   '<div id="pcal" class="pcal"></div>'+
+   (window.tfBufferForm?tfBufferForm(l):'')+'<div id="pcal" class="pcal"></div>'+
    '<p class="hint">'+esc(T2("Block dates when this is not available. Guests cannot book blocked dates.","احجب التواريخ التي لا يتوفر فيها هذا العرض. لا يمكن للضيوف الحجز فيها."))+'</p>'+
    '<form class="asg" onsubmit="return addBlock(event,\''+id+'\')"><input name="s" type="date" required><input name="e" type="date" required><input name="r" maxlength="80" placeholder="'+esc(T2("Reason (optional)","السبب (اختياري)"))+'"><button class="btn sm">'+esc(T2("Block dates","حجب التواريخ"))+'</button></form>'+
    '<div>'+((bl||[]).map(function(b){return '<p class="hint">'+esc(b.start_date)+' → '+esc(b.end_date)+(b.reason?' · '+esc(b.reason):'')+' <button class="btn sm alt" onclick="delBlock(\''+b.id+'\',\''+id+'\')">'+esc(T2("Remove","إزالة"))+'</button></p>'}).join("")||'<p class="hint">'+esc(T2("No blocked dates.","لا توجد تواريخ محجوبة."))+'</p>')+'</div></div>';

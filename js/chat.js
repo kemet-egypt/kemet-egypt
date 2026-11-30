@@ -401,7 +401,7 @@ async function kcNotifyStart(force){
   if(KC_NCH||typeof sb==="undefined"||!sb||!("Notification" in window)||Notification.permission!=="granted")return;
   const {data:{user}}=await sb.auth.getUser();if(!user)return;
   KC_NCH=sb.channel("kc-notif-"+user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"user_id=eq."+user.id},function(p){
-    var n=p.new||{};if(document.visibilityState==="visible"&&!force)return;
+    var n=p.new||{};if(document.visibilityState==="visible"&&!force)return;if(window.tfQuiet&&tfQuiet())return;
     var o={body:n.body||"",icon:"img/icon-192.png",tag:"kc-"+n.id,data:{link:n.link||"app.html"}};
     if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(function(r){r.showNotification(n.title||"Kemet",o)}).catch(function(){try{new Notification(n.title||"Kemet",o)}catch(e){}});else try{new Notification(n.title||"Kemet",o)}catch(e){}
     if(window.kcBadges)kcBadges();
