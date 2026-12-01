@@ -650,6 +650,29 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 [dir=rtl] .hv-s0 h1{font-family:"Cairo",sans-serif}
 .hv-s0 p.sub{max-width:560px;margin:24px 0 36px;font-size:1.12rem;opacity:.92}
 .hv-s{padding-top:70px}
+
+/* film continues behind the whole landing page (only when the scroll film is active) */
+.hv-bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:#0b1424 url(media/hero-poster.jpg) center/cover no-repeat;pointer-events:none}
+.hv-bg .hv-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s;will-change:transform}
+.hv-vready .hv-bg .hv-vid{opacity:1}
+.hv-dim{position:absolute;inset:0;background:#08101f;opacity:0}
+body.hv-page{background:#0b1424}
+body.hv-page .hv-stage{background:transparent}
+body.hv-page .hv,body.hv-page .hv~*{position:relative;z-index:1}
+body.hv-page .hv{background:transparent}
+body.hv-page .hv~section,body.hv-page .hv~.strip{background:rgba(8,14,28,.34);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:#fff}
+body.hv-page .hv~.strip{background:rgba(8,14,28,.55)}
+body.hv-page .hv~section.light{background:rgba(8,14,28,.42)}
+body.hv-page .hv~section h2,body.hv-page .hv~section h3,body.hv-page .hv~section .lead,body.hv-page .hv~section>.wrap>p{color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.55)}
+body.hv-page .hv~section .step h3,body.hv-page .hv~section .pcard h3{text-shadow:none}
+body.hv-page .hv~section .lead,body.hv-page .hv~section>.wrap>p{color:#e6ebf4}
+body.hv-page .hv~section .step,body.hv-page .hv~section .pcard{background:rgba(8,14,28,.5);border:1px solid rgba(255,255,255,.18);box-shadow:0 14px 40px rgba(0,0,0,.3);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff}
+body.hv-page .hv~section .step p,body.hv-page .hv~section .pcard p{color:#d6dce8}
+body.hv-page .hv~section.photoband{background:rgba(8,14,28,.12)}
+body.hv-page .hv~section.photoband .bg{display:none}
+body.hv-page .hv~section.photoband:after{background:linear-gradient(90deg,rgba(8,14,28,.5),rgba(8,14,28,.15))}
+[dir=rtl] body.hv-page .hv~section.photoband:after{background:linear-gradient(270deg,rgba(8,14,28,.5),rgba(8,14,28,.15))}
+body.hv-page footer.f{background:rgba(8,14,28,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 </style></head><body><header id="hd"><div class="wrap nav"><a class="logo" href="index.html"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M16 3 30 28H2Z" stroke="#e8c773" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 3 22 28" stroke="#e8c773" stroke-width="1.6"/></svg><span class="brand"></span></a>
 <nav class="links"><a class="hide-m" href="index.html#how" data-i="nav_how"></a><a class="hide-m" href="index.html#services" data-i="nav_services"></a><a class="hide-m" href="destinations.html" data-i="nav_dest"></a><a class="hide-m" href="partners.html" data-i="nav_partners"></a>
 <a class="hide-m" href="listings.html" data-i="nav_market"></a><a class="hide-m" href="trip.html" data-i="ac_trip"></a><select id="lang" class="lang"></select><a href="login.html" data-i="nav_login"></a><a class="btn sm" href="signup.html" data-i="nav_signup"></a></nav></div></header><section class="credits"><div class="wrap"><h2 data-i="cr_h"></h2><p class="lead" data-i="cr_p"></p><ul>
