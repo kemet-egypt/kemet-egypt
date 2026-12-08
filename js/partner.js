@@ -151,10 +151,17 @@ async function renderListings(){
     new:byNew,req:function(a,b){return b.__s.req-a.__s.req||byNew(a,b)},rate:function(a,b){return (+b.rating_avg||0)-(+a.rating_avg||0)||(b.rating_count||0)-(a.rating_count||0)||byNew(a,b)},
     views:function(a,b){return (b.views||0)-(a.views||0)||byNew(a,b)},feat:function(a,b){return (b.sort_order||0)-(a.sort_order||0)||byNew(a,b)}}[mode]||byNew;
   data.sort(cmp);
+  var f=window.__lsF||(window.__lsF={q:"",chip:"all"});
+  var counts={all:data.length,live:0,paused:0,attn:0};
+  data.forEach(function(l){counts[l.active?"live":"paused"]++;if(l.__attn)counts.attn++});
+  var q=(f.q||"").trim().toLowerCase();
+  var shown=data.filter(function(l){if(f.chip==="live"&&!l.active)return false;if(f.chip==="paused"&&l.active)return false;if(f.chip==="attn"&&!l.__attn)return false;if(!q)return true;return ((l.title||"")+" "+(l.city||"")).toLowerCase().indexOf(q)>=0});
   var ctl='<div class="mbar"><label>'+esc(t("ls_sort"))+' <select id="lsort" onchange="lsSetMode(this.value)">'+[["status","ls_s_status"],["new","ls_s_new"],["req","ls_s_req"],["rate","ls_s_rate"],["views","ls_s_views"],["feat","ls_s_feat"]].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===mode?" selected":"")+'>'+esc(t(o[1]))+'</option>'}).join("")+'</select></label>'+(mode==="feat"?'<span class="hint">'+esc(t("ls_feat"))+'</span>':'')+'</div>';
-  w.innerHTML=ctl+'<div class="lcards">'+data.map(function(l,i){
+  if(window.LK)LK.ensure("ls-tools",{before:"listings",ph:LK.L("Search your listings","ابحث في عروضك"),unit:LK.L("listings","عرض"),total:data.length,shown:shown.length,chips:[{k:"all",label:LK.L("All","الكل"),n:counts.all},{k:"live",label:LK.L("Live","منشور"),n:counts.live},{k:"paused",label:LK.L("Paused","موقوف"),n:counts.paused},{k:"attn",label:LK.L("Needs attention","يحتاج متابعة"),n:counts.attn}],state:f},renderListings);
+  if(!shown.length){w.innerHTML=ctl+'<p class="hint">'+esc(LK.L("Nothing matches this filter.","لا يوجد شيء مطابق لهذه التصفية."))+'</p>';return}
+  w.innerHTML=ctl+'<div class="lcards">'+shown.map(function(l,i){
     var attn=[];if(!l.active)attn.push(t("ls_attn_off"));if(l.price_usd==null)attn.push(t("ls_attn_np"));if(!(l.photos&&l.photos.length))attn.push(t("ls_attn_nf"));
-    var mv=mode==="feat"?'<button class="btn sm alt" aria-label="'+esc(t("ls_up"))+'" onclick="lsMove(\''+l.id+'\',-1)"'+(i===0?" disabled":"")+'>&uarr;</button><button class="btn sm alt" aria-label="'+esc(t("ls_down"))+'" onclick="lsMove(\''+l.id+'\',1)"'+(i===data.length-1?" disabled":"")+'>&darr;</button>':'';
+    var mv=mode==="feat"?'<button class="btn sm alt" aria-label="'+esc(t("ls_up"))+'" onclick="lsMove(\''+l.id+'\',-1)"'+(i===0?" disabled":"")+'>&uarr;</button><button class="btn sm alt" aria-label="'+esc(t("ls_down"))+'" onclick="lsMove(\''+l.id+'\',1)"'+(i===shown.length-1?" disabled":"")+'>&darr;</button>':'';
     return '<article class="lcard"><div class="lc-img" style="background-image:url('+esc((l.photos&&l.photos[0])||"")+')"></div><div class="lc-b"><div class="lc-t"><b>'+esc(l.title)+'</b> <span class="spill '+(l.active?"approved":"declined")+'">'+esc(l.active?t("pd_live"):t("pd_off"))+'</span></div><p class="hint">'+esc(t("kn_"+l.kind)||l.kind)+(l.city?" · "+esc(l.city):"")+' · <b>'+(l.price_usd!=null?'$'+esc(l.price_usd)+' '+esc(l.price_unit||""):esc(T2("No price yet","لا يوجد سعر بعد")))+'</b></p>'+
       '<p class="lstat"><span>'+esc(t("ls_views"))+' <b>'+(l.views||0)+'</b></span><span>'+esc(t("ls_req"))+' <b>'+l.__s.req+'</b></span><span>'+esc(t("ls_acc"))+' <b>'+l.__s.acc+'</b></span><span>&#9733; <b>'+(l.rating_count?(+l.rating_avg).toFixed(1)+' ('+l.rating_count+')':'-')+'</b></span></p>'+
       scoreHtml(l)+
@@ -215,7 +222,14 @@ async function renderPartnerBookings(){
   var rank=function(b){return b.status==="requested"?0:b.status==="confirmed"?1:2};
   data.sort(function(a,b){return rank(a)-rank(b)||(rank(a)===0?String(a.respond_by||"").localeCompare(String(b.respond_by||"")):rank(a)===1?String(a.starts_at||"").localeCompare(String(b.starts_at||"")):String(b.created_at).localeCompare(String(a.created_at)))});
   window.__reqN=data.filter(function(b){return b.status==="requested"}).length;if(typeof pdTabs==="function")pdTabs();
-  w.innerHTML=data.map(function(b){
+  var bf=window.__pbF||(window.__pbF={q:"",chip:"all"});
+  var bc={all:data.length,requested:0,confirmed:0,done:0,closed:0};
+  data.forEach(function(b){var k=b.status==="requested"?"requested":b.status==="confirmed"?"confirmed":b.status==="done"?"done":"closed";bc[k]++});
+  var bq=(bf.q||"").trim().toLowerCase();
+  var bshown=data.filter(function(b){var k=b.status==="requested"?"requested":b.status==="confirmed"?"confirmed":b.status==="done"?"done":"closed";if(bf.chip!=="all"&&k!==bf.chip)return false;if(!bq)return true;return (((b.listings&&b.listings.title)||"")+" "+(b.status||"")).toLowerCase().indexOf(bq)>=0});
+  if(window.LK)LK.ensure("pb-tools",{before:"pbook",ph:LK.L("Search bookings","ابحث في الحجوزات"),unit:LK.L("bookings","حجز"),total:data.length,shown:bshown.length,chips:[{k:"all",label:LK.L("All","الكل"),n:bc.all},{k:"requested",label:LK.L("Requests","طلبات"),n:bc.requested},{k:"confirmed",label:LK.L("Confirmed","مؤكد"),n:bc.confirmed},{k:"done",label:LK.L("Completed","مكتمل"),n:bc.done},{k:"closed",label:LK.L("Closed","مغلق"),n:bc.closed}],state:bf},renderPartnerBookings);
+  if(!bshown.length){w.innerHTML='<p class="hint">'+esc(LK.L("Nothing matches this filter.","لا يوجد شيء مطابق لهذه التصفية."))+'</p>';return}
+  w.innerHTML=bshown.map(function(b){
     const st=b.status,btn=[];
     if(st==="requested")btn.push('<button class="btn sm" onclick="pRespond(\''+b.id+'\',\'confirm\')">'+esc(t("pb_confirm"))+'</button>');
     if(st==="requested"||st==="confirmed")btn.push('<button class="btn sm alt" onclick="pDecline(\''+b.id+'\')">'+esc(t("pb_decline"))+'</button>');

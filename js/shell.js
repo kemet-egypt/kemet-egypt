@@ -29,7 +29,7 @@ function build(user,role){
   document.body.classList.add("has-shell");
   var hd=document.getElementById("hd");
   var nav=ITEMS.map(function(it){
-    return '<a class="ap-link'+(isActive(it)?" on":"")+'" href="'+it[1]+it[2]+'" data-nav="'+it[0]+'">'+ic(it[0])+'<span data-i="'+it[3]+'">'+t(it[3])+'</span>'+(it[0]==="trip"?'<b class="ap-badge" id="ap-trip-n"></b>':'')+(it[0]==="bell"?'<b class="ap-badge" id="ap-bell-n"></b>':'')+'</a>';
+    return '<a class="ap-link'+(isActive(it)?" on":"")+'" href="'+it[1]+it[2]+'" data-nav="'+it[0]+'">'+ic(it[0])+'<span data-i="'+it[3]+'">'+t(it[3])+'</span>'+(it[0]==="trip"?'<b class="ap-badge" id="ap-trip-n"></b>':'')+(it[0]==="bell"?'<b class="ap-badge" id="ap-bell-n"></b>':'')+(it[0]==="book"?'<b class="ap-badge" id="ap-book-n"></b>':'')+'</a>';
   }).join("");
   var extra="";
   if(role.partner)extra+='<a class="ap-link" href="partner-dashboard.html">'+ic("biz")+'<span data-i="ap_biz">'+t("ap_biz")+'</span></a>';
@@ -70,6 +70,8 @@ async function badges(){
     var n=(r.data||[]).length;["ap-trip-n","ap-trip-n2"].forEach(function(i){var e=document.getElementById(i);if(e)e.textContent=n?String(n):""});
     var r2=await sb.from("notifications").select("id",{count:"exact",head:true}).eq("read",false);
     var e2=document.getElementById("ap-bell-n");if(e2&&r2.count)e2.textContent=String(r2.count);
+    var r3=await sb.from("bookings").select("id",{count:"exact",head:true}).eq("status","requested");
+    var e3=document.getElementById("ap-book-n");if(e3&&r3.count)e3.textContent=String(r3.count);
   }catch(_){}
 }
 window.shellBadges=badges;
