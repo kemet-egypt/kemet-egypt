@@ -309,7 +309,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")kcClose()});
 ;(function(){var r=document.documentElement,v=window.visualViewport;function f(){r.style.setProperty("--kb-h",(v?v.height:innerHeight)+"px");r.style.setProperty("--kb-t",(v?v.offsetTop:0)+"px")}f();if(v){v.addEventListener("resize",f);v.addEventListener("scroll",f)}addEventListener("resize",f)})();
 // ---- Support: tickets (optionally linked to a booking), chat with translation, attachments, rating
 var KC_SP_CATS=["general","booking","payment","complaint","report","dispute","other"];
-function kcStatusPill(s){return '<span class="kc-pill-s s-'+kcEsc(s)+'">'+kcEsc(t("sp_s_"+s))+'</span>'}
+function kcStatusPill(s){return '<span class="kc-pill-s s-'+kcEsc(s)+'">'+kcEsc(t(s==="requested"?"st_wait":"st_"+s)||s)+'</span>'}
 async function kcOpenSupport(){
   if(typeof sb==="undefined"||!sb)return;
   const {data:{user}}=await sb.auth.getUser();if(!user)return;
