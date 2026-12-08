@@ -14,7 +14,8 @@
     var n=el.querySelector(".lk-n");if(!n)return;
     if(opts.shown==null){n.textContent="";return}
     var total=opts.total||0;
-    n.textContent=(opts.shown===total)?(total+" "+(opts.unit||L("items","عنصر"))):(opts.shown+" / "+total+" "+(opts.unit||L("items","عنصر")));
+    var u=opts.unit||L("items","عنصر");if(total===1&&lang()==="en")u=u.replace(/s$/,"");
+    n.textContent=(opts.shown===total)?(total+" "+u):(opts.shown+" / "+total+" "+u);
     n.className="lk-n"+(opts.shown===0?" zero":"");
   }
   function mount(el,opts,onChange){
