@@ -79,7 +79,15 @@
     if (!map || cols.indexOf("(") < 0) return cols;
     Object.keys(map).forEach(function (name) {
       var fk = map[name];
-      if (new RegExp("\\b" + name + "\\s*\\(").test(cols) && !new RegExp("(^|,)\\s*" + fk + "\\s*(,|$)").test(cols)) {
+      var re = new RegExp("\\b" + name + "\\s*\\(([^)]*)\\)");
+      var m = cols.match(re);
+      if (!m) return;
+      // The API keys the related rows by their id, so the id has to be in the inner list too.
+      var inner = m[1].trim();
+      if (inner !== "*" && !/(^|,)\s*id\s*(,|$)/.test(inner)) {
+        cols = cols.replace(re, name + "(id," + inner + ")");
+      }
+      if (!new RegExp("(^|,)\\s*" + fk + "\\s*(,|$)").test(cols)) {
         cols = cols === "*" ? "*," + fk : cols + "," + fk;
       }
     });
