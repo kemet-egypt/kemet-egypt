@@ -274,13 +274,18 @@ function dateLang(){
       e.parentNode.insertBefore(wrap, e); wrap.appendChild(e);
       const ph = document.createElement("span"); ph.className = "dfph"; wrap.appendChild(ph);
       const upd = function(){
-        ph.textContent = e.value ? dfText(e.value) : (LANG === "ar" ? "يوم/شهر/سنة" : "day/month/year");
-        ph.classList.toggle("set", !!e.value);
+        const want = e.value ? dfText(e.value) : (LANG === "ar" ? "يوم/شهر/سنة" : "day/month/year");
+        if (ph.textContent !== want) ph.textContent = want;   // only write when it changes, or the
+        if (ph.classList.contains("set") !== !!e.value) ph.classList.toggle("set", !!e.value);   // observer below would loop
       };
       e.addEventListener("input", upd); e.addEventListener("change", upd);
       e.__dfupd = upd; upd();
     } else if (e.__dfupd) e.__dfupd();
   });
 }
-new MutationObserver(function(){ dateLang(); }).observe(document.documentElement, { childList: true, subtree: true });
+let dfTimer = null;
+new MutationObserver(function(){
+  if (dfTimer) return;
+  dfTimer = setTimeout(function(){ dfTimer = null; dateLang(); }, 120);
+}).observe(document.documentElement, { childList: true, subtree: true });
 document.addEventListener("DOMContentLoaded", dateLang);
