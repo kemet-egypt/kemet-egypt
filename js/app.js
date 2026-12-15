@@ -1,3 +1,11 @@
+// ---- avatar fallback: an avatar with no picture would show a broken-image icon, so draw the initial instead.
+function avatarFallback(img){
+  if(!img||img.dataset&&img.dataset.fb)return;if(img.dataset)img.dataset.fb="1";
+  var ch=(img.dataset&&img.dataset.initial||"").trim().charAt(0).toUpperCase()||"K";
+  img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" rx="32" fill="#12213a"/><text x="32" y="41" font-family="system-ui,sans-serif" font-size="26" fill="#e3c05a" text-anchor="middle">'+ch+'</text></svg>');
+}
+document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&(t.classList.contains("avatar")||t.id==="av"))avatarFallback(t)},true);
+document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){[].forEach.call(document.querySelectorAll("img.avatar,img#av"),function(i){if(!i.getAttribute("src"))avatarFallback(i)})},1500)});
 // ---- Cloudflare Turnstile (free bot check). Resolves with a one-time token, or "" if it cannot load.
 window.tsToken=function(form){return new Promise(function(res){
   var k=(window.APP_CONFIG||{}).TURNSTILE_SITE_KEY;if(!k)return res("");
@@ -112,7 +120,7 @@ async function loadAccount(){
   const {data:p}=await sb.from("profiles").select("*").eq("id",user.id).single();
   const f=$("profile");
   if(p){f.full_name.value=p.full_name||"";f.phone.value=p.phone||"";if(f.show_presence)f.show_presence.checked=p.show_presence!==false;if($("sp-l")&&typeof LANG!=="undefined"&&LANG==="ar"){$("sp-l").textContent="إظهار حالتي (أونلاين / آخر ظهور) في المحادثات";$("kc-n1").textContent="فعّل الإشعارات على الجهاز ده";$("kc-n2").textContent="ثبّت التطبيق";$("kc-n3").textContent="📲 إزاي أثبّت التطبيق"}if(f.nationality)f.nationality.value=p.nationality||"";if(f.passport)f.passport.value=p.passport||"";
-    if(p.avatar_path){const {data:u}=await sb.storage.from("avatars").createSignedUrl(p.avatar_path,3600);if(u)$("av").src=u.signedUrl}}
+    if(p.avatar_path){const {data:u}=await sb.storage.from("avatars").createSignedUrl(p.avatar_path,3600);if(u)$("av").src=u.signedUrl}else if($("av"))avatarFallback($("av"))}
   if($("em"))$("em").textContent=user.email;if($("pe"))$("pe").textContent=user.email;
   const {data:pr}=await sb.from("partners").select("category,status").eq("user_id",user.id).maybeSingle();
   if(pr&&$("pstat")){$("pstat").classList.remove("hidden");$("pstat").textContent=t("a_status")+": "+pr.category+" / "+(pr.status==="pending"?t("a_pending"):pr.status)}

@@ -63,8 +63,31 @@
   }
   Builder.prototype.add = function (k, v) { this.params.push(encodeURIComponent(k) + "=" + encodeURIComponent(v)); return this; };
 
+  // When a select pulls in a related row ("listings(title)"), the API finds that row through the
+  // foreign key, so the key has to be in the select too. The old client added it for us; we do the
+  // same here, and the extra column is harmless to the page that did not ask for it.
+  var REL_FK = {
+    bookings: { listings: "listing_id" },
+    trip_items: { listings: "listing_id" },
+    reviews: { listings: "listing_id" },
+    orders: { trips: "trip_id" },
+    listings: { partners: "partner_id" },
+    support_messages: { support_tickets: "ticket_id" }
+  };
+  function withRelationKeys(table, cols) {
+    var map = REL_FK[table];
+    if (!map || cols.indexOf("(") < 0) return cols;
+    Object.keys(map).forEach(function (name) {
+      var fk = map[name];
+      if (new RegExp("\\b" + name + "\\s*\\(").test(cols) && !new RegExp("(^|,)\\s*" + fk + "\\s*(,|$)").test(cols)) {
+        cols = cols === "*" ? "*," + fk : cols + "," + fk;
+      }
+    });
+    return cols;
+  }
   Builder.prototype.select = function (cols, opts) {
     opts = opts || {};
+    if (cols) cols = withRelationKeys(this.table, cols);
     if (cols) this.add("select", cols);
     if (opts.count === "exact") this.wantCount = true;
     if (opts.head) this.headOnly = true;
