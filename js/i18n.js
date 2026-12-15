@@ -200,6 +200,7 @@ function applyI18n(){
   document.title=APP_CONFIG.BRAND+" | "+(document.documentElement.dataset.title||APP_CONFIG.TAGLINE_EN);
   const s=document.getElementById("lang");
   if(s){s.innerHTML=Object.keys(I18N).map(k=>`<option value="${k}" ${k===LANG?"selected":""}>${I18N[k].name}</option>`).join("");s.onchange=()=>{LANG=s.value;localStorage.setItem("lang",LANG);applyI18n()}}
+  dateLang();
 }
 document.addEventListener("DOMContentLoaded",applyI18n);
 Object.assign(I18N.en,{"sp_title": "Support", "sp_sub": "Kemet Support. Messages are translated.", "sp_ph": "Write to Support", "sp_empty": "No messages yet.", "sp_btn": "Support", "sp_new": "New request", "sp_none": "No requests yet. Tap New request if you need help.", "sp_subject": "Subject", "sp_cat": "Topic", "sp_booking": "Related booking (optional)", "sp_nobooking": "No booking", "sp_msg": "Your message", "sp_dispute_hint": "A dispute is reviewed by our team, who decide the outcome. Our refund guide: 100% if the service was 48 hours or more away, 50% for 24 to 48 hours, none under 24 hours.", "sp_need_booking": "Choose the booking you are disputing.", "sp_attach": "Attach a photo or PDF (up to 5 MB)", "sp_toobig": "File is too large. The limit is 5 MB.", "sp_rate": "How did we do?", "sp_thanks": "Thanks for your rating.", "sp_s_open": "Open", "sp_s_in_progress": "In progress", "sp_s_waiting_user": "Waiting for you", "sp_s_resolved": "Resolved", "sp_s_closed": "Closed", "sp_c_general": "General", "sp_c_booking": "Booking", "sp_c_payment": "Payment", "sp_c_complaint": "Complaint", "sp_c_report": "Report a problem", "sp_c_dispute": "Dispute / refund", "sp_c_other": "Other"});
@@ -253,3 +254,15 @@ function attrVal(v) {
   const m = ATTR_VALUES[LANG] || {};
   return m[String(v)] !== undefined ? m[String(v)] : v;
 }
+
+// Date fields. A browser draws its own calendar for <input type="date">, and it takes the
+// format from the element's lang, not from the page. Setting it here gives day/month/year in
+// both languages and Arabic month names in Arabic (the field is empty and labelled mm/dd/yyyy
+// in an English-locale browser until this runs).
+function dateLang(){
+  const want = LANG === "ar" ? "ar-EG" : "en-GB";
+  document.querySelectorAll('input[type="date"]').forEach(function(e){ if(e.getAttribute("lang") !== want) e.setAttribute("lang", want); });
+}
+// Forms are built after the page loads, so watch for new date fields as they appear.
+new MutationObserver(function(){ dateLang(); }).observe(document.documentElement, { childList: true, subtree: true });
+document.addEventListener("DOMContentLoaded", dateLang);
