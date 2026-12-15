@@ -255,14 +255,32 @@ function attrVal(v) {
   return m[String(v)] !== undefined ? m[String(v)] : v;
 }
 
-// Date fields. A browser draws its own calendar for <input type="date">, and it takes the
-// format from the element's lang, not from the page. Setting it here gives day/month/year in
-// both languages and Arabic month names in Arabic (the field is empty and labelled mm/dd/yyyy
-// in an English-locale browser until this runs).
+// Date fields. A browser draws its own calendar for <input type="date"> and writes the date
+// in its own order, which is month/day/year on an English-locale browser even when the page is
+// Arabic. So each date field gets a small label of our own: it shows "يوم/شهر/سنة" while the
+// field is empty and the chosen date as day/month/year once it is set. While the field has
+// focus the browser's own text is shown again, so typing still works normally.
+function dfText(v){
+  const p = String(v).split("-");
+  return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : v;
+}
 function dateLang(){
   const want = LANG === "ar" ? "ar-EG" : "en-GB";
-  document.querySelectorAll('input[type="date"]').forEach(function(e){ if(e.getAttribute("lang") !== want) e.setAttribute("lang", want); });
+  document.querySelectorAll('input[type="date"]').forEach(function(e){
+    if (e.getAttribute("lang") !== want) e.setAttribute("lang", want);
+    if (!e.__df) {
+      e.__df = 1;
+      const wrap = document.createElement("span"); wrap.className = "dfwrap";
+      e.parentNode.insertBefore(wrap, e); wrap.appendChild(e);
+      const ph = document.createElement("span"); ph.className = "dfph"; wrap.appendChild(ph);
+      const upd = function(){
+        ph.textContent = e.value ? dfText(e.value) : (LANG === "ar" ? "يوم/شهر/سنة" : "day/month/year");
+        ph.classList.toggle("set", !!e.value);
+      };
+      e.addEventListener("input", upd); e.addEventListener("change", upd);
+      e.__dfupd = upd; upd();
+    } else if (e.__dfupd) e.__dfupd();
+  });
 }
-// Forms are built after the page loads, so watch for new date fields as they appear.
 new MutationObserver(function(){ dateLang(); }).observe(document.documentElement, { childList: true, subtree: true });
 document.addEventListener("DOMContentLoaded", dateLang);
