@@ -45,7 +45,7 @@ async function toggleFav(){
 }
 function render(reviews,logged){
   const d=document.getElementById("detail");
-  const attrs=Object.entries(CUR.attributes||{}).map(function(e){return '<li><b>'+esc(e[0])+'</b>: '+esc(e[1]===true?t("mk_yes"):e[1])+'</li>'}).join("");
+  const attrs=Object.entries(CUR.attributes||{}).map(function(e){return '<li><b>'+esc(attrName(e[0]))+'</b>: '+esc(attrVal(e[1]))+'</li>'}).join("");
   const photos=(CUR.photos||[]).map(function(p){return '<img src="'+esc(p)+'" alt="" loading="lazy">'}).join("");
   const avg=CUR.rating_count?stars(CUR.rating_avg)+' <small>('+CUR.rating_count+')</small>':'<small>'+esc(t("l_norating"))+'</small>';
   d.innerHTML='<p class="crumb"><a href="listings.html">'+esc(t("nav_market"))+'</a> / '+esc(kindName(CUR.kind))+'</p>'+

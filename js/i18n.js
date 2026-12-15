@@ -216,3 +216,40 @@ Object.assign(I18N.ar,{st_wait:"بانتظار موافقة الشريك",st_exp
 
 Object.assign(I18N.en,{"ap_saved": "Saved", "ap_save": "Save", "ap_unsave": "Remove from saved", "ap_saved_none": "Nothing saved yet. Tap the heart on any listing to keep it here.", "ap_saved_login": "Sign in to save listings.", "mk_sort_rec": "Recommended", "mk_sort_fast": "Fastest replies", "bd_verified": "Verified", "bd_fast": "Replies fast", "mk_avail_on": "Showing only listings that are free on your dates.", "mk_avail_hid": "hidden because they are not free", "mk_price_note": "Prices are compared as shown, per night, per trip or per booking.", "tl_req": "Requested", "tl_acc": "Accepted", "tl_paid": "Paid", "tl_done": "Done", "tl_rev": "Reviewed", "ap_similar": "Find something similar", "ap_payby": "Pay by", "ap_payby_h": "Pay before this time or the dates are released.", "ap_unpaid_exp": "Not paid in time. The dates were released and nothing was charged.", "ap_pay_dl": "Pay within", "pn_needs": "Needs reply", "pn_left": "left", "pn_late": "overdue", "qr_d1": "Not available on those dates", "qr_d2": "Fully booked for that day", "qr_d3": "Service is paused for now", "qr_d4": "Outside our service area", "qr_d5": "Please book a different date", "qr_c1": "Hello! Thanks for booking. Please send the pickup time and place.", "qr_c2": "Confirmed. See you then.", "qr_c3": "I am on my way.", "qr_c4": "Please share your phone number and any special requests.", "qr_c5": "Thank you! Please leave a review if you enjoyed the service.", "pe_title": "Earnings", "pe_month": "By month", "pe_next": "Next payout", "pe_next_none": "Nothing payable yet. A booking becomes payable once you mark it done.", "pe_next_h": "payable now. Request it from Withdrawals, then Kemet pays you manually.", "pe_gross": "Gross", "pe_fee": "Fee", "pe_net": "Net", "pe_bk": "Bookings", "pe_paid_wait": "Waiting for the service", "pe_all": "Booking breakdown", "cal_t": "Calendar", "cal_bl": "Blocked", "cal_bk": "Booked", "cal_rq": "Waiting for you", "cal_free": "Tap a free day to block it. Tap a blocked day to free it.", "cal_prev": "Previous", "cal_next": "Next", "ls_sort": "Sort by", "ls_s_status": "Needs attention first", "ls_s_new": "Newest", "ls_s_req": "Most requests", "ls_s_rate": "Best rated", "ls_s_views": "Most views", "ls_s_feat": "My featured order", "ls_views": "Views", "ls_req": "Requests", "ls_acc": "Accepted", "ls_up": "Move up", "ls_down": "Move down", "ls_feat": "Featured order (shown first on your public page)", "ls_attn": "Needs attention", "ls_attn_np": "No price", "ls_attn_nf": "No photos", "ls_attn_off": "Paused", "ad_pay_h": "Partner response time for booking requests (hours)", "ad_pay_t": "Time a guest has to pay after acceptance (hours)", "ad_pay_save": "Save payment time"});
 Object.assign(I18N.ar,{"ap_saved": "المحفوظات", "ap_save": "حفظ", "ap_unsave": "إزالة من المحفوظات", "ap_saved_none": "لا يوجد شيء محفوظ بعد. اضغط على القلب في أي عرض ليبقى هنا.", "ap_saved_login": "سجّل الدخول لحفظ العروض.", "mk_sort_rec": "موصى به", "mk_sort_fast": "الأسرع ردًا", "bd_verified": "موثّق", "bd_fast": "يرد بسرعة", "mk_avail_on": "تظهر فقط العروض المتاحة في تواريخك.", "mk_avail_hid": "مخفية لأنها غير متاحة", "mk_price_note": "تتم مقارنة الأسعار كما هي معروضة: لليلة أو للرحلة أو للحجز.", "tl_req": "تم الطلب", "tl_acc": "تم القبول", "tl_paid": "تم الدفع", "tl_done": "تم التنفيذ", "tl_rev": "تم التقييم", "ap_similar": "ابحث عن بديل مشابه", "ap_payby": "ادفع قبل", "ap_payby_h": "ادفع قبل هذا الوقت وإلا تُحرَّر التواريخ.", "ap_unpaid_exp": "لم يتم الدفع في الوقت المحدد. تم تحرير التواريخ ولم يُخصم أي مبلغ.", "ap_pay_dl": "الدفع خلال", "pn_needs": "يحتاج ردًا", "pn_left": "متبقي", "pn_late": "متأخر", "qr_d1": "غير متاح في هذه التواريخ", "qr_d2": "محجوز بالكامل في هذا اليوم", "qr_d3": "الخدمة متوقفة مؤقتًا", "qr_d4": "خارج منطقة خدمتنا", "qr_d5": "من فضلك احجز في تاريخ آخر", "qr_c1": "مرحبًا! شكرًا على الحجز. من فضلك أرسل وقت ومكان الاستلام.", "qr_c2": "تم التأكيد. نراك في الموعد.", "qr_c3": "أنا في الطريق.", "qr_c4": "من فضلك شاركني رقم هاتفك وأي طلبات خاصة.", "qr_c5": "شكرًا لك! من فضلك اترك تقييمًا إذا أعجبتك الخدمة.", "pe_title": "الأرباح", "pe_month": "حسب الشهر", "pe_next": "الدفعة القادمة", "pe_next_none": "لا يوجد مبلغ مستحق بعد. يصبح الحجز مستحقًا عند تعليمه كمكتمل.", "pe_next_h": "مستحق الآن. اطلبه من السحوبات وستحوله كيميت يدويًا.", "pe_gross": "الإجمالي", "pe_fee": "الرسوم", "pe_net": "الصافي", "pe_bk": "الحجوزات", "pe_paid_wait": "بانتظار تنفيذ الخدمة", "pe_all": "تفاصيل الحجوزات", "cal_t": "التقويم", "cal_bl": "محجوب", "cal_bk": "محجوز", "cal_rq": "بانتظار ردك", "cal_free": "اضغط على يوم متاح لحجبه. اضغط على يوم محجوب لتحريره.", "cal_prev": "السابق", "cal_next": "التالي", "ls_sort": "ترتيب حسب", "ls_s_status": "ما يحتاج انتباهًا أولًا", "ls_s_new": "الأحدث", "ls_s_req": "الأكثر طلبًا", "ls_s_rate": "الأعلى تقييمًا", "ls_s_views": "الأكثر مشاهدة", "ls_s_feat": "ترتيبي المميز", "ls_views": "المشاهدات", "ls_req": "الطلبات", "ls_acc": "المقبولة", "ls_up": "أعلى", "ls_down": "أسفل", "ls_feat": "الترتيب المميز (يظهر أولًا في صفحتك العامة)", "ls_attn": "يحتاج انتباهًا", "ls_attn_np": "بلا سعر", "ls_attn_nf": "بلا صور", "ls_attn_off": "متوقف", "ad_pay_h": "مهلة رد الشريك على طلبات الحجز (بالساعات)", "ad_pay_t": "المهلة المتاحة للضيف للدفع بعد القبول (بالساعات)", "ad_pay_save": "حفظ مهلة الدفع"});
+
+// Listing attributes come from the database as the partner wrote them ("Pool", "guests",
+// "Breakfast"). The keys and the common values are translated here so an Arabic page reads
+// as Arabic; anything not in these two lists is shown as it is, which is the right choice
+// for a partner's own words.
+const ATTR_NAMES = {
+  en: {},
+  ar: {
+    "Air conditioning": "تكييف", "All inclusive": "شامل كل شيء", "Bathrooms": "الحمامات",
+    "Beach": "الشاطئ", "Bedrooms": "غرف النوم", "Beds": "الأسرّة", "Breakfast": "الإفطار",
+    "Capacity": "السعة", "Cuisine": "المطبخ", "Doors": "الأبواب", "Duration": "المدة",
+    "Fuel": "الوقود", "Gym": "صالة رياضية", "Kitchen": "مطبخ", "Languages": "اللغات",
+    "Meet and greet": "استقبال في المطار", "Model": "الموديل", "Parking": "موقف سيارات",
+    "Pool": "حمام السباحة", "Seats": "المقاعد", "Spa": "سبا", "Transmission": "ناقل الحركة",
+    "Vegetarian": "نباتي", "Wi-Fi": "واي فاي", "Year": "سنة الصنع", "guests": "عدد الضيوف"
+  }
+};
+const ATTR_VALUES = {
+  en: { "True": "Yes", "true": "Yes", "included": "Included", "private": "Private", "shared": "Shared" },
+  ar: {
+    "True": "نعم", "true": "نعم", "included": "مشمول", "private": "خاص", "shared": "مشترك",
+    "Egyptian": "مصري", "1 hour": "ساعة واحدة", "2 hours": "ساعتان", "3 hours": "3 ساعات",
+    "4 hours": "4 ساعات", "6 hours": "6 ساعات", "8 hours": "8 ساعات",
+    "Arabic, English": "العربية والإنجليزية",
+    "English, Arabic, French": "الإنجليزية والعربية والفرنسية",
+    "Automatic": "أوتوماتيك", "Manual": "عادي"
+  }
+};
+function attrName(k) {
+  const m = ATTR_NAMES[LANG] || {};
+  return m[k] || m[String(k).toLowerCase()] || k;
+}
+function attrVal(v) {
+  if (v === true) v = "True";
+  const m = ATTR_VALUES[LANG] || {};
+  return m[String(v)] !== undefined ? m[String(v)] : v;
+}
