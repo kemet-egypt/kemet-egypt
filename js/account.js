@@ -16,7 +16,7 @@ function tlHtml(x){
 }
 function payHint(x){
   var b=x.pk||{};if(x.t!=="b"||b.status!=="confirmed"||!b.pay_by||window.__ost[b.order_id]==="paid")return "";
-  return '<p class="hint"><b>'+esc(t("ap_payby"))+' '+esc(new Date(b.pay_by).toLocaleString())+'</b>. '+esc(t("ap_payby_h"))+'</p>';
+  return '<p class="hint"><b>'+esc(t("ap_payby"))+' '+esc(dtText(b.pay_by))+'</b>. '+esc(t("ap_payby_h"))+'</p>';
 }
 function similarBtn(x){
   var b=x.pk||{};if(x.t!=="b"||!(b.status==="declined"||b.status==="expired"))return "";
@@ -25,7 +25,7 @@ function similarBtn(x){
   return '<a class="btn sm" href="listings.html?'+p.join("&")+'">'+esc(t("ap_similar"))+'</a>';
 }
 function stLabel(s){return s==="requested"?t("st_wait"):(t("st_"+s)||s)}
-function apHint(x){var b=x.pk||{};if(x.t!=="b")return"";if(x.status==="requested")return '<p class="hint">'+esc(t("ap_wait_hint"))+(b.respond_by?' '+esc(t("ap_resp_by"))+' '+esc(new Date(b.respond_by).toLocaleString()):'')+'</p>';if(x.status==="declined")return '<p class="hint">'+esc(t("ap_reason"))+': '+esc(b.decline_reason||"-")+'. '+esc(t("ap_nocharge"))+'</p>';if(x.status==="expired")return '<p class="hint">'+esc(t(b.expire_reason==="unpaid"?"ap_unpaid_exp":"ap_expired_hint"))+'</p>';return""}
+function apHint(x){var b=x.pk||{};if(x.t!=="b")return"";if(x.status==="requested")return '<p class="hint">'+esc(t("ap_wait_hint"))+(b.respond_by?' '+esc(t("ap_resp_by"))+' '+esc(dtText(b.respond_by)):'')+'</p>';if(x.status==="declined")return '<p class="hint">'+esc(t("ap_reason"))+': '+esc(b.decline_reason||"-")+'. '+esc(t("ap_nocharge"))+'</p>';if(x.status==="expired")return '<p class="hint">'+esc(t(b.expire_reason==="unpaid"?"ap_unpaid_exp":"ap_expired_hint"))+'</p>';return""}
 var BKS={rows:[],q:"",chip:"all",sort:"new"};
 function bkChip(x){var s=x.status;return s==="requested"?"pending":s==="confirmed"?"confirmed":s==="done"?"done":"closed"}
 function bkRowHtml(x){

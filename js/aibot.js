@@ -58,7 +58,7 @@
   p.querySelector("#kb-hist").onclick=function(){if(hl.classList.toggle("on")===false)return;hl.innerHTML="<p>…</p>";
     session().then(function(se){if(!se){hl.innerHTML="<p>"+esc(tx("none"))+"</p>";return}
       return sb.from("chat_sessions").select("id,title,updated_at").order("updated_at",{ascending:false}).limit(30).then(function(r){var rows=r.data||[];if(!rows.length){hl.innerHTML="<p>"+esc(tx("none"))+"</p>";return}
-        hl.innerHTML="";rows.forEach(function(x){var bt=document.createElement("button");bt.innerHTML=esc(x.title)+"<small>"+esc(new Date(x.updated_at).toLocaleString())+"</small>";
+        hl.innerHTML="";rows.forEach(function(x){var bt=document.createElement("button");bt.innerHTML=esc(x.title)+"<small>"+esc(dtText(x.updated_at))+"</small>";
           bt.onclick=function(){sb.from("chat_sessions").select("messages").eq("id",x.id).single().then(function(q){hist=q.data.messages||[];sid=x.id;persist();render(hist);hl.classList.remove("on")})};hl.appendChild(bt)})})})};
   // restore the chat: instantly from this device, then reconcile with the saved copy in the account
   try{var lc=JSON.parse(localStorage.getItem(CK)||"null");if(lc&&lc.h&&lc.h.length){hist=lc.h;sid=lc.sid||null;render(hist)}}catch(e){}

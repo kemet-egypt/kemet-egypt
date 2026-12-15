@@ -259,6 +259,24 @@ function attrVal(v) {
 // Money inside a sentence. The amount is wrapped in invisible isolate marks (U+2066 ... U+2069)
 // so the browser cannot split or reorder it inside an Arabic line, and in Arabic the currency
 // comes after the amount. Plain text, so callers can still escape it.
+// One date or timestamp in the page's language. Arabic reads day/month/year with a 24-hour clock,
+// and the whole string sits in a left-to-right isolate so a range never flips direction in an RTL page.
+function dtText(v, withTime){
+  if (v == null || v === "") return "";
+  var d = (v instanceof Date) ? v : new Date(v);
+  if (isNaN(d.getTime())) return String(v);
+  var p = function (n) { return (n < 10 ? "0" : "") + n; };
+  var date = p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear();
+  var time = p(d.getHours()) + ":" + p(d.getMinutes());
+  if (typeof LANG !== "undefined" && LANG === "ar") return "\u2066" + date + (withTime === false ? "" : " " + time) + "\u2069";
+  return withTime === false ? "\u2066" + date + "\u2069" : d.toLocaleString();
+}
+// A start to end range stays start to end in both languages.
+function dateRange(a, b){
+  var s = String(a || "").slice(0, 10);
+  var e = String(b || "").slice(0, 10);
+  return e && e !== s ? "\u2066" + s + " → " + e + "\u2069" : "\u2066" + s + "\u2069";
+}
 function moneyText(n, cur){
   const v = Number(n || 0).toFixed(2);
   const c = cur || "$";
