@@ -7,7 +7,7 @@ function stars(n){n=Math.round(+n||0);return "★★★★★".slice(0,n)+"☆�
 function priceLabel(l){
   if(l.price_usd==null)return t("mk_ask");
   const unit={per_booking:"mk_u_booking",per_night:"mk_u_night",per_hour:"mk_u_hour",per_trip:"mk_u_trip"}[l.price_unit||"per_booking"]||"mk_u_booking";
-  return "$"+l.price_usd+" "+t(unit);
+  return (typeof moneyText==="function"?moneyText(l.price_usd):"$"+l.price_usd)+" "+t(unit);
 }
 function overlap(a1,a2,b1,b2){ // true when two date ranges clash
   if(!a1||!b1)return false;

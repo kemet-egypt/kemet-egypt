@@ -6,7 +6,7 @@ function stars(n){n=Math.round(+n||0);return "★★★★★".slice(0,n)+"☆�
 function priceLabel(l){
   if(l.price_usd==null)return t("mk_ask");
   const unit={per_booking:"mk_u_booking",per_night:"mk_u_night",per_hour:"mk_u_hour",per_trip:"mk_u_trip"}[l.price_unit||"per_booking"]||"mk_u_booking";
-  return "$"+l.price_usd+" "+t(unit);
+  return (typeof moneyText==="function"?moneyText(l.price_usd):"$"+l.price_usd)+" "+t(unit);
 }
 function setMsg(k,txt){const m=document.getElementById("msg");m.className="msg "+k;m.textContent=txt}
 async function init(){
@@ -49,13 +49,13 @@ function render(reviews,logged){
   const photos=(CUR.photos||[]).map(function(p){return '<img src="'+esc(p)+'" alt="" loading="lazy">'}).join("");
   const avg=CUR.rating_count?stars(CUR.rating_avg)+' <small>('+CUR.rating_count+')</small>':'<small>'+esc(t("l_norating"))+'</small>';
   d.innerHTML='<p class="crumb"><a href="listings.html">'+esc(t("nav_market"))+'</a> / '+esc(kindName(CUR.kind))+'</p>'+
-   '<h1>'+esc(CUR.title)+'</h1>'+
+   '<h1 dir="auto">'+esc(CUR.title)+'</h1>'+
    (PARTNER&&PARTNER.photo_path?'<div style="display:flex;align-items:center;gap:12px;margin:6px 0"><img alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover" src="'+esc(APP_CONFIG.SUPABASE_URL+'/storage/v1/object/public/listing-photos/'+PARTNER.photo_path)+'"><a href="provider.html?id='+esc(PARTNER.id)+'"><b>'+esc(PARTNER.business_name||'')+'</b></a>'+(PARTNER.verified?kcVerifiedBadge(20):'')+'</div>':'')+'<p class="hint">'+esc(kindName(CUR.kind))+(PARTNER&&PARTNER.business_name?' · <a href="provider.html?id='+esc(PARTNER.id)+'" style="text-decoration:underline">'+esc(PARTNER.business_name)+'</a>':'')+(PARTNER&&PARTNER.verified?' <span style="background:#e3f6ec;color:#146c43;border-radius:99px;padding:2px 10px;font-weight:600;font-size:.8rem;white-space:nowrap">&#10003; '+esc(t("verified"))+'</span>':'')+(CUR.city?' · '+esc(CUR.city):'')+'</p>'+
    '<p class="lrate">'+avg+'</p>'+
    (photos?'<div class="shots big">'+photos+'</div>':'')+
    '<div class="lcols"><div>'+
      '<p><b class="lprice">'+esc(priceLabel(CUR))+'</b><button type="button" class="btn sm alt lfav" id="lfav" onclick="toggleFav()"></button></p>'+
-     (CUR.description?'<p>'+esc(CUR.description)+'</p>':'')+
+     (CUR.description?'<p dir="auto">'+esc(CUR.description)+'</p>':'')+
      (attrs?'<ul class="attrs">'+attrs+'</ul>':'')+
      (CUR.lat!=null&&CUR.lng!=null?'<div id="map" class="map"></div>':'<p class="hint">'+esc(t("l_nomap"))+'</p>')+
    '</div><aside class="lbook">'+

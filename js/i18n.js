@@ -255,6 +255,16 @@ function attrVal(v) {
   return m[String(v)] !== undefined ? m[String(v)] : v;
 }
 
+
+// Money inside a sentence. The amount is wrapped in invisible isolate marks (U+2066 ... U+2069)
+// so the browser cannot split or reorder it inside an Arabic line, and in Arabic the currency
+// comes after the amount. Plain text, so callers can still escape it.
+function moneyText(n, cur){
+  const v = Number(n || 0).toFixed(2);
+  const c = cur || "$";
+  return LANG === "ar" ? "\u2066" + v + " " + c + "\u2069" : "\u2066" + c + v + "\u2069";
+}
+
 // Date fields. A browser draws its own calendar for <input type="date"> and writes the date
 // in its own order, which is month/day/year on an English-locale browser even when the page is
 // Arabic. So each date field gets a small label of our own: it shows "يوم/شهر/سنة" while the
