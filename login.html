@@ -195,6 +195,8 @@ select.lang{width:auto;flex:0 0 auto}
 .modal .box .x{position:absolute;inset-inline-end:14px;top:10px;border:0;background:none;font-size:1.6rem;line-height:1;cursor:pointer;color:var(--muted)}
 .modal .box h2{font-family:var(--serif);font-size:1.5rem;margin-bottom:4px}
 .attrs{margin:10px 0 12px;padding-inline-start:18px;font-size:.9rem;color:var(--ink2)}
+.attrs li{list-style-position:inside;padding-inline-start:0;text-align:start}
+.attrs li b{font-weight:600;color:var(--ink)}
 .shots{display:flex;gap:8px;overflow-x:auto;margin:10px 0}
 .shots img{height:120px;border-radius:12px}
 .bookform{margin-top:14px;display:grid;gap:10px}
@@ -652,6 +654,13 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 
 #main-content{padding-top:86px}
 @media(max-width:640px){#main-content{padding-top:78px}}
+
+/* Date fields: our own day/month/year label, see dateLang() in js/i18n.js */
+.dfwrap{position:relative;display:block;width:100%}
+.dfph{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:.95rem;color:#7a8290;white-space:nowrap}
+.dfph.set{color:var(--ink)}
+.dfwrap input[type=date]:not(:focus){color:transparent}
+.dfwrap input[type=date]:focus + .dfph{display:none}
 </style></head><body><header id="hd"><div class="wrap nav"><a class="logo" href="index.html"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M16 3 30 28H2Z" stroke="#e8c773" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 3 22 28" stroke="#e8c773" stroke-width="1.6"/></svg><span class="brand"></span></a>
 <nav class="links"><a class="hide-m" href="index.html#how" data-i="nav_how"></a><a class="hide-m" href="index.html#services" data-i="nav_services"></a><a class="hide-m" href="destinations.html" data-i="nav_dest"></a><a class="hide-m" href="partners.html" data-i="nav_partners"></a>
 <a class="hide-m" href="listings.html" data-i="nav_market"></a><a class="hide-m" href="trip.html" data-i="ac_trip"></a><select id="lang" class="lang"></select><a href="login.html" data-i="nav_login"></a><a class="btn sm" href="signup.html" data-i="nav_signup"></a></nav></div></header><div class="form-page"><div class="form"><h1 data-i="l_title"></h1><p class="sub" data-i="l_sub"></p><form onsubmit="login(event)"><label data-i="f_email"></label><input name="email" type="email" required ><label data-i="f_pass"></label><input name="password" type="password" required ><button class="btn" data-i="f_login"></button></form>
