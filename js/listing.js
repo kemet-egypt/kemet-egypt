@@ -110,8 +110,8 @@ async function bookPreview(){
   var unitP=+CUR.price_usd,note="";
   if(f.from.value){try{var ep=await sb.rpc("eff_price",{p_listing:CUR.id,p_day:f.from.value,p_base:CUR.price_usd});if(ep.data!=null&&+ep.data!==unitP){var pc=Math.round((+ep.data/unitP-1)*100);note=' <small>('+(pc>0?"+":"")+pc+'% '+esc(L2("for these dates","للتواريخ دي"))+')</small>';unitP=+ep.data}}catch(e){}}
   var sub=unitP*(CUR.price_unit==="per_night"?nights:1),fee=sub*FEEPCT/100;
-  var m=function(x){return "$"+x.toFixed(2)};
-  el.innerHTML='<div class="sumrow"><span>'+esc(t("tr_sub"))+(CUR.price_unit==="per_night"?' ('+nights+' × $'+unitP+')':'')+note+'</span><b>'+esc(m(sub))+'</b></div><div class="sumrow"><span>'+esc(t("tr_fee"))+' ('+FEEPCT+'%)</span><b>'+esc(m(fee))+'</b></div><div class="sumrow tot"><span>'+esc(t("tr_total"))+'</span><b>'+esc(m(sub+fee))+'</b></div>';
+  var m=function(x){return typeof moneyText==="function"?moneyText(x):"$"+x.toFixed(2)};
+  el.innerHTML='<div class="sumrow"><span>'+esc(t("tr_sub"))+(CUR.price_unit==="per_night"?' ('+nights+' × '+esc(m(unitP))+')':'')+note+'</span><b>'+esc(m(sub))+'</b></div><div class="sumrow"><span>'+esc(t("tr_fee"))+' ('+FEEPCT+'%)</span><b>'+esc(m(fee))+'</b></div><div class="sumrow tot"><span>'+esc(t("tr_total"))+'</span><b>'+esc(m(sub+fee))+'</b></div>';
 }
 async function requestBooking(e,go){
   if(e&&e.preventDefault)e.preventDefault();if(!guard())return;
