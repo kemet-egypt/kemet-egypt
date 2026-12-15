@@ -59,7 +59,7 @@
     this.returning = false;
     this.headOnly = false;
     this.wantCount = false;
-    this.single = null;
+    this._single = null;   // state; the method is single() below, so the field cannot share its name
   }
   Builder.prototype.add = function (k, v) { this.params.push(encodeURIComponent(k) + "=" + encodeURIComponent(v)); return this; };
 
@@ -86,8 +86,8 @@
   Builder.prototype.order = function (col, opts) { return this.add("order", col + "." + ((opts && opts.ascending === false) ? "desc" : "asc")); };
   Builder.prototype.limit = function (n) { return this.add("limit", n); };
   Builder.prototype.range = function (from, to) { return this.add("offset", from).add("limit", to - from + 1); };
-  Builder.prototype.single = function () { this.single = "one"; return this; };
-  Builder.prototype.maybeSingle = function () { this.single = "maybe"; return this; };
+  Builder.prototype.single = function () { this._single = "one"; return this; };
+  Builder.prototype.maybeSingle = function () { this._single = "maybe"; return this; };
 
   Builder.prototype.insert = function (rows) { this.method = "POST"; this.body = rows; return this; };
   Builder.prototype.update = function (values) { this.method = "PATCH"; this.body = values; return this; };
@@ -100,13 +100,13 @@
     var params = this.params.slice();
     if (this.wantCount) params.push("count=exact");
     if (this.headOnly) params.push("head=1");
-    if (this.single) params.push("single=1");
+    if (this._single) params.push("single=1");
     var qs = params.length ? "?" + params.join("&") : "";
 
     return request(this.method, path + qs, this.body).then(function (res) {
       if (res.error) return { data: null, error: res.error, count: null };
       var data = res.data;
-      if (self.single === "one" && data === null) {
+      if (self._single === "one" && data === null) {
         return { data: null, error: { message: "No rows found" }, count: null };
       }
       if (self.method === "POST" && !self.returning) data = null;
