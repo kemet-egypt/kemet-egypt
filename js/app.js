@@ -20,7 +20,9 @@ function fillCC(){
 }
 document.addEventListener("DOMContentLoaded",fillCC);
 const cfgOk=()=>APP_CONFIG.SUPABASE_URL&&!APP_CONFIG.SUPABASE_URL.startsWith("__");
-const sb=cfgOk()?supabase.createClient(APP_CONFIG.SUPABASE_URL,APP_CONFIG.SUPABASE_ANON_KEY):null;
+// The API client lives in js/api.js and is already on window.sb. Declared with var (not
+// const) so any script that runs before this one does not hit a temporal dead zone.
+var sb=window.sb||null;
 const $=id=>document.getElementById(id);
 function msg(kind,text){const m=$("msg");if(!m)return;m.className="msg "+kind;m.textContent=text}
 function guard(){if(!sb){msg("err",t("e_cfg"));return false}return true}
