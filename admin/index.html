@@ -70,7 +70,8 @@ h2{font-size:16px;margin:26px 0 10px}
 <script src="../js/ts.js"></script><script src="/config.js"></script><script src="/js/api.js"></script>
 <script>
 const C=window.APP_CONFIG;
-const sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY,{auth:{storageKey:"kemet-admin-auth",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+window.APP_CONFIG.TOKEN_KEY="kemet-admin-token";
+const sb=window.sb;   // the API client from js/api.js, with its own session key
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const m2=n=>Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});

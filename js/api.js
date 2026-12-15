@@ -14,10 +14,11 @@
   // API_URL is the API host; every route lives under /api on it.
   var BASE = (CFG.API_URL || "").replace(/\/$/, "");
   if (BASE && !/\/api$/.test(BASE)) BASE += "/api";
-  var TOKEN_KEY = "kemet_token";
-
-  function token() { try { return localStorage.getItem(TOKEN_KEY) || null; } catch (e) { return null; } }
-  function setToken(t) { try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
+  // Where the login token is kept. The admin console uses its own key, so an admin
+  // session and a tourist session in the same browser do not overwrite each other.
+  function tokenKey() { return (window.APP_CONFIG && window.APP_CONFIG.TOKEN_KEY) || "kemet_token"; }
+  function token() { try { return localStorage.getItem(tokenKey()) || null; } catch (e) { return null; } }
+  function setToken(t) { try { t ? localStorage.setItem(tokenKey(), t) : localStorage.removeItem(tokenKey()); } catch (e) {} }
 
   function headers(extra) {
     var h = Object.assign({ "Accept": "application/json" }, extra || {});
