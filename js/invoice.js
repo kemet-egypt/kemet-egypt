@@ -28,7 +28,7 @@ async function startPay(id){
   var b=document.getElementById("paybtn");b.disabled=true;payMsg("pay_wait");
   try{
     var {data:{session}}=await sb.auth.getSession(),C=window.APP_CONFIG;
-    var r=await fetch(C.SUPABASE_URL+"/functions/v1/paymob",{method:"POST",headers:{"Content-Type":"application/json",apikey:C.SUPABASE_ANON_KEY,Authorization:"Bearer "+session.access_token},body:JSON.stringify({order_id:id})});
+    var r=await fetch(C.API_URL+"/api/pay/paymob",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({order_id:id})});
     var j=await r.json();
     if(j.configured===false){b.disabled=false;payMsg("pay_off");return}
     if(j.checkout_url){location.href=j.checkout_url;return}
