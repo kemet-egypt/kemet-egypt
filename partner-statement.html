@@ -658,7 +658,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 
 /* Date fields: our own day/month/year label, see dateLang() in js/i18n.js */
 .dfwrap{position:relative;display:block;width:100%}
-.dfph{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:.95rem;color:#7a8290;white-space:nowrap}
+.dfph{position:absolute;inset-inline-start:12px;inset-inline-end:32px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:.95rem;color:#7a8290;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dfph.set{color:var(--ink)}
 .dfwrap input[type=date]:not(:focus){color:transparent}
 .dfwrap input[type=date]:focus + .dfph{display:none}
