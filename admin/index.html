@@ -67,7 +67,7 @@ h2{font-size:16px;margin:26px 0 10px}
 <button class="btn" id="lb">Sign in to admin</button><div class="err" id="le" role="alert"></div></form></div>
 <div id="app" class="hide"><aside><div class="br">&#9650; Kemet <span>ADMIN</span></div><nav id="nv"></nav><div class="me" id="me"></div></aside><main><div id="ct"></div></main></div>
 <div id="tt" class="toast hide"></div>
-<script src="../js/ts.js"></script><script src="/config.js"></script><script src="/js/supabase.js"></script>
+<script src="../js/ts.js"></script><script src="/config.js"></script><script src="/js/api.js"></script>
 <script>
 const C=window.APP_CONFIG;
 const sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY,{auth:{storageKey:"kemet-admin-auth",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
