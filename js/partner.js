@@ -31,7 +31,7 @@ async function ensurePartnerRow(uid){
   const {data:{user}}=await sb.auth.getUser();
   const id=uid||(user&&user.id);if(!id)return;
   const {data:ex}=await sb.from("partners").select("id").eq("user_id",id).maybeSingle();
-  if(ex)return;
+  if(ex&&ex.id)return;
   let extra={};try{extra=JSON.parse(sessionStorage.getItem("pending_partner")||"{}")}catch(_){}
   await sb.from("partners").insert({user_id:id,phone:extra.phone||null,country:extra.country||null,status:"draft"});
 }
@@ -49,7 +49,10 @@ async function pdInit(){
   P=data;
   const st=$("statuscard"),vt=$("verify"),pub=$("publish");
   st.classList.remove("hidden");
-  const status=P?P.status:"draft";
+  const status=(P&&P.status)?P.status:"draft";
+  // A partner row created outside the wizard can arrive without a status; treat it as a draft
+  // so the verification form is shown instead of the page showing an undefined status.
+  if(P&&P.id&&!P.status){try{await sb.from("partners").update({status:"draft"}).eq("id",P.id);P.status="draft"}catch(e){}}
   $("stitle").textContent=t("pd_status")+": "+t("ad_st_"+status);
   $("stext").textContent=t("pd_status_"+status);
   $("snote").textContent=P&&P.review_note&&(status==="approved"||status==="under_review")?P.review_note:"";renderBadge();
@@ -59,7 +62,7 @@ async function pdInit(){
   if(status==="draft"||status==="rejected"||status==="changes_requested"){if(window.wizInit)wizInit();else window.addEventListener("load",()=>window.wizInit&&wizInit())}
 }
 function catChg(v){$("gfields").classList.toggle("hidden",v!=="guide");$("dfields").classList.toggle("hidden",v!=="driver")}
-function pubUrl(path){return path?C_URL()+"/storage/v1/object/public/listing-photos/"+path:""}
+function pubUrl(path){return path?apiStorageUrl(path):""}
 function C_URL(){return (window.APP_CONFIG||{}).SUPABASE_URL}
 function renderBadge(){
   var c=$("statuscard");if(!c||!P)return;var old=$("pbadge");if(old)old.remove();

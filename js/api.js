@@ -16,6 +16,9 @@
   if (BASE && !/\/api$/.test(BASE)) BASE += "/api";
   // Where the login token is kept. The admin console uses its own key, so an admin
   // session and a tourist session in the same browser do not overwrite each other.
+  // Read the key from the live config on every call: the admin console sets its own key
+  // (kemet-admin-token) after this file loads, and a cached copy would make the admin and
+  // tourist sessions overwrite each other.
   function tokenKey() { return (window.APP_CONFIG && window.APP_CONFIG.TOKEN_KEY) || "kemet_token"; }
   function token() { try { return localStorage.getItem(tokenKey()) || null; } catch (e) { return null; } }
   function setToken(t) { try { t ? localStorage.setItem(tokenKey(), t) : localStorage.removeItem(tokenKey()); } catch (e) {} }
@@ -147,6 +150,9 @@
     return request(this.method, path + qs, this.body).then(function (res) {
       if (res.error) return { data: null, error: res.error, count: null };
       var data = res.data;
+      // The API answers "{}" when a single-row query finds nothing; treat it as no row,
+      // the way the old client did, so callers can test for null.
+      if (self._single && data && typeof data === "object" && !Array.isArray(data) && Object.keys(data).length === 0) data = null;
       if (self._single === "one" && data === null) {
         return { data: null, error: { message: "No rows found" }, count: null };
       }
