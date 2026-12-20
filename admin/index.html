@@ -78,7 +78,7 @@ const m2=n=>Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maxim
 const pill=s=>'<span class="pill '+esc(s)+'">'+esc(String(s||"").replace(/_/g," "))+'</span>';
 const dt=s=>s?String(s).slice(0,10):"";
 function toast(t,bad){const e=$("tt");e.textContent=t;e.style.borderColor=bad?"#b4313f":"#324466";e.classList.remove("hide");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.add("hide"),3500)}
-const TABS=[["ov","Overview"],["an","Analytics"],["gr","Growth"],["sp","Support"],["bk","Bookings"],["pt","Partners"],["od","Orders"],["fn","Finance"],["wd","Withdrawals"],["rv","Reviews"],["ls","Listings"],["us","Users"],["rp","Reports"],["au","Audit and errors"],["st","Settings"]];
+const TABS=[["ov","Overview"],["an","Analytics"],["gr","Growth"],["sp","Support"],["bk","Bookings"],["pt","Partners"],["od","Orders"],["fn","Finance"],["wd","Withdrawals"],["rv","Reviews"],["ls","Listings"],["us","Users"],["ms","Messages"],["rp","Reports"],["au","Audit and errors"],["st","Settings"]];
 let ME=null,CUR="ov";
 async function enter(user){
   const {data:p}=await sb.from("profiles").select("role,full_name").eq("id",user.id).maybeSingle();
@@ -93,6 +93,11 @@ $("lf").onsubmit=async e=>{e.preventDefault();$("le").textContent="";$("lb").dis
   catch(x){$("le").textContent=x.message}$("lb").disabled=false};
 function show(t){if(!TABS.find(x=>x[0]===t))t="ov";CUR=t;location.hash=t;document.querySelectorAll("#nv button[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
   const x=VIEWS[t];$("ct").innerHTML='<h1>'+x[0]+'</h1><p class="sub">'+x[1]+'</p><div id="vw">Loading...</div>';x[2]().catch(er=>{$("vw").innerHTML='<p class="err">'+esc(er.message)+'</p>'})}
+async function msDone(id){
+  const {error}=await sb.from("contact_messages").update({handled:true}).eq("id",id);
+  if(error){toast(error.message,1);return}
+  toast("Marked handled");VIEWS.ms[2]().catch(e=>toast(e.message,1))
+}
 async function people(ids){const o={},l=[...new Set(ids.filter(Boolean))];if(!l.length)return o;const {data}=await sb.from("profiles").select("id,full_name,phone,email").in("id",l);(data||[]).forEach(p=>o[p.id]=p);return o}
 const tbl=(h,rows)=>rows.length?'<div class="tw"><table><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table></div>':'<p class="sub">Nothing here yet.</p>';
 const cnt=async(t,f)=>{let q=sb.from(t).select("id",{count:"exact",head:true});if(f)q=f(q);const {count}=await q;return count||0};
@@ -265,6 +270,12 @@ us:["Users","All accounts and their roles. Codes for accounts that have not conf
   const waiting=(pend&&pend.data)||[];
   $("vw").innerHTML=(waiting.length?'<h2>Waiting to confirm their email</h2><p class="sub">These accounts signed up but the confirmation code has not been used yet. Press <b>Show code</b> and read the six digits to the person; it works for 15 minutes and replaces any earlier code. Use it when the confirmation email has not arrived, or when you are signing someone up in front of you.</p>'+tbl(["Name","Email","Signed up","Actions"],waiting.map(u=>'<tr><td>'+esc(u.full_name||"-")+'</td><td>'+esc(u.email||"")+'</td><td>'+dt(u.created_at)+'</td><td class="acts"><button class="btn s" onclick="showCode(\''+u.id+'\')">Show code</button><span class="scode" id="cd'+u.id+'"></span></td></tr>')):'')+
     '<h2>All accounts</h2>'+tbl(["Name","Email","Phone","Role","Joined"],(data||[]).map(u=>'<tr><td>'+esc(u.full_name||"-")+'</td><td>'+esc(u.email||"")+'</td><td>'+esc(u.phone||"")+'</td><td>'+pill(u.role||"tourist")+'</td><td>'+dt(u.created_at)+'</td></tr>'))}],
+ms:["Messages","Messages sent from the website contact form.",async()=>{
+  const {data,error}=await sb.from("contact_messages").select("id,name,email,message,handled,created_at").order("created_at",{ascending:false}).limit(200);
+  if(error)throw error;
+  const open=(data||[]).filter(m=>!m.handled).length;
+  $("vw").innerHTML='<div class="kp"><div><b>'+(data||[]).length+'</b><small>Messages</small></div><div><b>'+open+'</b><small>Not handled</small></div></div>'+
+    tbl(["Who","Email","Message","Received","Actions"],(data||[]).map(m=>'<tr><td><b>'+esc(m.name)+'</b></td><td>'+esc(m.email)+'</td><td dir="auto" style="max-width:460px;white-space:pre-wrap">'+esc(m.message)+'</td><td><small>'+dt(m.created_at)+'</small></td><td class="acts">'+(m.handled?'<span class="pill">handled</span>':'<button class="btn s ok" onclick="msDone(\''+m.id+'\')">Mark handled</button>')+'</td></tr>'))}],
 rp:["Reports","Listings flagged by users.",async()=>{
   const {data}=await sb.from("reports").select("id,target_type,target_id,reason,status,created_at").order("created_at",{ascending:false}).limit(200);
   $("vw").innerHTML=tbl(["Status","Target","Reason","Actions"],(data||[]).map(r=>'<tr><td>'+pill(r.status)+'<br><small>'+dt(r.created_at)+'</small></td><td>'+esc(r.target_type)+'<br><small>'+esc(r.target_id)+'</small></td><td>'+esc(r.reason)+'</td><td class="acts">'+(r.target_type==="listing"?'<button class="btn s g" onclick="toggleL(\''+esc(r.target_id)+'\',false)">Hide listing</button>':"")+(r.status==="open"?'<button class="btn s ok" onclick="repSt(\''+r.id+'\',\'reviewed\')">Reviewed</button><button class="btn s g" onclick="repSt(\''+r.id+'\',\'dismissed\')">Dismiss</button>':"")+'</td></tr>'))}],
