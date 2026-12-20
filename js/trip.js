@@ -20,7 +20,7 @@ async function addToTrip(listingId,day,nights,guests){
   const {error}=await sb.from("trip_items").insert({trip_id:tr.id,listing_id:listingId,day:day,nights:nights||1,guests:guests||1});
   if(error)throw error;return tr;
 }
-function lineUsd(it){const l=it.listings||{};if(l.price_usd==null)return null;return (it.__eff!=null?it.__eff:+l.price_usd)*(l.price_unit==="per_night"?it.nights:1)}
+function lineUsd(it){const l=it.listings||{};if(l.price_usd==null)return null;const n=(l.price_unit==="per_night")?(Number(it.nights)||1):1;return (it.__eff!=null?it.__eff:+l.price_usd)*n}
 async function loadTrip(){
   const box=document.getElementById("tbox");if(!box||!sb)return;
   const {data:{user}}=await sb.auth.getUser();if(!user){location.href="login.html?next=trip.html";return}
@@ -40,7 +40,7 @@ function renderTrip(){
   if(!ITEMS.length){box.innerHTML='<div class="empty"><p class="hint">'+esc(t("tr_empty"))+'</p><a class="btn" href="listings.html">'+esc(t("nav_market"))+'</a></div>';sum.innerHTML="";btn.classList.add("hidden");return}
   let sub=0,unpriced=false;
   let lastDay="",dayNo=0;
-  const dayName=function(d){try{return new Date(d+"T00:00:00").toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"short"})}catch(e){return d}};
+  const dayName=function(d){if(!d)return L2("No date yet","بدون تاريخ");const t2=new Date(d+"T00:00:00");if(isNaN(t2.getTime()))return L2("No date yet","بدون تاريخ");return t2.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"short"})};
   box.innerHTML=ITEMS.map(function(it){
     const l=it.listings||{},line=lineUsd(it);if(line==null)unpriced=true;else sub+=line;
     let head="";if(it.day!==lastDay){lastDay=it.day;dayNo++;head='<h3 class="dayh">'+esc(L2("Day","اليوم"))+' '+dayNo+' · '+esc(dayName(it.day))+'</h3>'}
@@ -76,7 +76,11 @@ document.addEventListener("DOMContentLoaded",function(){if(document.getElementBy
 function L2(en,ar){return (localStorage.getItem("lang")||document.documentElement.lang||"en").slice(0,2)==="ar"?ar:en}
 async function shiftDay(id,delta){
   const it=ITEMS.find(function(x){return x.id===id});if(!it)return;
-  const d=new Date(it.day+"T00:00:00");d.setDate(d.getDate()+delta);
+  // An item added without a date starts from today, so the first tap gives a real date
+  // instead of Invalid Date.
+  const base=it.day?new Date(it.day+"T00:00:00"):new Date();
+  const d=isNaN(base.getTime())?new Date():base;
+  if(!it.day&&delta>0)d.setDate(d.getDate()+1);else d.setDate(d.getDate()+delta);
   const nd=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   if(nd<new Date().toISOString().slice(0,10)){alert(L2("That date is in the past","هذا التاريخ في الماضي"));return}
   upd(id,"day",nd);
