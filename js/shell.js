@@ -66,8 +66,14 @@ function build(user,role){
 }
 async function badges(){
   try{
-    var r=await sb.from("trip_items").select("id,trips!inner(status)").eq("trips.status","draft");
-    var n=(r.data||[]).length;["ap-trip-n","ap-trip-n2"].forEach(function(i){var e=document.getElementById(i);if(e)e.textContent=n?String(n):""});
+    // Count only items that belong to a draft trip. The embed filter is not applied by the API,
+    // so look the draft trips up first; otherwise a booked trip keeps the badge showing a count
+    // while the trip page (correctly) shows an empty draft.
+    var tr=await sb.from("trips").select("id").eq("status","draft");
+    var ids=(tr.data||[]).map(function(t){return t.id});
+    var n=0;
+    if(ids.length){var r=await sb.from("trip_items").select("id").in("trip_id",ids);n=(r.data||[]).length}
+    ["ap-trip-n","ap-trip-n2"].forEach(function(i){var e=document.getElementById(i);if(e)e.textContent=n?String(n):""});
     var r2=await sb.from("notifications").select("id",{count:"exact",head:true}).eq("read",false);
     var e2=document.getElementById("ap-bell-n");if(e2&&r2.count)e2.textContent=String(r2.count);
     var r3=await sb.from("bookings").select("id",{count:"exact",head:true}).eq("status","requested");

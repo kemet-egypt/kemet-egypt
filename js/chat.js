@@ -245,6 +245,19 @@ async function kcOpenTrack(bookingId,title,role){
   var map=L.map("kc-map",{zoomControl:true}).setView([26.8,30.8],6),drv=null,me=null,loc=null,lastRoute=0,route=null;
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
   var icD=L.divIcon({className:"",html:'<div class="kc-pin d">🚗</div>',iconSize:[34,34],iconAnchor:[17,17]}),icM=L.divIcon({className:"",html:'<div class="kc-pin m"></div>',iconSize:[18,18],iconAnchor:[9,9]});
+  // Who to notify when the driver gets close, and what we already sent for this booking.
+  var kcTouristId=null,kcNotified={};
+  try{sb.from("bookings").select("tourist_id").eq("id",bookingId).maybeSingle().then(function(r){kcTouristId=(r&&r.data&&r.data.tourist_id)||null})}catch(e){}
+  function kcProximity(km){
+    if(!kcTouristId||km==null)return;
+    var stage=km<0.15?"arrived":(km<1?"close":null);
+    if(!stage)return;
+    var key=bookingId+"-"+stage;if(kcNotified[key])return;kcNotified[key]=1;
+    try{sb.from("notifications").insert({user_id:kcTouristId,
+      title:stage==="arrived"?t("tk_n_arrived"):t("tk_n_close"),
+      body:stage==="arrived"?t("tk_n_arrived_b"):t("tk_n_close_b"),
+      link:"app.html#bookings"})}catch(e){}
+  }
   map.on("click",function(e){setMe(e.latlng.lat,e.latlng.lng)});
   document.getElementById("kc-me").onclick=function(){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(function(p){setMe(p.coords.latitude,p.coords.longitude)},function(){alert(t("tk_denied"))},{enableHighAccuracy:true,timeout:15000})};
   function setMe(a,b){if(me)me.setLatLng([a,b]);else me=L.marker([a,b],{icon:icM}).addTo(map);meLL=[a,b];upd(true)}
@@ -260,6 +273,7 @@ async function kcOpenTrack(bookingId,title,role){
     if(route)txt=route.km.toFixed(1)+" km · ~"+Math.max(1,Math.round(route.min))+" "+t("tk_min");
     else txt="≈ "+km.toFixed(1)+" km · ~"+Math.max(1,Math.round(km*1.3/40*60))+" "+t("tk_min")+" ("+t("tk_approx")+")";
     el=document.getElementById("kc-eta");if(el)el.textContent=txt;
+    kcProximity(route&&route.km!=null?route.km:km);
   }
   function upd(fit){
     var st=document.getElementById("kc-trk-st");if(!st)return;
