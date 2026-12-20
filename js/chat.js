@@ -45,7 +45,7 @@ async function kcThread(cfg){
     if(peerTyping){t2=kcL("typing…","بيكتب…");cl="on"}else if(peerOpen){t2=kcL("Has this chat open now","فاتح المحادثة دلوقتي");cl="on"}else if(peer.online){t2=kcL("Online","أونلاين");cl="on"}else if(peer.last_seen){t2=kcL("Last seen ","آخر ظهور ")+kcSeen(peer.last_seen)}else t2=cfg.sub;
     el.className="kc-sub "+cl;el.textContent=t2;var av=document.getElementById("kc-av");if(av){av.innerHTML=peerAv();av.className="kc-av"+((peer.online||peerOpen)?" on":"")}}
   async function loadPeer(){if(!cfg.rich)return;var r=await sb.rpc("chat_peer",{b:bookingId});var p=r.data&&r.data[0];if(!p)return;
-    if(!peer||peer.avatar!==p.avatar){p.url=null;if(p.avatar){if(p.bucket==="avatars"){var q=await sb.storage.from("avatars").createSignedUrl(p.avatar,3600);if(q.data)p.url=q.data.signedUrl}else p.url=APP_CONFIG.SUPABASE_URL+"/storage/v1/object/public/listing-photos/"+p.avatar}}else p.url=peer.url;
+    if(!peer||peer.avatar!==p.avatar){p.url=null;if(p.avatar){if(p.bucket==="avatars"){var q=await sb.storage.from("avatars").createSignedUrl(p.avatar,3600);if(q.data)p.url=q.data.signedUrl}else p.url=apiStorageUrl(p.avatar)}}else p.url=peer.url;
     peer=p;paintSub();syncPres();render()}
   function syncPres(){if(!KC_PR)return;var stt=KC_PR.presenceState(),pk=peer&&peer.peer_id,ps=pk&&stt[pk];peerOpen=!!(ps&&ps.length);peerTyping=!!(ps&&ps.some(function(x){return x.typing}));paintSub();render()}
   function track(ty){if(KC_ME_SHOW&&KC_PR&&KC_PR.state==="joined"){try{KC_PR.track({typing:!!ty,at:Date.now()})}catch(e){}}}

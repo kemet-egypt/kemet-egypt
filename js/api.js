@@ -20,6 +20,16 @@
   function token() { try { return localStorage.getItem(tokenKey()) || null; } catch (e) { return null; } }
   function setToken(t) { try { t ? localStorage.setItem(tokenKey(), t) : localStorage.removeItem(tokenKey()); } catch (e) {} }
 
+
+  // Public URL of a file in one of our own storage buckets. The site used to read
+  // these from Supabase; after the move to our API the same file lives under /api/storage.
+  window.apiStorageUrl = function (bucket, path) {
+    if (!path) return "";
+    if (bucket === undefined) { path = bucket; bucket = "listing-photos"; }
+    var base = (CFG.API_URL || "").replace(/\/$/, "");
+    if (base && !/\/api$/.test(base)) base += "/api";
+    return base + "/storage/" + bucket + "/" + String(path).replace(/^\/+/, "");
+  };
   function headers(extra) {
     var h = Object.assign({ "Accept": "application/json" }, extra || {});
     var t = token();
