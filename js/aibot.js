@@ -45,7 +45,7 @@
   var sid=null,CK="kemet_chat_v1";
   function persist(){try{if(hist.length)localStorage.setItem(CK,JSON.stringify({h:hist,sid:sid,t:Date.now()}));else localStorage.removeItem(CK)}catch(e){}}
   function session(){return (typeof sb!=="undefined"&&sb)?sb.auth.getSession().then(function(r){return r.data&&r.data.session}).catch(function(){return null}):Promise.resolve(null)}
-  function headers(se){return {"Content-Type":"application/json",apikey:C.SUPABASE_ANON_KEY,Authorization:"Bearer "+((se&&se.access_token)||C.SUPABASE_ANON_KEY)}}
+  function headers(se){var h={"Content-Type":"application/json"};if(se&&se.access_token)h.Authorization="Bearer "+se.access_token;return h}
   function save(se){persist();if(!se||!hist.length)return Promise.resolve();var title=(hist.find(function(h){return h.role==="user"})||{text:tx("untitled")}).text.slice(0,60);var row={messages:hist,title:title,updated_at:new Date().toISOString()};
     if(sid)return sb.from("chat_sessions").update(row).eq("id",sid).then(function(){});
     row.user_id=se.user.id;return sb.from("chat_sessions").insert(row).select("id").single().then(function(r){if(r.data){sid=r.data.id;persist()}})}
@@ -71,7 +71,7 @@
   syncAccount(0);
   function ask(q,image,shown){if(busy)return;busy=true;sendB.disabled=true;
     add("u",shown);hist.push({role:"user",text:q});persist();session().then(saveQ);var w=add("b","…");
-    session().then(function(se){return fetch(C.SUPABASE_URL+"/functions/v1/trip-chat",{method:"POST",headers:headers(se),body:JSON.stringify({messages:hist.map(function(h){return {role:h.role,text:h.text}}),lang:L(),image:image||""})}).then(function(r){return r.json()}).then(function(j){var a=j.text||tx("err");hist.push({role:"bot",text:a});w.innerHTML=fmt(a);if(j.booking){hist.push({role:"bot",text:tx("bc")+" "+(j.booking.invoice_no||""),card:j.booking});card(j.booking)}return saveQ(se)})})
+    session().then(function(se){return fetch(C.API_URL+"/api/ai/chat",{method:"POST",headers:headers(se),body:JSON.stringify({messages:hist.map(function(h){return {role:h.role,text:h.text}}),lang:L(),image:image||""})}).then(function(r){return r.json()}).then(function(j){var a=j.text||tx("err");hist.push({role:"bot",text:a});w.innerHTML=fmt(a);if(j.booking){hist.push({role:"bot",text:tx("bc")+" "+(j.booking.invoice_no||""),card:j.booking});card(j.booking)}return saveQ(se)})})
     .catch(function(){w.textContent=tx("err")}).then(function(){busy=false;sendB.disabled=false;m.scrollTop=m.scrollHeight})}
   p.querySelector("#kb-f").onsubmit=function(e){e.preventDefault();var q=inp.value.trim();if(!q)return;inp.value="";ask(q,"",esc(q))};
   var camB=p.querySelector("#kb-cam"),fileI=p.querySelector("#kb-file");
@@ -97,7 +97,7 @@
   vb.onclick=function(){
     if(room||vb.classList.contains("wait")){stopV();return}
     vb.classList.add("wait");vb.title=vt("c");var w=add("b",esc(vt("c")));
-    loadLK().then(function(){return fetch(C.SUPABASE_URL+"/functions/v1/voice-token",{method:"POST",headers:{"Content-Type":"application/json",apikey:C.SUPABASE_ANON_KEY,Authorization:"Bearer "+C.SUPABASE_ANON_KEY},body:"{}"}).then(function(r){return r.json()})})
+    loadLK().then(function(){return fetch(C.API_URL+"/api/ai/voice-token",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}).then(function(r){return r.json()})})
     .then(function(j){if(!j.token)throw 0;var LK=window.LivekitClient;room=new LK.Room({adaptiveStream:true});
       room.on(LK.RoomEvent.TrackSubscribed,function(t){if(t.kind==="audio"){var a=t.attach();document.body.appendChild(a);audioEls.push(a)}});
       room.on(LK.RoomEvent.Disconnected,function(){stopV()});

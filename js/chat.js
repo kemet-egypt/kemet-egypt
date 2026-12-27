@@ -53,7 +53,7 @@ async function kcThread(cfg){
     if(busy[m.id]||fail>=3)return;busy[m.id]=1;
     try{
       const s=(await sb.auth.getSession()).data.session;
-      const r=await fetch(APP_CONFIG.SUPABASE_URL+"/functions/v1/translate-message",{method:"POST",headers:{"Content-Type":"application/json",apikey:APP_CONFIG.SUPABASE_ANON_KEY,Authorization:"Bearer "+s.access_token},body:JSON.stringify({message_id:m.id,lang:lang,kind:cfg.kind})});
+      const r=await fetch(APP_CONFIG.API_URL+"/api/ai/translate",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+s.access_token},body:JSON.stringify({message_id:m.id,lang:lang,kind:cfg.kind})});
       const j=await r.json();if(r.ok&&j.text){tr[m.id]=j.text;fail=0}else fail++;
     }catch(e){fail++}
     delete busy[m.id];render();
