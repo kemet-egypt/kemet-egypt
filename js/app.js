@@ -32,6 +32,10 @@ const cfgOk=()=>APP_CONFIG.SUPABASE_URL&&!APP_CONFIG.SUPABASE_URL.startsWith("__
 // const) so any script that runs before this one does not hit a temporal dead zone.
 var sb=window.sb||null;
 const $=id=>document.getElementById(id);
+// A code typed on an Arabic keyboard arrives as ٨٥٩٦٦٦, and autofill sometimes adds a space or a
+// dash. The server stores the code as plain digits, so the page sends plain digits too.
+function normCode(v){return String(v||"").replace(/[\u0660-\u0669]/g,function(d){return String(d.charCodeAt(0)-0x0660)}).replace(/[\u06F0-\u06F9]/g,function(d){return String(d.charCodeAt(0)-0x06F0)}).replace(/[^0-9]/g,"")}
+function showEmailOnVerify(email){var f=document.querySelector("#step2 form input[name=email]");if(f)f.value=email||""}
 function msg(kind,text){const m=$("msg");if(!m)return;m.className="msg "+kind;m.textContent=text}
 function guard(){if(!sb){msg("err",t("e_cfg"));return false}return true}
 async function upload(bucket,path,file){
@@ -50,14 +54,16 @@ async function touristSignup(e){
     const captchaToken=await tsToken(f);const {data,error}=await sb.auth.signUp({email,password:f.password.value,options:{captchaToken,data:{full_name:(f.first.value.trim()+" "+f.last.value.trim()).trim(),first_name:f.first.value.trim(),last_name:f.last.value.trim(),phone:phone,country:iso,role:"tourist"}}});
     if(error)throw error;
     sessionStorage.setItem("pending_email",email);
+    showEmailOnVerify(email);
     if(data.session){await sb.from("profiles").update({full_name:(f.first.value.trim()+" "+f.last.value.trim()).trim()}).eq("id",data.user.id);location.href="app.html";return}
     $("step1").classList.add("hidden");$("step2").classList.remove("hidden");
   }catch(err){msg("err",err.message||t("e_gen"))}
 }
 async function verifyCode(e){
   e.preventDefault();if(!guard())return;
-  const email=sessionStorage.getItem("pending_email");
-  const {error}=await sb.auth.verifyOtp({email,token:e.target.code.value.trim(),type:"signup"});
+  const f0=e.target;
+  const email=(f0.email&&f0.email.value.trim())||sessionStorage.getItem("pending_email");
+  const {error}=await sb.auth.verifyOtp({email,token:normCode(f0.code.value),type:"signup"});
   if(error)return msg("err",error.message);
   const f=document.getElementById("signup");const file=f&&f.photo.files[0];
   const {data:{user}}=await sb.auth.getUser();

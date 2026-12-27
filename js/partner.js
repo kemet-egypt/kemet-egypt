@@ -22,7 +22,7 @@ async function partnerSignupLight(e){
 async function partnerVerifyCode(e){
   e.preventDefault();if(!guard())return;
   const email=sessionStorage.getItem("pending_email");
-  const {data,error}=await sb.auth.verifyOtp({email,token:e.target.code.value.trim(),type:"signup"});
+  const {data,error}=await sb.auth.verifyOtp({email,token:(typeof normCode==="function"?normCode(e.target.code.value):e.target.code.value.trim()),type:"signup"});
   if(error)return pmsg("err",error.message);
   await ensurePartnerRow(data.user&&data.user.id);
   location.href="partner-dashboard.html";
